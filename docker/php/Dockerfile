@@ -1,4 +1,6 @@
 FROM node:22-bookworm-slim AS vite-assets
+ARG TRUSTED_PROXIES
+ARG SESSION_SECURE_COOKIE
 
 WORKDIR /build
 
@@ -13,6 +15,8 @@ RUN rm -f public/hot \
     && test -s public/build/manifest.json
 
 FROM php:8.2-apache-bookworm
+ARG TRUSTED_PROXIES
+ARG SESSION_SECURE_COOKIE
 
 ARG DEBIAN_FRONTEND=noninteractive
 

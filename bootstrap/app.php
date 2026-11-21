@@ -30,7 +30,7 @@ if (! RuntimeEnvironment::installed() && in_array($trustedProxies, ['', '127.0.0
     $trustedProxies = '127.0.0.1,::1';
 }
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         api: __DIR__.'/../routes/api.php',
@@ -74,3 +74,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();
+
+$app->booted(function () use ($app): void {
+    if (str_starts_with((string) $app->make("config")->get("app.url"), "https://")) {
+        $app->make("url")->forceScheme("https");
+    }
+});
+
+return $app;
