@@ -1,5 +1,11 @@
 # Exhibitions Changelog
 
+## 1.10.3 - 2026-12-02
+
+- New VE-03 hall: **Aurora Grand Salon**, a neoclassical marble gallery with a coffered ceiling, brushed-brass detailing, a carpeted nave and two domed apses.
+- The hall provides 50 display positions (16 on the long walls, 4 on the end walls, 20 on ten freestanding double-sided panels, 10 in the apses).
+- The hall ships inside the module and is installed as a draft, so it can be previewed from Exhibitions -> 3D Halls before publication.
+
 ## 1.10.2 - 2026-11-19
 
 - Artist registration: text/select/checkbox values are auto-saved in the browser and restored after a reload, so nothing typed is lost.

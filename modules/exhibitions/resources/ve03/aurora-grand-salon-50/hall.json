@@ -1,0 +1,3905 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "environment_code": "aurora-grand-salon-50",
+    "title": "Aurora Grand Salon",
+    "design_theme": "Neoclassical marble salon with brass detailing and warm cove light",
+    "artwork_capacity": 50,
+    "rooms": [
+      {
+        "code": "grand-salon",
+        "title": "The Grand Salon",
+        "sort_order": 10,
+        "bounds": {
+          "min": [
+            -8,
+            0,
+            -13
+          ],
+          "max": [
+            8,
+            5.6,
+            13
+          ]
+        },
+        "description": "The main nave with its marble inlay, coffered ceiling and two rows of freestanding panels."
+      },
+      {
+        "code": "north-apse",
+        "title": "North Apse",
+        "sort_order": 20,
+        "bounds": {
+          "min": [
+            -3.7,
+            0,
+            13
+          ],
+          "max": [
+            3.7,
+            5.6,
+            16.7
+          ]
+        },
+        "description": "The domed north apse, a quiet semicircle of five works."
+      },
+      {
+        "code": "south-apse",
+        "title": "South Apse",
+        "sort_order": 30,
+        "bounds": {
+          "min": [
+            -3.7,
+            0,
+            -16.7
+          ],
+          "max": [
+            3.7,
+            5.6,
+            -13
+          ]
+        },
+        "description": "The domed south apse with the visitor entrance."
+      }
+    ],
+    "slots": [
+      {
+        "slot_code": "AGS-W-01",
+        "name": "SLOT_AGS_W_01",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          -10.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-01",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            -10.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-02",
+        "name": "SLOT_AGS_E_02",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          -10.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-02",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            -10.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-W-03",
+        "name": "SLOT_AGS_W_03",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          -7.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-03",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            -7.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-04",
+        "name": "SLOT_AGS_E_04",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          -7.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-04",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            -7.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-W-05",
+        "name": "SLOT_AGS_W_05",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          -4.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-05",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            -4.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-06",
+        "name": "SLOT_AGS_E_06",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          -4.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-06",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            -4.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-W-07",
+        "name": "SLOT_AGS_W_07",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          -1.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-07",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            -1.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-08",
+        "name": "SLOT_AGS_E_08",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          -1.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-08",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            -1.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-W-09",
+        "name": "SLOT_AGS_W_09",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          1.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-09",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            1.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-10",
+        "name": "SLOT_AGS_E_10",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          1.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-10",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            1.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-W-11",
+        "name": "SLOT_AGS_W_11",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          4.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-11",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            4.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-12",
+        "name": "SLOT_AGS_E_12",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          4.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-12",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            4.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-W-13",
+        "name": "SLOT_AGS_W_13",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          7.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-13",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            7.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-14",
+        "name": "SLOT_AGS_E_14",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          7.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-14",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            7.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-W-15",
+        "name": "SLOT_AGS_W_15",
+        "room_code": "grand-salon",
+        "translation": [
+          -7.84,
+          1.9,
+          10.5
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-W-15",
+          "room_code": "grand-salon",
+          "translation": [
+            -7.84,
+            1.9,
+            10.5
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-WEST",
+            "room_code": "grand-salon",
+            "start": [
+              -7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              -7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-E-16",
+        "name": "SLOT_AGS_E_16",
+        "room_code": "grand-salon",
+        "translation": [
+          7.84,
+          1.9,
+          10.5
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.8,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-E-16",
+          "room_code": "grand-salon",
+          "translation": [
+            7.84,
+            1.9,
+            10.5
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.8,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-EAST",
+            "room_code": "grand-salon",
+            "start": [
+              7.84,
+              1.9,
+              -12.2
+            ],
+            "end": [
+              7.84,
+              1.9,
+              12.2
+            ],
+            "capacity": 8,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-S-17",
+        "name": "SLOT_AGS_S_17",
+        "room_code": "grand-salon",
+        "translation": [
+          5.5,
+          1.9,
+          -12.84
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max_width_m": 1.9,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-S-17",
+          "room_code": "grand-salon",
+          "translation": [
+            5.5,
+            1.9,
+            -12.84
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max_width_m": 1.9,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-SOUTH-L",
+            "room_code": "grand-salon",
+            "start": [
+              3.7,
+              1.9,
+              -12.84
+            ],
+            "end": [
+              7.4,
+              1.9,
+              -12.84
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-S-18",
+        "name": "SLOT_AGS_S_18",
+        "room_code": "grand-salon",
+        "translation": [
+          -5.5,
+          1.9,
+          -12.84
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max_width_m": 1.9,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-S-18",
+          "room_code": "grand-salon",
+          "translation": [
+            -5.5,
+            1.9,
+            -12.84
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max_width_m": 1.9,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-SOUTH-R",
+            "room_code": "grand-salon",
+            "start": [
+              -7.4,
+              1.9,
+              -12.84
+            ],
+            "end": [
+              -3.7,
+              1.9,
+              -12.84
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-N-19",
+        "name": "SLOT_AGS_N_19",
+        "room_code": "grand-salon",
+        "translation": [
+          5.5,
+          1.9,
+          12.84
+        ],
+        "rotation": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "max_width_m": 1.9,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-N-19",
+          "room_code": "grand-salon",
+          "translation": [
+            5.5,
+            1.9,
+            12.84
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "max_width_m": 1.9,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-NORTH-L",
+            "room_code": "grand-salon",
+            "start": [
+              3.7,
+              1.9,
+              12.84
+            ],
+            "end": [
+              7.4,
+              1.9,
+              12.84
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-N-20",
+        "name": "SLOT_AGS_N_20",
+        "room_code": "grand-salon",
+        "translation": [
+          -5.5,
+          1.9,
+          12.84
+        ],
+        "rotation": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "max_width_m": 1.9,
+        "max_height_m": 1.7,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-N-20",
+          "room_code": "grand-salon",
+          "translation": [
+            -5.5,
+            1.9,
+            12.84
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "max_width_m": 1.9,
+          "max_height_m": 1.7,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-NORTH-R",
+            "room_code": "grand-salon",
+            "start": [
+              -7.4,
+              1.9,
+              12.84
+            ],
+            "end": [
+              -3.7,
+              1.9,
+              12.84
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.9,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.9
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-21",
+        "name": "SLOT_AGS_P_21",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.415,
+          1.9,
+          -9.6
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-21",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.415,
+            1.9,
+            -9.6
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W-9.6-F",
+            "room_code": "grand-salon",
+            "start": [
+              -4.3999999999999995,
+              1.9,
+              -10.9
+            ],
+            "end": [
+              -4.3999999999999995,
+              1.9,
+              -8.299999999999999
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-22",
+        "name": "SLOT_AGS_P_22",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.185,
+          1.9,
+          -9.6
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-22",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.185,
+            1.9,
+            -9.6
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W-9.6-B",
+            "room_code": "grand-salon",
+            "start": [
+              -4.2,
+              1.9,
+              -10.9
+            ],
+            "end": [
+              -4.2,
+              1.9,
+              -8.299999999999999
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-23",
+        "name": "SLOT_AGS_P_23",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.415,
+          1.9,
+          -4.8
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-23",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.415,
+            1.9,
+            -4.8
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W-4.8-F",
+            "room_code": "grand-salon",
+            "start": [
+              -4.3999999999999995,
+              1.9,
+              -6.1
+            ],
+            "end": [
+              -4.3999999999999995,
+              1.9,
+              -3.5
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-24",
+        "name": "SLOT_AGS_P_24",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.185,
+          1.9,
+          -4.8
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-24",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.185,
+            1.9,
+            -4.8
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W-4.8-B",
+            "room_code": "grand-salon",
+            "start": [
+              -4.2,
+              1.9,
+              -6.1
+            ],
+            "end": [
+              -4.2,
+              1.9,
+              -3.5
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-25",
+        "name": "SLOT_AGS_P_25",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.415,
+          1.9,
+          0
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-25",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.415,
+            1.9,
+            0
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W0.0-F",
+            "room_code": "grand-salon",
+            "start": [
+              -4.3999999999999995,
+              1.9,
+              -1.3
+            ],
+            "end": [
+              -4.3999999999999995,
+              1.9,
+              1.3
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-26",
+        "name": "SLOT_AGS_P_26",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.185,
+          1.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-26",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.185,
+            1.9,
+            0
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W0.0-B",
+            "room_code": "grand-salon",
+            "start": [
+              -4.2,
+              1.9,
+              -1.3
+            ],
+            "end": [
+              -4.2,
+              1.9,
+              1.3
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-27",
+        "name": "SLOT_AGS_P_27",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.415,
+          1.9,
+          4.8
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-27",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.415,
+            1.9,
+            4.8
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W4.8-F",
+            "room_code": "grand-salon",
+            "start": [
+              -4.3999999999999995,
+              1.9,
+              3.5
+            ],
+            "end": [
+              -4.3999999999999995,
+              1.9,
+              6.1
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-28",
+        "name": "SLOT_AGS_P_28",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.185,
+          1.9,
+          4.8
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-28",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.185,
+            1.9,
+            4.8
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W4.8-B",
+            "room_code": "grand-salon",
+            "start": [
+              -4.2,
+              1.9,
+              3.5
+            ],
+            "end": [
+              -4.2,
+              1.9,
+              6.1
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-29",
+        "name": "SLOT_AGS_P_29",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.415,
+          1.9,
+          9.6
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-29",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.415,
+            1.9,
+            9.6
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W9.6-F",
+            "room_code": "grand-salon",
+            "start": [
+              -4.3999999999999995,
+              1.9,
+              8.299999999999999
+            ],
+            "end": [
+              -4.3999999999999995,
+              1.9,
+              10.9
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-30",
+        "name": "SLOT_AGS_P_30",
+        "room_code": "grand-salon",
+        "translation": [
+          -4.185,
+          1.9,
+          9.6
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-30",
+          "room_code": "grand-salon",
+          "translation": [
+            -4.185,
+            1.9,
+            9.6
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-W9.6-B",
+            "room_code": "grand-salon",
+            "start": [
+              -4.2,
+              1.9,
+              8.299999999999999
+            ],
+            "end": [
+              -4.2,
+              1.9,
+              10.9
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-31",
+        "name": "SLOT_AGS_P_31",
+        "room_code": "grand-salon",
+        "translation": [
+          4.415,
+          1.9,
+          -9.6
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-31",
+          "room_code": "grand-salon",
+          "translation": [
+            4.415,
+            1.9,
+            -9.6
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E-9.6-F",
+            "room_code": "grand-salon",
+            "start": [
+              4.3999999999999995,
+              1.9,
+              -10.9
+            ],
+            "end": [
+              4.3999999999999995,
+              1.9,
+              -8.299999999999999
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-32",
+        "name": "SLOT_AGS_P_32",
+        "room_code": "grand-salon",
+        "translation": [
+          4.185,
+          1.9,
+          -9.6
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-32",
+          "room_code": "grand-salon",
+          "translation": [
+            4.185,
+            1.9,
+            -9.6
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E-9.6-B",
+            "room_code": "grand-salon",
+            "start": [
+              4.2,
+              1.9,
+              -10.9
+            ],
+            "end": [
+              4.2,
+              1.9,
+              -8.299999999999999
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-33",
+        "name": "SLOT_AGS_P_33",
+        "room_code": "grand-salon",
+        "translation": [
+          4.415,
+          1.9,
+          -4.8
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-33",
+          "room_code": "grand-salon",
+          "translation": [
+            4.415,
+            1.9,
+            -4.8
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E-4.8-F",
+            "room_code": "grand-salon",
+            "start": [
+              4.3999999999999995,
+              1.9,
+              -6.1
+            ],
+            "end": [
+              4.3999999999999995,
+              1.9,
+              -3.5
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-34",
+        "name": "SLOT_AGS_P_34",
+        "room_code": "grand-salon",
+        "translation": [
+          4.185,
+          1.9,
+          -4.8
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-34",
+          "room_code": "grand-salon",
+          "translation": [
+            4.185,
+            1.9,
+            -4.8
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E-4.8-B",
+            "room_code": "grand-salon",
+            "start": [
+              4.2,
+              1.9,
+              -6.1
+            ],
+            "end": [
+              4.2,
+              1.9,
+              -3.5
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-35",
+        "name": "SLOT_AGS_P_35",
+        "room_code": "grand-salon",
+        "translation": [
+          4.415,
+          1.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-35",
+          "room_code": "grand-salon",
+          "translation": [
+            4.415,
+            1.9,
+            0
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E0.0-F",
+            "room_code": "grand-salon",
+            "start": [
+              4.3999999999999995,
+              1.9,
+              -1.3
+            ],
+            "end": [
+              4.3999999999999995,
+              1.9,
+              1.3
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-36",
+        "name": "SLOT_AGS_P_36",
+        "room_code": "grand-salon",
+        "translation": [
+          4.185,
+          1.9,
+          0
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-36",
+          "room_code": "grand-salon",
+          "translation": [
+            4.185,
+            1.9,
+            0
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E0.0-B",
+            "room_code": "grand-salon",
+            "start": [
+              4.2,
+              1.9,
+              -1.3
+            ],
+            "end": [
+              4.2,
+              1.9,
+              1.3
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-37",
+        "name": "SLOT_AGS_P_37",
+        "room_code": "grand-salon",
+        "translation": [
+          4.415,
+          1.9,
+          4.8
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-37",
+          "room_code": "grand-salon",
+          "translation": [
+            4.415,
+            1.9,
+            4.8
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E4.8-F",
+            "room_code": "grand-salon",
+            "start": [
+              4.3999999999999995,
+              1.9,
+              3.5
+            ],
+            "end": [
+              4.3999999999999995,
+              1.9,
+              6.1
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-38",
+        "name": "SLOT_AGS_P_38",
+        "room_code": "grand-salon",
+        "translation": [
+          4.185,
+          1.9,
+          4.8
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-38",
+          "room_code": "grand-salon",
+          "translation": [
+            4.185,
+            1.9,
+            4.8
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E4.8-B",
+            "room_code": "grand-salon",
+            "start": [
+              4.2,
+              1.9,
+              3.5
+            ],
+            "end": [
+              4.2,
+              1.9,
+              6.1
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-39",
+        "name": "SLOT_AGS_P_39",
+        "room_code": "grand-salon",
+        "translation": [
+          4.415,
+          1.9,
+          9.6
+        ],
+        "rotation": [
+          0,
+          0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-39",
+          "room_code": "grand-salon",
+          "translation": [
+            4.415,
+            1.9,
+            9.6
+          ],
+          "rotation": [
+            0,
+            0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E9.6-F",
+            "room_code": "grand-salon",
+            "start": [
+              4.3999999999999995,
+              1.9,
+              8.299999999999999
+            ],
+            "end": [
+              4.3999999999999995,
+              1.9,
+              10.9
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-P-40",
+        "name": "SLOT_AGS_P_40",
+        "room_code": "grand-salon",
+        "translation": [
+          4.185,
+          1.9,
+          9.6
+        ],
+        "rotation": [
+          0,
+          -0.70710678,
+          0,
+          0.70710678
+        ],
+        "max_width_m": 1.6,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-P-40",
+          "room_code": "grand-salon",
+          "translation": [
+            4.185,
+            1.9,
+            9.6
+          ],
+          "rotation": [
+            0,
+            -0.70710678,
+            0,
+            0.70710678
+          ],
+          "max_width_m": 1.6,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-PANEL-E9.6-B",
+            "room_code": "grand-salon",
+            "start": [
+              4.2,
+              1.9,
+              8.299999999999999
+            ],
+            "end": [
+              4.2,
+              1.9,
+              10.9
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.2,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.6
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AN-41",
+        "name": "SLOT_AGS_AN_41",
+        "room_code": "north-apse",
+        "translation": [
+          -2.987788,
+          1.9,
+          14.725
+        ],
+        "rotation": [
+          0,
+          0.8660254,
+          0,
+          0.5
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AN-41",
+          "room_code": "north-apse",
+          "translation": [
+            -2.987788,
+            1.9,
+            14.725
+          ],
+          "rotation": [
+            0,
+            0.8660254,
+            0,
+            0.5
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-N--60",
+            "room_code": "north-apse",
+            "start": [
+              -2.4377876430563132,
+              1.9,
+              15.677627944162884
+            ],
+            "end": [
+              -3.5377876430563138,
+              1.9,
+              13.772372055837119
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AN-42",
+        "name": "SLOT_AGS_AN_42",
+        "room_code": "north-apse",
+        "translation": [
+          -1.725,
+          1.9,
+          15.987788
+        ],
+        "rotation": [
+          0,
+          0.96592583,
+          0,
+          0.25881905
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AN-42",
+          "room_code": "north-apse",
+          "translation": [
+            -1.725,
+            1.9,
+            15.987788
+          ],
+          "rotation": [
+            0,
+            0.96592583,
+            0,
+            0.25881905
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-N--30",
+            "room_code": "north-apse",
+            "start": [
+              -0.7723720558371172,
+              1.9,
+              16.537787643056312
+            ],
+            "end": [
+              -2.6776279441628823,
+              1.9,
+              15.437787643056312
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AN-43",
+        "name": "SLOT_AGS_AN_43",
+        "room_code": "north-apse",
+        "translation": [
+          0,
+          1.9,
+          16.45
+        ],
+        "rotation": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AN-43",
+          "room_code": "north-apse",
+          "translation": [
+            0,
+            1.9,
+            16.45
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            0
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-N-0",
+            "room_code": "north-apse",
+            "start": [
+              1.1,
+              1.9,
+              16.45
+            ],
+            "end": [
+              -1.1,
+              1.9,
+              16.45
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AN-44",
+        "name": "SLOT_AGS_AN_44",
+        "room_code": "north-apse",
+        "translation": [
+          1.725,
+          1.9,
+          15.987788
+        ],
+        "rotation": [
+          0,
+          0.96592583,
+          0,
+          -0.25881905
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AN-44",
+          "room_code": "north-apse",
+          "translation": [
+            1.725,
+            1.9,
+            15.987788
+          ],
+          "rotation": [
+            0,
+            0.96592583,
+            0,
+            -0.25881905
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-N-30",
+            "room_code": "north-apse",
+            "start": [
+              2.6776279441628823,
+              1.9,
+              15.437787643056312
+            ],
+            "end": [
+              0.7723720558371172,
+              1.9,
+              16.537787643056312
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AN-45",
+        "name": "SLOT_AGS_AN_45",
+        "room_code": "north-apse",
+        "translation": [
+          2.987788,
+          1.9,
+          14.725
+        ],
+        "rotation": [
+          0,
+          0.8660254,
+          0,
+          -0.5
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AN-45",
+          "room_code": "north-apse",
+          "translation": [
+            2.987788,
+            1.9,
+            14.725
+          ],
+          "rotation": [
+            0,
+            0.8660254,
+            0,
+            -0.5
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-N-60",
+            "room_code": "north-apse",
+            "start": [
+              3.5377876430563138,
+              1.9,
+              13.772372055837119
+            ],
+            "end": [
+              2.4377876430563132,
+              1.9,
+              15.677627944162884
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AS-46",
+        "name": "SLOT_AGS_AS_46",
+        "room_code": "south-apse",
+        "translation": [
+          -2.987788,
+          1.9,
+          -14.725
+        ],
+        "rotation": [
+          0,
+          -0.5,
+          0,
+          0.8660254
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AS-46",
+          "room_code": "south-apse",
+          "translation": [
+            -2.987788,
+            1.9,
+            -14.725
+          ],
+          "rotation": [
+            0,
+            -0.5,
+            0,
+            0.8660254
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-S--60",
+            "room_code": "south-apse",
+            "start": [
+              -2.4377876430563132,
+              1.9,
+              -15.677627944162884
+            ],
+            "end": [
+              -3.5377876430563138,
+              1.9,
+              -13.772372055837119
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AS-47",
+        "name": "SLOT_AGS_AS_47",
+        "room_code": "south-apse",
+        "translation": [
+          -1.725,
+          1.9,
+          -15.987788
+        ],
+        "rotation": [
+          0,
+          -0.25881905,
+          0,
+          0.96592583
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AS-47",
+          "room_code": "south-apse",
+          "translation": [
+            -1.725,
+            1.9,
+            -15.987788
+          ],
+          "rotation": [
+            0,
+            -0.25881905,
+            0,
+            0.96592583
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-S--30",
+            "room_code": "south-apse",
+            "start": [
+              -0.7723720558371172,
+              1.9,
+              -16.537787643056312
+            ],
+            "end": [
+              -2.6776279441628823,
+              1.9,
+              -15.437787643056312
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AS-48",
+        "name": "SLOT_AGS_AS_48",
+        "room_code": "south-apse",
+        "translation": [
+          0,
+          1.9,
+          -16.45
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AS-48",
+          "room_code": "south-apse",
+          "translation": [
+            0,
+            1.9,
+            -16.45
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-S-0",
+            "room_code": "south-apse",
+            "start": [
+              1.1,
+              1.9,
+              -16.45
+            ],
+            "end": [
+              -1.1,
+              1.9,
+              -16.45
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AS-49",
+        "name": "SLOT_AGS_AS_49",
+        "room_code": "south-apse",
+        "translation": [
+          1.725,
+          1.9,
+          -15.987788
+        ],
+        "rotation": [
+          0,
+          0.25881905,
+          0,
+          0.96592583
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AS-49",
+          "room_code": "south-apse",
+          "translation": [
+            1.725,
+            1.9,
+            -15.987788
+          ],
+          "rotation": [
+            0,
+            0.25881905,
+            0,
+            0.96592583
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-S-30",
+            "room_code": "south-apse",
+            "start": [
+              2.6776279441628823,
+              1.9,
+              -15.437787643056312
+            ],
+            "end": [
+              0.7723720558371172,
+              1.9,
+              -16.537787643056312
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      },
+      {
+        "slot_code": "AGS-AS-50",
+        "name": "SLOT_AGS_AS_50",
+        "room_code": "south-apse",
+        "translation": [
+          2.987788,
+          1.9,
+          -14.725
+        ],
+        "rotation": [
+          0,
+          0.5,
+          0,
+          0.8660254
+        ],
+        "max_width_m": 1.4,
+        "max_height_m": 1.6,
+        "min_width_m": 0.25,
+        "min_height_m": 0.25,
+        "allowed_orientations": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "frame_profile": "dynamic-wall-frame",
+        "enabled_by_default": true,
+        "source_anchor": null,
+        "metadata": {
+          "type": "artwork_slot",
+          "schema_version": 1,
+          "slot_code": "AGS-AS-50",
+          "room_code": "south-apse",
+          "translation": [
+            2.987788,
+            1.9,
+            -14.725
+          ],
+          "rotation": [
+            0,
+            0.5,
+            0,
+            0.8660254
+          ],
+          "max_width_m": 1.4,
+          "max_height_m": 1.6,
+          "min_width_m": 0.25,
+          "min_height_m": 0.25,
+          "allowed_orientations": [
+            "landscape",
+            "portrait",
+            "square"
+          ],
+          "frame_profile": "dynamic-wall-frame",
+          "enabled_by_default": true,
+          "source_anchor": null,
+          "placement_wall": {
+            "id": "AGS-APSE-S-60",
+            "room_code": "south-apse",
+            "start": [
+              3.5377876430563138,
+              1.9,
+              -13.772372055837119
+            ],
+            "end": [
+              2.4377876430563132,
+              1.9,
+              -15.677627944162884
+            ],
+            "capacity": 1,
+            "edge_allowance_m": 0.1,
+            "minimum_gap_m": 0.25,
+            "maximum_height_m": 2.5
+          },
+          "design": "aurora-grand-salon"
+        }
+      }
+    ],
+    "spawns": [
+      {
+        "name": "SPAWN_MAIN",
+        "room_code": "north-apse",
+        "translation": [
+          0,
+          0,
+          15
+        ],
+        "yaw_degrees": 180,
+        "pitch_degrees": 0
+      }
+    ]
+  },
+  "stats": {
+    "runtime": {
+      "scenes": 1,
+      "vertices": 28929,
+      "triangles": 29452,
+      "materials": 9,
+      "extensions_required": [],
+      "extensions_used": [
+        "KHR_lights_punctual"
+      ]
+    },
+    "collision": {
+      "triangles": 932
+    }
+  },
+  "artifacts": {
+    "environment": {
+      "bytes": 3020900,
+      "sha256": "385d9a6562b82a7672db8486952ded8dea456a1bf2480065fe89d9a991b8e228"
+    },
+    "collision": {
+      "bytes": 62040,
+      "sha256": "0e2cd69a5d90396eaf75bacdef0bbf73bddc06c3cf1faf285d8a2ee3ea196f23"
+    }
+  }
+}
