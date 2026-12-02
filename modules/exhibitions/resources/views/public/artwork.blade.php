@@ -3,7 +3,7 @@
     $artistName = $artist->artistic_name ?: $artist->legal_name;
     $price = $commerce->priceMinor === null ? null : $commerce->priceMinor / 1000;
     $priceLabel = $price === null
-        ? 'Price unavailable'
+        ? __('exhibitions::ui.price-unavailable')
         : rtrim(rtrim(number_format($price, 3, '.', ''), '0'), '.').' '.$commerce->currency;
     $colors = is_string($artwork->primary_colors) ? json_decode($artwork->primary_colors, true) : $artwork->primary_colors;
     $colorsLabel = is_array($colors) ? implode(', ', $colors) : (string) $colors;
@@ -12,10 +12,20 @@
     $authAccepted = $authenticity && in_array($authenticity->state, ['approved', 'documentation_accepted'], true);
     $hasSummary = filled($artwork->short_description) || filled($artwork->detailed_description);
     $present = fn ($value) => (is_string($value) && in_array(trim($value), ['', 'Not specified'], true)) ? null : $value;
-    $tabs = ['overview' => 'Overview'];
-    if (filled($artwork->artwork_story)) { $tabs['story'] = 'Artwork story'; }
-    if (filled($artwork->care_instructions)) { $tabs['care'] = 'Care instructions'; }
-    if (filled($artwork->shipping_notes)) { $tabs['shipping'] = 'Shipping & delivery'; }
+    $enum = function ($value, string $group) {
+        if (! filled($value)) { return __('exhibitions::ui.not-specified'); }
+        $key = 'exhibitions::ui.'.$group.'-'.$value;
+        return trans()->has($key) ? __($key) : ucwords(str_replace('_', ' ', (string) $value));
+    };
+    $availabilityLabel = match ($availability ?? null) {
+        'Sold' => __('exhibitions::ui.sold'),
+        'Available' => __('exhibitions::ui.available'),
+        default => __('exhibitions::ui.currently-unavailable'),
+    };
+    $tabs = ['overview' => __('exhibitions::ui.tab-overview')];
+    if (filled($artwork->artwork_story)) { $tabs['story'] = __('exhibitions::ui.tab-artwork-story'); }
+    if (filled($artwork->care_instructions)) { $tabs['care'] = __('exhibitions::ui.tab-care-instructions'); }
+    if (filled($artwork->shipping_notes)) { $tabs['shipping'] = __('exhibitions::ui.tab-shipping-delivery'); }
 
 @endphp
 
@@ -41,7 +51,7 @@
             @if($media->count() > 1)
                 <div class="z4-public-thumbnails" role="list" aria-label="{{ __('exhibitions::ui.artwork-images') }}">
                     @foreach($media as $image)
-                        <button type="button" class="{{ $loop->first ? 'is-active' : '' }}" data-gallery-thumbnail data-src="{{ route('exhibitions.artworks.media', [$artwork->public_id, $image->public_id]) }}" data-alt="{{ ucwords(str_replace('_', ' ', $image->role)) }} — {{ $artwork->title }}" aria-label="Show {{ ucwords(str_replace('_', ' ', $image->role)) }} image"><img src="{{ route('exhibitions.artworks.media', [$artwork->public_id, $image->public_id]) }}" alt="" @if($image->width) width="{{ $image->width }}" @endif @if($image->height) height="{{ $image->height }}" @endif loading="lazy" decoding="async"></button>
+                        <button type="button" class="{{ $loop->first ? 'is-active' : '' }}" data-gallery-thumbnail data-src="{{ route('exhibitions.artworks.media', [$artwork->public_id, $image->public_id]) }}" data-alt="{{ $enum($image->role, 'role') }} — {{ $artwork->title }}" aria-label="{{ __('exhibitions::ui.show-image', ['role' => $enum($image->role, 'role')]) }}"><img src="{{ route('exhibitions.artworks.media', [$artwork->public_id, $image->public_id]) }}" alt="" @if($image->width) width="{{ $image->width }}" @endif @if($image->height) height="{{ $image->height }}" @endif loading="lazy" decoding="async"></button>
                     @endforeach
                 </div>
             @endif
@@ -49,7 +59,7 @@
 
         <article class="z4-public-purchase-card">
             <div class="z4-public-title-actions">
-                <div class="z4-public-badges"><span class="is-availability">{{ $availability }}</span><span>{{ $artwork->edition_type === 'limited' ? 'Limited Edition' : 'Original Artwork' }}</span></div>
+                <div class="z4-public-badges"><span class="is-availability">{{ $availabilityLabel }}</span><span>{{ $artwork->edition_type === 'limited' ? __('exhibitions::ui.limited-edition') : __('exhibitions::ui.original-artwork') }}</span></div>
                 <div><button type="button" data-artwork-share aria-label="{{ __('exhibitions::ui.share-artwork') }}">{{ __('exhibitions::ui.share') }}</button><button type="button" data-artwork-favorite aria-pressed="false" aria-label="{{ __('exhibitions::ui.save-artwork-to-favorites') }}">♡</button></div>
             </div>
             <h1>{{ $artwork->title }}</h1>
@@ -59,10 +69,10 @@
             @if($commerce->maximumQuantity > 0)<p><strong>{{ __('exhibitions::ui.maximum-quantity') }}</strong> {{ $commerce->maximumQuantity }}</p>@endif
             @if($hasSummary)<p class="z4-public-summary">{{ $artwork->short_description ?: $artwork->detailed_description }}</p>@endif
             <dl class="z4-public-key-facts">
-                <div><dt>{{ __('exhibitions::ui.year') }}</dt><dd>{{ $artwork->completion_year ?: 'Not specified' }}</dd></div>
-                <div><dt>{{ __('exhibitions::ui.edition') }}</dt><dd>{{ $artwork->edition_type ? ucwords(str_replace('_', ' ', $artwork->edition_type)) : 'Not specified' }}@if($artwork->edition_total) · {{ $artwork->edition_number ?: 1 }} of {{ $artwork->edition_total }}@endif</dd></div>
-                <div><dt>{{ __('exhibitions::ui.condition') }}</dt><dd>{{ $artwork->condition ? ucwords(str_replace('_', ' ', $artwork->condition)) : 'Not specified' }}</dd></div>
-                <div><dt>{{ __('exhibitions::ui.orientation') }}</dt><dd>{{ $artwork->orientation ? ucfirst($artwork->orientation) : 'Not specified' }}</dd></div>
+                <div><dt>{{ __('exhibitions::ui.year') }}</dt><dd>{{ $artwork->completion_year ?: __('exhibitions::ui.not-specified') }}</dd></div>
+                <div><dt>{{ __('exhibitions::ui.edition') }}</dt><dd>{{ $enum($artwork->edition_type, 'edition') }}@if($artwork->edition_total) · {{ $artwork->edition_number ?: 1 }} {{ __('exhibitions::ui.edition-of') }} {{ $artwork->edition_total }}@endif</dd></div>
+                <div><dt>{{ __('exhibitions::ui.condition') }}</dt><dd>{{ $enum($artwork->condition, 'condition') }}</dd></div>
+                <div><dt>{{ __('exhibitions::ui.orientation') }}</dt><dd>{{ $enum($artwork->orientation, 'orientation') }}</dd></div>
             </dl>
             <div class="z4-public-purchase-actions">
                 @if($canAddToCart)
@@ -85,7 +95,7 @@
             <h2>{{ __('exhibitions::ui.specifications') }}</h2>
             <dl>
                 @foreach([
-                    'Category' => $present($artwork->category),
+                    __('exhibitions::ui.category') => $present($artwork->category),
                 ] as $label => $value)
                     @if(filled($value))<div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>@endif
                 @endforeach
@@ -99,7 +109,7 @@
             <section role="tabpanel" data-tab-panel="overview"><p>{{ $artwork->detailed_description ?: $artwork->short_description }}</p></section>
             @if(isset($tabs['story']))<section role="tabpanel" data-tab-panel="story" hidden><p>{{ $artwork->artwork_story }}</p></section>@endif
             @if(isset($tabs['care']))<section role="tabpanel" data-tab-panel="care" hidden><p>{{ $artwork->care_instructions }}</p></section>@endif
-            @if(isset($tabs['shipping']))<section role="tabpanel" data-tab-panel="shipping" hidden><p>{{ $artwork->shipping_notes ?: 'Shipping arrangements and final delivery availability are confirmed by the platform during checkout.' }}</p><p><strong>{{ __('exhibitions::ui.preparation') }}</strong> {{ $artwork->preparation_days !== null ? $artwork->preparation_days.' day(s)' : 'Confirmed after purchase' }}</p></section>@endif
+            @if(isset($tabs['shipping']))<section role="tabpanel" data-tab-panel="shipping" hidden><p>{{ $artwork->shipping_notes ?: __('exhibitions::ui.shipping-notes-fallback') }}</p><p><strong>{{ __('exhibitions::ui.preparation') }}</strong> {{ $artwork->preparation_days !== null ? __('exhibitions::ui.days-count', ['count' => $artwork->preparation_days]) : __('exhibitions::ui.confirmed-after-purchase') }}</p></section>@endif
 
         </div>
     </section>
@@ -111,7 +121,7 @@
 
     <section class="z4-public-related">
         <div class="z4-public-section-heading"><h2>{{ __('exhibitions::ui.you-may-also-like') }}</h2><a href="{{ route('exhibitions.artworks.index') }}">{{ __('exhibitions::ui.view-all-artworks') }}</a></div>
-        @if($related->isEmpty())<div class="z4-public-empty-state">{{ __('exhibitions::ui.no-other-available-artworks-match-this-selection-yet') }}</div>@else<div class="z4-public-related-grid">@foreach($related as $item)@php($relatedPermalink = filled($item->slug ?? null) ? $item->slug : (\Illuminate\Support\Str::slug($item->title) ?: $item->public_id))<article>@if($item->primary_media)<a href="{{ route('exhibitions.artworks.show', $relatedPermalink) }}"><img src="{{ route('exhibitions.artworks.media', [$item->public_id, $item->primary_media->public_id]) }}" alt="{{ $item->title }}" @if($item->primary_media->width ?? null) width="{{ $item->primary_media->width }}" @endif @if($item->primary_media->height ?? null) height="{{ $item->primary_media->height }}" @endif loading="lazy" decoding="async"></a>@endif<div><h3><a href="{{ route('exhibitions.artworks.show', $relatedPermalink) }}">{{ $item->title }}</a></h3><p>by {{ $item->artistic_name ?: $item->legal_name }}</p><strong>{{ number_format((float) $item->approved_amount_snapshot, 2) }} {{ $item->currency }}</strong><a class="z4-public-outline-button" href="{{ route('exhibitions.artworks.show', $relatedPermalink) }}">{{ __('exhibitions::ui.view-artwork') }}</a></div></article>@endforeach</div>@endif
+        @if($related->isEmpty())<div class="z4-public-empty-state">{{ __('exhibitions::ui.no-other-available-artworks-match-this-selection-yet') }}</div>@else<div class="z4-public-related-grid">@foreach($related as $item)@php($relatedPermalink = filled($item->slug ?? null) ? $item->slug : (\Illuminate\Support\Str::slug($item->title) ?: $item->public_id))<article>@if($item->primary_media)<a href="{{ route('exhibitions.artworks.show', $relatedPermalink) }}"><img src="{{ route('exhibitions.artworks.media', [$item->public_id, $item->primary_media->public_id]) }}" alt="{{ $item->title }}" @if($item->primary_media->width ?? null) width="{{ $item->primary_media->width }}" @endif @if($item->primary_media->height ?? null) height="{{ $item->primary_media->height }}" @endif loading="lazy" decoding="async"></a>@endif<div><h3><a href="{{ route('exhibitions.artworks.show', $relatedPermalink) }}">{{ $item->title }}</a></h3><p>{{ __('exhibitions::ui.by') }} {{ $item->artistic_name ?: $item->legal_name }}</p><strong>{{ number_format((float) $item->approved_amount_snapshot, 2) }} {{ $item->currency }}</strong><a class="z4-public-outline-button" href="{{ route('exhibitions.artworks.show', $relatedPermalink) }}">{{ __('exhibitions::ui.view-artwork') }}</a></div></article>@endforeach</div>@endif
     </section>
 </div>
 </main>
@@ -123,7 +133,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     root.querySelectorAll('[data-gallery-thumbnail]').forEach(button=>button.addEventListener('click',()=>{if(main){main.src=button.dataset.src;main.alt=button.dataset.alt||''}if(full)full.href=button.dataset.src;root.querySelectorAll('[data-gallery-thumbnail]').forEach(item=>item.classList.toggle('is-active',item===button))}));
     root.querySelectorAll('[data-tab-target]').forEach(tab=>tab.addEventListener('click',()=>{const key=tab.dataset.tabTarget;root.querySelectorAll('[data-tab-target]').forEach(item=>item.setAttribute('aria-selected',item===tab?'true':'false'));root.querySelectorAll('[data-tab-panel]').forEach(panel=>panel.hidden=panel.dataset.tabPanel!==key)}));
     const favorite=root.querySelector('[data-artwork-favorite]'),favoriteKey='z4.favorite.artwork.'+root.dataset.publicArtwork;if(favorite){const paint=()=>{const saved=localStorage.getItem(favoriteKey)==='1';favorite.setAttribute('aria-pressed',saved?'true':'false');favorite.textContent=saved?'♥':'♡'};paint();favorite.addEventListener('click',()=>{localStorage.setItem(favoriteKey,localStorage.getItem(favoriteKey)==='1'?'0':'1');paint()})}
-    const share=root.querySelector('[data-artwork-share]'),status=root.querySelector('[data-share-status]');share?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);if(status)status.textContent='Artwork link copied.'}}catch(error){if(error?.name!=='AbortError'&&status)status.textContent='Could not share the link. Please copy it from the address bar.'}});
+    const share=root.querySelector('[data-artwork-share]'),status=root.querySelector('[data-share-status]');share?.addEventListener('click',async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);if(status)status.textContent=@js(__('exhibitions::ui.artwork-link-copied'))}}catch(error){if(error?.name!=='AbortError'&&status)status.textContent=@js(__('exhibitions::ui.share-link-failed'))}});
 });
 </script>
 </x-frontend-layout>

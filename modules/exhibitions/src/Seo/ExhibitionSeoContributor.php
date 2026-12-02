@@ -36,8 +36,8 @@ final class ExhibitionSeoContributor implements SeoContributor
         try {
             match ($request->route()?->getName()) {
                 'exhibitions.artworks.show' => $this->artwork($seo, $request),
-                'exhibitions.artworks.index' => $this->index($seo, 'Artworks', 'Browse original artworks exhibited through ART INPA.'),
-                'exhibitions.virtual.index' => $this->index($seo, 'Virtual Exhibitions', 'Step inside immersive virtual exhibitions from ART INPA.'),
+                'exhibitions.artworks.index' => $this->index($seo, __('exhibitions::ui.artworks-index-title'), __('exhibitions::ui.artworks-index-description')),
+                'exhibitions.virtual.index' => $this->index($seo, __('exhibitions::ui.virtual-index-title'), __('exhibitions::ui.virtual-index-description')),
                 default => null,
             };
         } catch (Throwable $exception) {
@@ -117,7 +117,7 @@ final class ExhibitionSeoContributor implements SeoContributor
         $seo->schema[] = $this->artworkSchema($artwork, $artistName, $seo, $canonical, $description);
         $seo->schema[] = $this->breadcrumbs([
             ['name' => 'Home', 'item' => $localeUrls->withLocale(url('/'), app()->getLocale())],
-            ['name' => 'Artworks', 'item' => $localeUrls->withLocale(route('exhibitions.artworks.index', [], false), app()->getLocale())],
+            ['name' => __('exhibitions::ui.artworks-index-title'), 'item' => $localeUrls->withLocale(route('exhibitions.artworks.index', [], false), app()->getLocale())],
             ['name' => $artwork->title, 'item' => $canonical],
         ]);
     }

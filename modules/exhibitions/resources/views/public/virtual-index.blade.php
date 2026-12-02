@@ -5,28 +5,28 @@
     <section class="z4-virtual-index-hero">
         <div>
             <span>{{ __('exhibitions::ui.art-inpa') }}</span>
-            <h1>المعرض الفني الافتراضي</h1>
-            <p>تجوّل بحرية داخل قاعاتنا الرقمية، اقترب من الأعمال الفنية، واكتشف قصص الفنانين وتفاصيل أعمالهم.</p>
+            <h1>{{ __('exhibitions::ui.virtual-hero-title') }}</h1>
+            <p>{{ __('exhibitions::ui.virtual-hero-description') }}</p>
         </div>
-        <div class="z4-virtual-index-count" aria-label="عدد القاعات المنشورة">
+        <div class="z4-virtual-index-count" aria-label="{{ __('exhibitions::ui.virtual-rooms-count-aria') }}">
             <strong>{{ $rooms->count() }}</strong>
-            <span>{{ $rooms->count() === 1 ? 'قاعة متاحة' : 'قاعات متاحة' }}</span>
+            <span>{{ $rooms->count() === 1 ? __('exhibitions::ui.room-available') : __('exhibitions::ui.halls-available') }}</span>
         </div>
     </section>
 
     <section class="z4-virtual-index-shell" aria-labelledby="virtual-rooms-heading">
         <header class="z4-virtual-index-heading">
             <div>
-                <span>المعارض المتاحة للزيارة</span>
-                <h2 id="virtual-rooms-heading">اختر القاعة وابدأ جولتك</h2>
+                <span>{{ __('exhibitions::ui.virtual-available-halls') }}</span>
+                <h2 id="virtual-rooms-heading">{{ __('exhibitions::ui.virtual-choose-hall') }}</h2>
             </div>
-            <a href="{{ route('exhibitions.artworks.index') }}">تصفح جميع الأعمال الفنية</a>
+            <a href="{{ route('exhibitions.artworks.index') }}">{{ __('exhibitions::ui.browse-all-artworks') }}</a>
         </header>
 
         @if($rooms->isEmpty())
             <div class="z4-virtual-index-empty">
-                <strong>لا توجد قاعات منشورة حاليًا</strong>
-                <p>ستظهر المعارض الجديدة هنا فور اعتمادها ونشرها.</p>
+                <strong>{{ __('exhibitions::ui.virtual-empty-title') }}</strong>
+                <p>{{ __('exhibitions::ui.virtual-empty-hint') }}</p>
             </div>
         @else
             <div class="z4-virtual-index-grid">
@@ -34,17 +34,17 @@
                     <article class="z4-virtual-index-card">
                         <div class="z4-virtual-index-card-visual" aria-hidden="true">
                             <span>{{ __('exhibitions::ui.3d') }}</span>
-                            <b>جولة حرة</b>
+                            <b>{{ __('exhibitions::ui.virtual-free-tour') }}</b>
                         </div>
                         <div class="z4-virtual-index-card-body">
-                            <span>معرض افتراضي</span>
+                            <span>{{ __('exhibitions::ui.virtual-exhibition') }}</span>
                             <h3>{{ $room->title }}</h3>
-                            <p>{{ $room->short_description ?: 'قاعة فنية رقمية تفاعلية تتيح لك استكشاف الأعمال المعروضة والتعرّف إلى الفنانين.' }}</p>
+                            <p>{{ $room->short_description ?: __('exhibitions::ui.virtual-room-fallback') }}</p>
                             <dl>
-                                <div><dt>الأعمال المعروضة</dt><dd>{{ (int) $room->artworks_count }}</dd></div>
-                                <div><dt>مساحات العرض</dt><dd>{{ (int) $room->displays_count }}</dd></div>
+                                <div><dt>{{ __('exhibitions::ui.virtual-artworks-count') }}</dt><dd>{{ (int) $room->artworks_count }}</dd></div>
+                                <div><dt>{{ __('exhibitions::ui.virtual-displays-count') }}</dt><dd>{{ (int) $room->displays_count }}</dd></div>
                             </dl>
-                            <a href="{{ route('exhibitions.virtual.show', $room->slug) }}">دخول المعرض</a>
+                            <a href="{{ route('exhibitions.virtual.show', $room->slug) }}">{{ __('exhibitions::ui.enter-exhibition') }}</a>
                         </div>
                     </article>
                 @endforeach
