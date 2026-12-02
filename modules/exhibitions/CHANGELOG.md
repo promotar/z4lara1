@@ -1,5 +1,11 @@
 # Exhibitions Changelog
 
+## 1.10.4 - 2026-12-02
+
+- Aurora Grand Salon: fixed the five south-apse display positions. Their frames were rotated by +angle instead of -angle, so the flat frame planes cut through the curved apse wall; they now face the room centre.
+- The brass mouldings around those five positions follow the same corrected rotation.
+- Installs that already received 1.10.3 repair their existing hall in place: the new runtime hash is copied to private storage, the version row is refreshed and the south-apse slot rotations are corrected without touching placements.
+
 ## 1.10.3 - 2026-12-02
 
 - New VE-03 hall: **Aurora Grand Salon**, a neoclassical marble gallery with a coffered ceiling, brushed-brass detailing, a carpeted nave and two domed apses.
