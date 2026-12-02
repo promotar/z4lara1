@@ -16,6 +16,7 @@ import { initializeRapier, TechnicalPhysicsWorld } from './physics-world.js';
 import { chooseRequestedQualityTier } from './quality-tier.js';
 import { disposeObjectTree } from './resource-disposer.js';
 import { RoomVisibilityManager } from './room-visibility-manager.js';
+import { AmbientVisitors } from './ambient-visitors.js';
 import { ViewerStateMachine } from './viewer-state-machine.js';
 import { hideVisitorEmptyFrameMeshes } from './visitor-frame-visibility.js';
 
@@ -254,6 +255,8 @@ class Ve03PublicViewer {
             ? (restoredPosition?.pitch ?? Number(returnContext?.pitch ?? this.manifest.spawn.pitch ?? 0))
             : Number(this.manifest.spawn.pitch ?? 0);
         this.roomVisibility = new RoomVisibilityManager(this.environment, this.manifest.rooms);
+        this.visitors = new AmbientVisitors(this.scene, this.manifest, this.quality, { playerSpawn: this.spawn });
+        if (this.manifest.placement_mode && this.visitors.group) this.visitors.group.visible = false;
         this.artworkRenderer = new ArtworkRenderer(this.scene);
         this.artworkLoad = await this.artworkRenderer.load(this.manifest.placements || []);
         if (this.manifest.placement_mode) {
@@ -514,6 +517,7 @@ class Ve03PublicViewer {
                 clamp(this.fixedAccumulator / (1 / 60), 0, 1),
             );
             this.updateRoom();
+            this.visitors?.update(delta, this.camera.position);
             this.updateArtworkTarget();
             this.artworkRenderer?.updateNearTextures(this.camera.position);
         } else {
@@ -935,6 +939,8 @@ class Ve03PublicViewer {
     }
 
     disposeLoadedResources() {
+        this.visitors?.dispose();
+        this.visitors = null;
         this.placementSlots?.dispose();
         this.placementSlots = null;
         this.artworkRenderer?.dispose();

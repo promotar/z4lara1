@@ -63,6 +63,8 @@ return [
             'interaction_distance' => 3.0,
             'artwork_safety_distance' => 1.0,
             'artwork_safety_side_margin' => 0.4,
+            'ambient_visitors' => (bool) env('VE03_AMBIENT_VISITORS', true),
+            'ambient_visitors_count' => (int) env('VE03_AMBIENT_VISITORS_COUNT', 6),
             'availability_poll_seconds' => 25,
             'realtime' => [
                 'enabled' => env('VE03_REALTIME_ENABLED', true),

@@ -1,5 +1,11 @@
 # Exhibitions Changelog
 
+## 1.11.0 - 2026-12-02
+
+- Ambient visitors: the Aurora Grand Salon now has six semi-realistic figures walking its route, stopping in front of works, turning their heads towards the art and moving on.
+- The visitor loop ships with the hall metadata (`visitor_route`), so no extra download is needed and other halls can opt in by publishing their own route.
+- Figures are built client-side and respect the quality tier (2 on low, 4 on medium, 6 on high), can be disabled with `VE03_AMBIENT_VISITORS=false` and resized with `VE03_AMBIENT_VISITORS_COUNT`.
+- Visitors never intercept the artwork cursor and are hidden while an artist is placing a work.
 ## 1.10.4 - 2026-12-02
 
 - Aurora Grand Salon: fixed the five south-apse display positions. Their frames were rotated by +angle instead of -angle, so the flat frame planes cut through the curved apse wall; they now face the room centre.
