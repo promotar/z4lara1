@@ -413,6 +413,7 @@ final class Ve03AssetPipelineController extends Controller
             'ambient_visitors' => [
                 'enabled' => (bool) config('exhibitions.virtual_exhibitions.ve03.ambient_visitors', true),
                 'count' => (int) config('exhibitions.virtual_exhibitions.ve03.ambient_visitors_count', 6),
+                'avatars' => $this->avatarUrls(),
             ],
             'visitor_route' => array_values(array_filter(
                 (array) ($metadata['visitor_route'] ?? []),
@@ -503,6 +504,19 @@ final class Ve03AssetPipelineController extends Controller
             });
     }
 
+    /** @return list<string> */
+    private function avatarUrls(): array
+    {
+        $urls = [];
+        foreach (['sam', 'maya'] as $avatar) {
+            $path = base_path('modules/exhibitions/resources/private-assets/avatars/'.$avatar.'.glb');
+            if (is_file($path)) {
+                $urls[] = route('exhibitions.virtual.ve03.avatar', ['avatar' => $avatar]).'?v='.filemtime($path);
+            }
+        }
+
+        return $urls;
+    }
     private function previewVersion(string $version): object
     {
         $record = DB::table('exhibition_virtual_environment_versions as versions')

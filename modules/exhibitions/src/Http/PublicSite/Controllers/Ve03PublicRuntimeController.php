@@ -150,6 +150,13 @@ final class Ve03PublicRuntimeController extends Controller
         return $this->moduleAsset('ve03/basis/'.$asset, $contentType, true);
     }
 
+    public function avatar(string $avatar): BinaryFileResponse
+    {
+        abort_unless(in_array($avatar, ['sam', 'maya'], true), 404);
+
+        return $this->moduleAsset('avatars/'.$avatar.'.glb', 'model/gltf-binary', true);
+    }
+
     public function telemetry(Request $request, string $room): Response
     {
         $record = $this->resolveRoom($room);

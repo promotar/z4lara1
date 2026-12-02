@@ -9,6 +9,7 @@
 // figures are removed the moment the viewer is disposed.
 
 import * as THREE from 'three';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 
 const TAU = Math.PI * 2;
 const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
@@ -317,6 +318,57 @@ class Visitor {
         this.apply();
     }
 
+    attachAvatar(models) {
+        if (!models || models.length === 0) return;
+        const model = models[this.index % models.length];
+        const root = cloneSkeleton(model.scene);
+        const targetHeight = 1.73 * (this.rig.heightScale || 1);
+        const sourceHeight = Number(model.scene.userData.ve03Height) || 1.75;
+        root.scale.setScalar(targetHeight / sourceHeight);
+
+        // Each visitor gets its own material instances so a quiet tint shift
+        // keeps six figures from looking like six copies of the same person.
+        const tint = 0.88 + ((this.index * 37) % 100) / 100 * 0.18;
+        root.traverse((object) => {
+            if (!object.isMesh) return;
+            object.raycast = () => {};
+            object.castShadow = false;
+            object.frustumCulled = true;
+            if (object.material) {
+                const material = object.material.clone();
+                if (material.color) material.color.multiplyScalar(tint);
+                object.material = material;
+            }
+        });
+
+        const parent = this.rig.root.parent;
+        if (parent) parent.remove(this.rig.root);
+        this.proceduralRoot = this.rig.root;
+
+        const mixer = new THREE.AnimationMixer(root);
+        const clips = model.animations || [];
+        const idleClip = clips.find((clip) => /idle/i.test(clip.name || ''));
+        const walkClip = clips.find((clip) => /walk_relaxed/i.test(clip.name || ''))
+            || clips.find((clip) => /walk/i.test(clip.name || ''));
+        const idle = idleClip ? mixer.clipAction(idleClip) : null;
+        const walk = walkClip ? mixer.clipAction(walkClip) : null;
+        idle?.play();
+        walk?.play();
+        walk?.setEffectiveWeight(0);
+
+        this.rig = {
+            kind: 'glb',
+            root,
+            mixer,
+            idle,
+            walk,
+            heightScale: this.rig.heightScale || 1,
+            walkWeight: 0,
+        };
+        parent?.add(root);
+        this.apply();
+    }
+
     routeYaw(index, direction) {
         const target = this.route[(index + (direction > 0 ? 1 : -1) + this.route.length) % this.route.length];
         return Math.atan2(target.x - this.position.x, target.z - this.position.z);
@@ -422,6 +474,16 @@ class Visitor {
     }
 
     animate(dt, moveFactor) {
+        if (this.rig.kind === 'glb') {
+            const moving = this.state === 'walk' && moveFactor > 0.05;
+            this.rig.walkWeight = lerp(this.rig.walkWeight || 0, moving ? 1 : 0, Math.min(1, dt * 4));
+            const weight = this.rig.walkWeight;
+            this.rig.walk?.setEffectiveWeight(weight);
+            this.rig.idle?.setEffectiveWeight(1 - weight);
+            if (this.rig.walk) this.rig.walk.setEffectiveTimeScale(clamp(this.speed / 0.85, 0.7, 1.5));
+            this.rig.mixer.update(dt);
+            return;
+        }
         const rig = this.rig;
         const swinging = this.state === 'walk' && moveFactor > 0.05;
         const time = performance.now() * 0.001 + this.idleSeed;
@@ -473,12 +535,24 @@ class Visitor {
 
     dispose() {
         this.rig.root.parent?.remove(this.rig.root);
+        this.proceduralRoot?.parent?.remove(this.proceduralRoot);
+        if (this.rig.kind === 'glb') {
+            this.rig.mixer?.stopAllAction();
+            this.rig.root.traverse((object) => {
+                if (!object.isMesh) return;
+                if (Array.isArray(object.material)) object.material.forEach((material) => material?.dispose());
+                else object.material?.dispose();
+            });
+            this.rig.mixer = null;
+        }
     }
 }
 
 export class AmbientVisitors {
-    constructor(scene, manifest = {}, quality = {}, { playerSpawn = null } = {}) {
+    constructor(scene, manifest = {}, quality = {}, { playerSpawn = null, loader = null } = {}) {
         this.scene = scene;
+        this.loader = loader;
+        this.avatarModels = [];
         this.route = Array.isArray(manifest.visitor_route) ? manifest.visitor_route.filter((point) => (
             point && Number.isFinite(Number(point.x)) && Number.isFinite(Number(point.z))
         )) : [];
@@ -488,7 +562,11 @@ export class AmbientVisitors {
         const requested = settings.count === undefined || settings.count === null
             ? defaultCount
             : Number(settings.count);
-        const count = settings.enabled === false ? 0 : clamp(Number.isFinite(requested) ? Math.round(requested) : defaultCount, 0, 10);
+        // The skinned avatars are heavier than the procedural rigs, so the
+        // configured count is always capped by the device tier.
+        const cap = tierCounts[quality.level] ?? 4;
+        const wanted = Number.isFinite(requested) ? Math.round(requested) : defaultCount;
+        const count = settings.enabled === false ? 0 : clamp(Math.min(wanted, cap), 0, 10);
 
         this.assets = new VisitorAssets();
         this.visitors = [];
@@ -512,6 +590,29 @@ export class AmbientVisitors {
         return this.visitors.length;
     }
 
+    /**
+     * Replaces the procedural figures with the licensed GLB avatars as soon as
+     * they arrive. The procedural rigs remain on screen (and as a fallback)
+     * until then, and stay if the download fails.
+     */
+    async loadAvatars(urls = [], timeoutMs = 12000) {
+        if (!this.loader || !Array.isArray(urls) || urls.length === 0 || this.visitors.length === 0) return 0;
+
+        const loading = Promise.all(urls.map((url) => this.loader.loadAsync(url).catch(() => null)));
+        const timeout = new Promise((resolve) => setTimeout(() => resolve([]), timeoutMs));
+        const loaded = await Promise.race([loading, timeout]);
+        const models = loaded.filter((gltf) => gltf && gltf.scene);
+        if (models.length === 0) return 0;
+
+        for (const model of models) {
+            const box = new THREE.Box3().setFromObject(model.scene);
+            model.scene.userData.ve03Height = Math.max(0.5, box.max.y - box.min.y);
+        }
+        this.avatarModels = models;
+        this.visitors.forEach((visitor) => visitor.attachAvatar(models));
+        return models.length;
+    }
+
     update(delta, playerPosition = null) {
         if (this.visitors.length === 0) return;
         const dt = Math.min(0.05, Math.max(0, delta));
@@ -524,6 +625,15 @@ export class AmbientVisitors {
     dispose() {
         for (const visitor of this.visitors) visitor.dispose();
         this.visitors = [];
+        for (const model of this.avatarModels) {
+            model.scene.traverse((object) => {
+                if (!object.isMesh) return;
+                object.geometry?.dispose();
+                const materials = Array.isArray(object.material) ? object.material : [object.material];
+                for (const material of materials) material?.dispose();
+            });
+        }
+        this.avatarModels = [];
         this.group.parent?.remove(this.group);
         this.assets.dispose();
     }

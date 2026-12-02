@@ -255,7 +255,8 @@ class Ve03PublicViewer {
             ? (restoredPosition?.pitch ?? Number(returnContext?.pitch ?? this.manifest.spawn.pitch ?? 0))
             : Number(this.manifest.spawn.pitch ?? 0);
         this.roomVisibility = new RoomVisibilityManager(this.environment, this.manifest.rooms);
-        this.visitors = new AmbientVisitors(this.scene, this.manifest, this.quality, { playerSpawn: this.spawn });
+        this.visitors = new AmbientVisitors(this.scene, this.manifest, this.quality, { playerSpawn: this.spawn, loader });
+        await this.visitors.loadAvatars(this.manifest.ambient_visitors?.avatars || []).catch(() => 0);
         if (this.manifest.placement_mode && this.visitors.group) this.visitors.group.visible = false;
         this.artworkRenderer = new ArtworkRenderer(this.scene);
         this.artworkLoad = await this.artworkRenderer.load(this.manifest.placements || []);

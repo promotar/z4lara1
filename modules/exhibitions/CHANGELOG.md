@@ -1,5 +1,13 @@
 # Exhibitions Changelog
 
+## 1.12.0 - 2026-12-02
+
+- Realistic visitors: the Aurora Grand Salon now uses two CC0 GLB avatars (Sam and Maya, Innerscene, built on MakeHuman) with imported idle, relaxed-walk and brisk-walk clips instead of the procedural figures.
+- The avatars are cloned per visitor with a quiet clothing tint, skinned and mixed in real time, and follow the same route, stops and gaze behaviour.
+- They are served from the module with immutable caching, load before the entry button unlocks (12-second timeout) and fall back to the procedural figures if loading fails.
+- Spawn fixed: entering the Aurora Grand Salon now faces the nave instead of the apse wall.
+- Avatar licence and modifications are recorded in `resources/private-assets/avatars/LICENSE.txt` (CC0, no attribution required).
+
 ## 1.11.0 - 2026-12-02
 
 - Ambient visitors: the Aurora Grand Salon now has six semi-realistic figures walking its route, stopping in front of works, turning their heads towards the art and moving on.

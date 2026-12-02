@@ -1,0 +1,22 @@
+Aurora Grand Salon — ambient visitor avatars
+===========================================
+
+sam.glb   — "Locomotion collection - Sam 3D Person, Animated"
+maya.glb  — "Locomotion collection - Maya 3D Person, Animated"
+
+Source: Innerscene 3D Parts Library
+  https://www.innerscene.com/tools/library/3d-parts/locomotion-collection-sam-3d-person-animated-dc23800f
+  https://www.innerscene.com/tools/library/3d-parts/locomotion-collection-maya-3d-person-animated-1499b2fd
+
+License: CC0 1.0 Universal (public domain dedication).
+Free to use, modify and redistribute for any purpose, including commercially,
+with no credit required.
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+Built by Innerscene from MakeHuman/MPFB CC0 body, rig and skin assets.
+
+Modifications for Art INPA:
+  - kept Idle_Standing, Walk_Relaxed and Walk_Brisk animation clips;
+  - mesh simplification to 40% (skinning preserved);
+  - meshopt geometry compression and KTX2/BasisU texture compression;
+  - packaged as the VE-03 viewer avatar set (no other edits).

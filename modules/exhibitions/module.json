@@ -2,7 +2,7 @@
     "name": "Exhibitions",
     "slug": "exhibitions",
     "identifier": "z4platform.exhibitions",
-    "version": "1.11.0",
+    "version": "1.12.0",
     "type": "feature",
     "status": "stable",
     "default_state": "installed_inactive",
