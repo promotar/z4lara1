@@ -1,0 +1,28 @@
+{
+  "name": "@z4platform/exhibitions",
+  "version": "1.16.3",
+  "description": "Virtual Exhibitions with Photorealistic Visitors - Z4Platform Module",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": "^0.19.3",
+    "laravel-echo": "^2.2.6",
+    "pusher-js": "^8.4.0",
+    "three": "^0.185.0",
+    "vite": "^7.0.7"
+  },
+  "keywords": [
+    "z4platform",
+    "exhibitions",
+    "virtual-reality",
+    "3d-gallery",
+    "visitors",
+    "photorealistic"
+  ],
+  "author": "Z4Platform",
+  "license": "Proprietary"
+}

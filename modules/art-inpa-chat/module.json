@@ -1,0 +1,239 @@
+{
+    "name": "Art INPA Chat",
+    "slug": "art-inpa-chat",
+    "version": "1.0.5",
+    "description": "Private n8n chat bridge with local input-token plans, role-scoped agents and temporary guest conversations.",
+    "author": "Art INPA",
+    "platform_version": ">=3.4.3 <4.0.0",
+    "type": "feature",
+    "provider": "Modules\\ArtInpaChat\\ArtInpaChatServiceProvider",
+    "provider_file": "src/ArtInpaChatServiceProvider.php",
+    "integrations": {
+        "user_deletion": {
+            "mode": "participant"
+        }
+    },
+    "settings": {
+        "label": "Chat Settings",
+        "route": "admin.plugins.art-inpa-chat.index"
+    },
+    "assets": {
+        "source": "resources/assets",
+        "frontend": {
+            "styles": [
+                "chat.css"
+            ],
+            "scripts": [
+                "chat.js"
+            ]
+        },
+        "admin": {
+            "styles": [],
+            "scripts": []
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    },
+    "routes": {
+        "admin": {
+            "file": "routes/admin.php",
+            "prefix": "admin/plugins/art-inpa-chat",
+            "name": "admin.plugins.art-inpa-chat.",
+            "middleware": [
+                "web",
+                "auth",
+                "staff",
+                "can:art-inpa-chat.manage"
+            ]
+        },
+        "web": {
+            "file": "routes/web.php",
+            "prefix": "art-inpa-chat",
+            "name": "art-inpa-chat.",
+            "middleware": [
+                "web",
+                "Modules\\ArtInpaChat\\Http\\ChatMiddleware",
+                "Modules\\ArtInpaChat\\Http\\ChatThrottle:120,1,art-inpa-chat.global:"
+            ]
+        }
+    },
+    "permissions": [
+        "art-inpa-chat.manage"
+    ],
+    "menus": [
+        {
+            "key": "art-inpa-chat.admin",
+            "name": "Art INPA Chat",
+            "location": "admin",
+            "source": "plugin",
+            "sort_order": 85,
+            "items": [
+                {
+                    "title": "Art INPA Chat",
+                    "label": "Art INPA Chat",
+                    "type": "route",
+                    "route": "admin.plugins.art-inpa-chat.index",
+                    "permission": "art-inpa-chat.manage",
+                    "icon": "message-circle",
+                    "sort_order": 85
+                }
+            ]
+        }
+    ],
+    "registry": {
+        "routes": {
+            "admin.plugins.art-inpa-chat.index": {
+                "uri": "admin/plugins/art-inpa-chat",
+                "methods": [
+                    "GET",
+                    "HEAD"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\AdminController@index",
+                "description": "Manage chat index."
+            },
+            "admin.plugins.art-inpa-chat.settings": {
+                "uri": "admin/plugins/art-inpa-chat/settings",
+                "methods": [
+                    "PUT"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\AdminController@settings",
+                "description": "Manage chat settings."
+            },
+            "admin.plugins.art-inpa-chat.agents": {
+                "uri": "admin/plugins/art-inpa-chat/agents",
+                "methods": [
+                    "PUT"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\AdminController@agents",
+                "description": "Manage chat agents."
+            },
+            "admin.plugins.art-inpa-chat.plans.store": {
+                "uri": "admin/plugins/art-inpa-chat/plans",
+                "methods": [
+                    "POST"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\AdminController@plan",
+                "description": "Manage chat plans.store."
+            },
+            "admin.plugins.art-inpa-chat.plans.update": {
+                "uri": "admin/plugins/art-inpa-chat/plans/*",
+                "methods": [
+                    "PUT"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\AdminController@plan",
+                "description": "Manage chat plans.update."
+            },
+            "admin.plugins.art-inpa-chat.users.assign": {
+                "uri": "admin/plugins/art-inpa-chat/users/*/plan",
+                "methods": [
+                    "PUT"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\AdminController@assign",
+                "description": "Manage chat users.assign."
+            },
+            "art-inpa-chat.state": {
+                "uri": "art-inpa-chat/state",
+                "methods": [
+                    "GET",
+                    "HEAD"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@state",
+                "description": "Session-owned state endpoint."
+            },
+            "art-inpa-chat.conversations": {
+                "uri": "art-inpa-chat/conversations",
+                "methods": [
+                    "GET",
+                    "HEAD"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@conversations",
+                "description": "Session-owned conversations endpoint."
+            },
+            "art-inpa-chat.create": {
+                "uri": "art-inpa-chat/conversations",
+                "methods": [
+                    "POST"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@create",
+                "description": "Session-owned create endpoint."
+            },
+            "art-inpa-chat.rename": {
+                "uri": "art-inpa-chat/conversations/*",
+                "methods": [
+                    "PATCH"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@rename",
+                "description": "Session-owned rename endpoint."
+            },
+            "art-inpa-chat.history": {
+                "uri": "art-inpa-chat/conversations/*/history",
+                "methods": [
+                    "GET",
+                    "HEAD"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@history",
+                "description": "Session-owned history endpoint."
+            },
+            "art-inpa-chat.pending": {
+                "uri": "art-inpa-chat/conversations/*/pending",
+                "methods": [
+                    "GET",
+                    "HEAD"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@pending",
+                "description": "Session-owned pending endpoint."
+            },
+            "art-inpa-chat.send": {
+                "uri": "art-inpa-chat/messages",
+                "methods": [
+                    "POST"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@send",
+                "description": "Session-owned send endpoint."
+            },
+            "art-inpa-chat.tokens": {
+                "uri": "art-inpa-chat/tokens",
+                "methods": [
+                    "POST"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@tokens",
+                "description": "Session-owned tokens endpoint."
+            },
+            "art-inpa-chat.preferences": {
+                "uri": "art-inpa-chat/preferences",
+                "methods": [
+                    "PUT"
+                ],
+                "controller": "Modules\\ArtInpaChat\\Http\\ChatController@preferences",
+                "description": "Session-owned preferences endpoint."
+            }
+        },
+        "controllers": {
+            "Modules\\ArtInpaChat\\Http\\ChatController": {
+                "description": "Session-owned chat, quota and history endpoints."
+            },
+            "Modules\\ArtInpaChat\\Http\\AdminController": {
+                "description": "Manage plans, assignments, agent roles and connection settings."
+            }
+        }
+    },
+    "migrations": "database/migrations",
+    "uninstall": {
+        "tables": [
+            "art_chat_usage",
+            "art_chat_conversations",
+            "art_chat_profiles",
+            "art_chat_plans",
+            "art_chat_settings"
+        ],
+        "settings": [],
+        "storage_paths": [
+            {"disk": "local", "path": "art-inpa-chat"}
+        ],
+        "records": [],
+        "columns": [],
+        "operation_target_prefixes": []
+    }
+}

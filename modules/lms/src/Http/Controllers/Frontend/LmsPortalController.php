@@ -1311,7 +1311,7 @@ class LmsPortalController extends Controller
             'promo_video_url' => $validated['promo_video_url'] ?? null,
             'category' => $validated['category'] ?? ($course->category ?: null),
             'training_mode' => $trainingMode,
-            'online_price' => $trainingMode === 'both' ? $onlinePriceValue : null,
+            'online_price' => $trainingMode !== 'in_person' ? $onlinePriceValue : null,
             'in_person_price' => $trainingMode !== 'online' ? $inPersonPriceValue : null,
             'level' => $validated['level'] ?? ($course->level ?: 'Beginner'),
             'language' => $validated['language'] ?? ($course->language ?: 'English'),

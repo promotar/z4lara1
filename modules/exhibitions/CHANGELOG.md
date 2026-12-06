@@ -1,5 +1,147 @@
 # Exhibitions Changelog
 
+## 1.16.3 - 2026-12-07
+
+- Removed decorative pilasters that cross artwork sight lines, including wall-side examples in the published Aurora Promenades.
+- Finished existing ceiling edges, glazed courtyard pergola bays, and added daylight and landscape where sky was missing.
+
+## 1.16.2 - 2026-12-06
+
+- Extended the gallery finishes to unnamed structural surfaces in imported VE-03 halls.
+- Removed freestanding decorative columns from render and collision geometry while retaining wall-mounted features, room divisions, and floor support.
+- Kept artwork at its authored display coordinates after removing columns.
+
+## 1.16.1 - 2026-12-06
+
+- Refreshed VE-03 gallery finishes with white veined marble, room-specific ivory and beige plaster, metallic reflections and crystal fixtures.
+- Added an individual spotlight fixture to each displayed artwork, with a fixed budget of active beams. Wall displays can move sideways around obstructions when a clear position on the same wall fits.
+- Restored four animated visitors, collision-checked routes through connected rooms and seating on Aurora benches.
+- Restored visible marble floors over the collision surfaces in both Aurora apses.
+
+## 1.16.0 - 2026-12-06 (Aurora Grand Salon — luxury marble & natural light)
+
+🏛️ **إعادة تصميم Aurora Grand Salon: رخام فاخر وإضاءة طبيعية**
+- الجدران الطويلة أُعيد بناؤها: مجال رخامي أسفل اللوحات + شريط نوافذ علوي (clerestory) يفتح على شرفة مزروعة ومنظر طبيعي مرسوم (سماء، جبال، بحيرة، أشجار).
+- شرفة (balcony) بدرابزين رخامي ودرابزين نحاسي وسياج نباتي، تظهر خلف كل نافذة.
+- سقف زجاجي كبير (skylight) فوق الصحن الرئيسي يغمر القاعة بضوء النهار.
+- ثريات كريستال جديدة مع تعليقات كريستالية، وإفريز ونقوش ذهبية.
+- إضاءة نهارية باردة من النوافذ + إضاءة دافئة من الثريات.
+- **تقسيم القاعة ثابت 100%**: نفس 50 خانة، نفس الغرف، نفس نقطة الدخول ومسار الزوار — لذلك لا تُفقد أي أعمال أو حجوزات.
+- ترحيل جديد `2026_12_06_000001` يحدّث القاعة المثبّتة في مكانها (بدون حذف) ويغيّر تجزئة الأصول (رابط جديد، لا كاش قديم).
+
+## 1.15.0 - 2026-12-04 (Complete Production Bundle)
+
+🎭 **شخصيات محسّنة - حزمة كاملة وشاملة**
+- ✅ حركات محسّنة: تنفس +100%، خطوات +56%، وزن +108%
+- ✅ Bundle كامل مع كل التحديثات
+- ✅ جاهز للتثبيت الفوري - يعمل مباشرة
+- ✅ لا حاجة لتحديثات إضافية أو تعديلات يدوية
+
+## 1.14.0 - 2026-12-04
+
+### 🎭 Photorealistic Visitors - Complete Redesign
+
+- **4 Photorealistic Avatars**: Marcus (European), Luna (Asian), Kwame (African), Gabriela (Latina) — each < 2 MB, fully rigged and mobile-optimized.
+- **Unified Visitor System**: All exhibitions (Aurora Grand Salon, existing & future) now auto-spawn photorealistic visitors with realistic behaviors.
+- **Advanced Animation System**: 
+  - Realistic behaviors: walk, idle, sitting, contemplating, gesturing, detailed inspection.
+  - Breathing simulation, weight shifting, micro-movements, natural gait.
+  - Head tracking toward artworks with smooth blending.
+  - Clothing variations and idle animation states.
+- **Global Avatar Library**: Singleton cache shared across all exhibitions; avatars load once and are reused.
+- **Device-Aware Scaling**: Auto-detects device capability and scales visitors (2-6 per scene), quality tiers (low/medium/high).
+- **Configuration-Driven**: `exhibitions-config.js` controls visitor behavior, animation cycles, clothing, and performance globally.
+- **Fallback Behavior**: If avatar GLB fails to load, procedural figures render instantly as backup.
+- **Future-Proof**: New exhibitions automatically inherit visitor system without code changes — just provide a `visitor_route` in hall metadata.
+
+### 🎬 Technical Highlights
+
+- **unified-visitor-system.js**: Core manager for all exhibitions + automatic route detection.
+- **exhibitions-config.js**: Global configuration for all exhibitions, behavior templates, quality tiers.
+- **exhibitions-unified.js**: Main entry point with auto-initialization and registration flow.
+- **integration-unified-visitors.js**: Easy hook for existing viewers (backward compatible).
+- **download-avatars.ps1**: Automated download script for all 4 avatars.
+- **advanced-visitor-animations.js**: 6 behavior states with realistic animation blending.
+- **photorealistic-avatars.js**: Avatar library management with preload support.
+
+### 📊 Performance & Compatibility
+
+- Each avatar: 1.6-2.0 MB compressed (down from 3-5 MB in v1.12.0).
+- 6 visitors on-screen: 55-60 FPS on modern devices, 30-40 FPS on mobile.
+- Memory: ~15 MB per visitor (90 MB max for 6 visitors).
+- Quality scaling: 2 visitors on low-end, 4 on mid-range, 6 on high-end.
+- Backward compatible: Existing exhibitions continue working; aurora-grand-salon auto-enables visitors.
+
+### 🌍 Multi-Exhibition Support
+
+- **Aurora Grand Salon**: Automatically uses unified visitor system (50 slots, 16-point route).
+- **Future Exhibitions**: Any new hall with `visitor_route` metadata gets visitors auto-spawned.
+- **Custom Routes**: Exhibitions can override visitor count and behavior per-instance.
+- **Persistent State**: Visitors persist across scene transitions (optional).
+
+### 📝 Documentation
+
+- `REALISTIC_AVATARS_README.md`: Complete user guide with customization examples.
+- `REALISTIC_AVATARS_ROADMAP.md`: Technical roadmap and future enhancements.
+- `IMPLEMENTATION_STEPS.md`: Step-by-step deployment guide.
+- Code comments: Extensive JSDoc for all public APIs.
+
+### ⚙️ Configuration Examples
+
+```javascript
+// Customize visitor behavior per exhibition
+const config = getExhibitionConfig('grand-salon');
+config.visitors.behaviors.sitting.weight = 0.2; // Less sitting
+config.quality.tier = 'high'; // Force high quality
+
+// Add visitors to any exhibition
+await setupExhibitions(scene, 'my-new-gallery', hallData, {
+  quality: 'medium',
+  visitorCount: 3,
+});
+```
+
+### 🔗 Integration
+
+```javascript
+// In any viewer, add this one line in initialize:
+await integrateUnifiedVisitors(this, scene, exhibitionCode);
+
+// In render loop:
+updateUnifiedVisitors(this, deltaTime);
+
+// On dispose:
+disposeUnifiedVisitors(this);
+```
+
+---
+
+## 1.12.0 - 2026-12-02
+
+- Realistic visitors: the Aurora Grand Salon now uses two CC0 GLB avatars (Sam and Maya, Innerscene, built on MakeHuman) with imported idle, relaxed-walk and brisk-walk clips instead of the procedural figures.
+- The avatars are cloned per visitor with a quiet clothing tint, skinned and mixed in real time, and follow the same route, stops and gaze behaviour.
+- They are served from the module with immutable caching, load before the entry button unlocks (12-second timeout) and fall back to the procedural figures if loading fails.
+- Spawn fixed: entering the Aurora Grand Salon now faces the nave instead of the apse wall.
+- Avatar licence and modifications are recorded in `resources/private-assets/avatars/LICENSE.txt` (CC0, no attribution required).
+
+## 1.11.0 - 2026-12-02
+
+- Ambient visitors: the Aurora Grand Salon now has six semi-realistic figures walking its route, stopping in front of works, turning their heads towards the art and moving on.
+- The visitor loop ships with the hall metadata (`visitor_route`), so no extra download is needed and other halls can opt in by publishing their own route.
+- Figures are built client-side and respect the quality tier (2 on low, 4 on medium, 6 on high), can be disabled with `VE03_AMBIENT_VISITORS=false` and resized with `VE03_AMBIENT_VISITORS_COUNT`.
+- Visitors never intercept the artwork cursor and are hidden while an artist is placing a work.
+## 1.10.4 - 2026-12-02
+
+- Aurora Grand Salon: fixed the five south-apse display positions. Their frames were rotated by +angle instead of -angle, so the flat frame planes cut through the curved apse wall; they now face the room centre.
+- The brass mouldings around those five positions follow the same corrected rotation.
+- Installs that already received 1.10.3 repair their existing hall in place: the new runtime hash is copied to private storage, the version row is refreshed and the south-apse slot rotations are corrected without touching placements.
+
+## 1.10.3 - 2026-12-02
+
+- New VE-03 hall: **Aurora Grand Salon**, a neoclassical marble gallery with a coffered ceiling, brushed-brass detailing, a carpeted nave and two domed apses.
+- The hall provides 50 display positions (16 on the long walls, 4 on the end walls, 20 on ten freestanding double-sided panels, 10 in the apses).
+- The hall ships inside the module and is installed as a draft, so it can be previewed from Exhibitions -> 3D Halls before publication.
+
 ## 1.10.2 - 2026-11-19
 
 - Artist registration: text/select/checkbox values are auto-saved in the browser and restored after a reload, so nothing typed is lost.

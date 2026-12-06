@@ -63,6 +63,8 @@ secrets/
 !/public/platform/plugins/google-login/**
 !/public/platform/plugins/store/
 !/public/platform/plugins/store/**
+!/public/platform/plugins/art-inpa-chat/
+!/public/platform/plugins/art-inpa-chat/**
 /public/platform/plugins/**/*.bak
 /public/platform/plugins/**/*.bak-*
 /public/platform/plugins/**/*.backup-*

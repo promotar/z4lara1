@@ -410,6 +410,15 @@ final class Ve03AssetPipelineController extends Controller
                 'artwork_safety_distance' => (float) config('exhibitions.virtual_exhibitions.ve03.artwork_safety_distance', 1.0),
                 'artwork_safety_side_margin' => (float) config('exhibitions.virtual_exhibitions.ve03.artwork_safety_side_margin', 0.4),
             ],
+            'ambient_visitors' => [
+                'enabled' => (bool) config('exhibitions.virtual_exhibitions.ve03.ambient_visitors', true),
+                'count' => (int) config('exhibitions.virtual_exhibitions.ve03.ambient_visitors_count', 6),
+                'avatars' => $this->avatarUrls(),
+            ],
+            'visitor_route' => array_values(array_filter(
+                (array) ($metadata['visitor_route'] ?? []),
+                static fn (mixed $point): bool => is_array($point),
+            )),
             'rooms' => $rooms,
             'safety_displays' => $safetyDisplays,
             'placements' => [],
@@ -495,6 +504,19 @@ final class Ve03AssetPipelineController extends Controller
             });
     }
 
+    /** @return list<string> */
+    private function avatarUrls(): array
+    {
+        $urls = [];
+        foreach (['sam', 'maya', 'jordan', 'harper'] as $avatar) {
+            $path = base_path('modules/exhibitions/resources/private-assets/avatars/'.$avatar.'.glb');
+            if (is_file($path)) {
+                $urls[] = route('exhibitions.virtual.ve03.avatar', ['avatar' => $avatar]).'?v='.filemtime($path);
+            }
+        }
+
+        return $urls;
+    }
     private function previewVersion(string $version): object
     {
         $record = DB::table('exhibition_virtual_environment_versions as versions')

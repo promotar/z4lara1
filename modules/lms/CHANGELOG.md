@@ -1,5 +1,11 @@
 # LMS Changelog
 
+## 2.1.17 - 2026-11-28
+
+- Fix: the price field is visible again when editing an online-only course or diploma.
+- Fix: the online price is kept when saving a course whose training mode is Online (it was silently cleared).
+- Declared `lms_course_category_translations` in `uninstall.tables` so the package passes validation.
+
 ## 2.1.15 - 2026-11-18
 
 - Declared `lms.codes.generate` in `module.json` so the permission is registered automatically on install/update.

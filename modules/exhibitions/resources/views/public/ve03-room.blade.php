@@ -58,8 +58,8 @@
             @if($isAdminPreview)
                 <a href="{{ $previewBackUrl }}">{{ __('exhibitions::ui.back-to-review') }}</a>
             @else
-            <a href="{{ route('exhibitions.virtual.index') }}">← العودة للمعارض</a>
-            <a href="{{ route('exhibitions.artworks.index') }}">الأعمال الفنية</a>
+            <a href="{{ route('exhibitions.virtual.index') }}">← {{ __('exhibitions::ui.back-to-exhibitions') }}</a>
+            <a href="{{ route('exhibitions.artworks.index') }}">{{ __('exhibitions::ui.artworks') }}</a>
             @endif
         </nav>
     </header>
@@ -80,7 +80,7 @@
         </div>
         <div class="z4-ve03-enter-panel" data-ve03-enter-panel hidden>
             <h2>{{ __('exhibitions::ui.explore-the-exhibition') }}</h2>
-            <p>Move continuously with W/A/S/D. Arrow Up and Down move; Arrow Left and Right rotate. Right-click to release the mouse, then left-click the exhibition to resume camera control. Press Escape to pause.</p>
+            <p>{{ __('exhibitions::ui.ve03-move-instructions') }}</p>
             <button type="button" data-ve03-enter disabled>{{ __('exhibitions::ui.enter-exhibition') }}</button>
         </div>
         <div class="z4-ve03-pause" data-ve03-pause hidden role="dialog" aria-modal="true" aria-labelledby="ve03-pause-title">
@@ -130,7 +130,7 @@
             <div class="z4-ve03-joystick" data-ve03-joystick aria-label="{{ __('exhibitions::ui.movement-joystick') }}"><span data-ve03-stick></span></div>
             <div class="z4-ve03-look" data-ve03-look aria-label="{{ __('exhibitions::ui.drag-to-look-around') }}"></div>
         </div>
-        <button class="z4-ve03-artwork-indicator" type="button" data-ve03-artwork-indicator hidden>Click to view artwork (E)</button>
+        <button class="z4-ve03-artwork-indicator" type="button" data-ve03-artwork-indicator hidden>{{ __('exhibitions::ui.ve03-click-to-view') }}</button>
         <div class="z4-ve03-live-status" data-ve03-live-status role="status" aria-live="polite" hidden></div>
         <dialog class="z4-ve03-artwork-popup" data-ve03-artwork-popup aria-label="{{ __('exhibitions::ui.artwork-details') }}">
             <header>
@@ -142,10 +142,10 @@
         <script type="application/json" data-ve03-config>{!! json_encode($viewerConfig, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES) !!}</script>
     </section>
 
-    <p class="z4-ve03-instructions z4-ve03-sr-only">Mouse: look · Right-click: release cursor · Left-click exhibition: resume camera · W/A/S/D: move · Arrow Up/Down: move · Arrow Left/Right: turn · E/Enter: view artwork · F: fullscreen · Escape: pause</p>
+    <p class="z4-ve03-instructions z4-ve03-sr-only">{{ __('exhibitions::ui.ve03-sr-instructions') }}</p>
 
     <details class="z4-ve03-accessible-drawer">
-        <summary>قائمة الأعمال</summary>
+        <summary>{{ __('exhibitions::ui.artworks-list') }}</summary>
         <section class="z4-ve03-accessible" aria-labelledby="ve03-artworks-heading">
             <header>
                 <span>{{ __('exhibitions::ui.accessible-alternative') }}</span>

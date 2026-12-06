@@ -82,6 +82,7 @@ export class TechnicalPhysicsWorld {
         this.supportColliderHandles = new Set();
         this.createEnvironmentColliders();
         this.createPlayer();
+        this.world.step();
     }
 
     createEnvironmentColliders() {
@@ -283,7 +284,34 @@ export class TechnicalPhysicsWorld {
         if (this.hasFloorSupport(translation)) this.lastSafeTranslation = { ...translation };
     }
 
-    acceptsCameraPosition(position) {
+    visitorSurfaceAt(x, y, z) {
+        const hit = this.world.castRayAndGetNormal(
+            new RAPIER.Ray({ x, y: y + 0.4, z }, { x: 0, y: -1, z: 0 }),
+            0.75, true, undefined, undefined, this.collider, this.body,
+            (collider) => this.wallComfortColliderHandles.has(collider.handle),
+        );
+        return hit && Math.abs(hit.normal.y) >= Math.cos(this.player.maxSlope)
+            ? y + 0.4 - hit.timeOfImpact : null;
+    }
+
+    visitorFloorAt(x, y, z, nearSeat = false) {
+        const floor = this.visitorSurfaceAt(x, y, z);
+        if (floor === null) return null;
+        const position = { x, y: floor + this.player.cameraHeight + 0.04, z };
+        // Display interaction buffers are for the user's camera. NPCs still
+        // respect the authored walls, freestanding panels and furniture.
+        const isStructure = (collider) => this.wallComfortColliderHandles.has(collider.handle);
+        if (!nearSeat) return this.acceptsCameraPosition(position, isStructure) ? floor : null;
+
+        const center = { x, y: floor + this.player.bodyHeight / 2 + 0.04, z };
+        const radius = 0.18;
+        const shape = new RAPIER.Capsule(this.player.bodyHeight / 2 - radius, radius);
+        const overlap = this.world.intersectionWithShape(center, { x: 0, y: 0, z: 0, w: 1 }, shape,
+            undefined, undefined, this.collider, this.body, isStructure);
+        return overlap === null ? floor : null;
+    }
+
+    acceptsCameraPosition(position, filterCollider) {
         const centerY = position.y - this.player.cameraHeight + this.player.bodyHeight / 2;
         const candidate = { x: position.x, y: centerY, z: position.z };
         const overlap = this.world.intersectionWithShape(
@@ -294,6 +322,7 @@ export class TechnicalPhysicsWorld {
             undefined,
             this.collider,
             this.body,
+            filterCollider,
         );
 
         if (overlap !== null) return false;
@@ -314,6 +343,7 @@ export class TechnicalPhysicsWorld {
                 undefined,
                 this.collider,
                 this.body,
+                filterCollider,
             );
             if (hit) return false;
         }

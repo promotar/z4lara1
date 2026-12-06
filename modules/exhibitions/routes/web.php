@@ -29,6 +29,11 @@ Route::get('/assets/virtual-exhibition.js', [AssetController::class, 'virtualExh
 Route::get('/assets/ve03-artist-placement.js', [AssetController::class, 've03ArtistPlacementScript'])->name('assets.ve03-artist-placement-script');
 Route::get('/assets/ve03-viewer.js', [Ve03PublicRuntimeController::class, 'script'])->name('virtual.ve03.script');
 Route::get('/assets/ve03-viewer.css', [Ve03PublicRuntimeController::class, 'stylesheet'])->name('virtual.ve03.stylesheet');
+Route::get('/assets/ve03/finish/marble.jpg', [Ve03PublicRuntimeController::class, 'marble'])->name('virtual.ve03.marble');
+Route::get('/assets/ve03/avatar/{avatar}.glb', [Ve03PublicRuntimeController::class, 'avatar'])
+    ->whereIn('avatar', ['sam', 'maya', 'jordan', 'harper'])
+    ->name('virtual.ve03.avatar');
+
 Route::get('/assets/ve03/basis/{asset}', [Ve03PublicRuntimeController::class, 'transcoder'])
     ->whereIn('asset', ['basis_transcoder.js', 'basis_transcoder.wasm'])->name('virtual.ve03.transcoder');
 Route::get('/artist/register', [ArtistRegistrationController::class, 'create'])->name('artist.register');

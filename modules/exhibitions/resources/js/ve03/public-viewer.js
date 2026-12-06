@@ -16,6 +16,10 @@ import { initializeRapier, TechnicalPhysicsWorld } from './physics-world.js';
 import { chooseRequestedQualityTier } from './quality-tier.js';
 import { disposeObjectTree } from './resource-disposer.js';
 import { RoomVisibilityManager } from './room-visibility-manager.js';
+import { AmbientVisitors } from './ambient-visitors.js';
+import { findVisitorSeats } from './visitor-seats.js';
+import { GalleryFinishes, loadMarble } from './gallery-finishes.js';
+import { removeIslandColumns } from './gallery-columns.js';
 import { ViewerStateMachine } from './viewer-state-machine.js';
 import { hideVisitorEmptyFrameMeshes } from './visitor-frame-visibility.js';
 
@@ -134,14 +138,14 @@ class Ve03PublicViewer {
         this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, context, antialias: this.quality.antialias });
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        this.renderer.toneMappingExposure = 1;
+        this.renderer.toneMappingExposure = 0.90;
         this.renderer.shadowMap.enabled = false;
         this.scene = new THREE.Scene();
-        this.scene.background = new THREE.Color(0x151313);
+        this.scene.background = new THREE.Color(0x292723);
         this.camera = new THREE.PerspectiveCamera(70, 1, 0.05, 300);
         this.camera.rotation.order = 'YXZ';
-        this.scene.add(new THREE.HemisphereLight(0xffffff, 0x403838, 0.7));
-        const key = new THREE.DirectionalLight(0xffffff, 1.1);
+        this.scene.add(new THREE.HemisphereLight(0xfff7ed, 0x9b8679, 0.74));
+        const key = new THREE.DirectionalLight(0xfff8eb, 0.92);
         key.position.set(4, 8, 2);
         this.scene.add(key);
         this.applyQuality();
@@ -161,7 +165,7 @@ class Ve03PublicViewer {
             || !Array.isArray(manifest.spawn?.position)
             || manifest.spawn.position.length !== 3
             || !Array.isArray(manifest.rooms)
-            || manifest.rooms.length < 2) {
+            || manifest.rooms.length === 0) {
             throw new Error('The runtime manifest is incomplete.');
         }
         return manifest;
@@ -185,9 +189,10 @@ class Ve03PublicViewer {
             this.progress.textContent = `${percentage}%`;
             this.setStatus(`Loading the 3D exhibition: ${percentage}%`);
         };
-        const [environmentGltf, collisionGltf] = await Promise.all([
+        const [environmentGltf, collisionGltf, marble] = await Promise.all([
             loader.loadAsync(this.manifest.environment.url, (event) => updateProgress('environment', event)),
             loader.loadAsync(this.manifest.environment.collision_url, (event) => updateProgress('collision', event)),
+            loadMarble(this.config),
         ]);
 
         this.environment = environmentGltf.scene;
@@ -200,13 +205,16 @@ class Ve03PublicViewer {
         );
         this.scene.add(this.environment);
         this.environment.updateMatrixWorld(true);
-        this.performance.observeScene(this.environment);
         this.collisionEnvironment = collisionGltf.scene;
         this.collisionEnvironment.updateMatrixWorld(true);
+        removeIslandColumns(this.environment, this.collisionEnvironment, this.manifest.rooms,
+            [...(this.manifest.placements || []), ...(this.manifest.safety_displays || [])]);
+        this.performance.observeScene(this.environment);
         this.collisionMeshes = [];
         this.collisionEnvironment.traverse((object) => {
-            if (object.isMesh && object.geometry) this.collisionMeshes.push(object);
+            if (object.isMesh && object.geometry && !object.userData.ve03RemovedColumn) this.collisionMeshes.push(object);
         });
+        this.galleryFinishes = new GalleryFinishes(this.renderer, this.scene, this.environment, this.manifest, marble, this.collisionMeshes);
         const safetyPlacements = this.manifest.placement_mode
             ? placementSlotSafetyPlacements(this.manifest.rooms, this.manifest.artwork)
             : (this.manifest.placements || []);
@@ -254,6 +262,15 @@ class Ve03PublicViewer {
             ? (restoredPosition?.pitch ?? Number(returnContext?.pitch ?? this.manifest.spawn.pitch ?? 0))
             : Number(this.manifest.spawn.pitch ?? 0);
         this.roomVisibility = new RoomVisibilityManager(this.environment, this.manifest.rooms);
+        const floorAt = (x, y, z, nearSeat) => this.physics.visitorFloorAt(x, y, z, nearSeat);
+        const seats = this.manifest.placement_mode || this.manifest.ambient_visitors?.enabled === false
+            ? [] : findVisitorSeats(this.environment, this.spawn, floorAt, (x, y, z) => this.physics.visitorSurfaceAt(x, y, z));
+        this.visitors = new AmbientVisitors(this.scene, this.manifest, this.quality, {
+            playerSpawn: this.spawn, loader, floorAt, seats,
+        });
+        this.visitors.loadAvatars(this.manifest.ambient_visitors?.avatars).catch((error) => {
+            console.warn('VE-03 visitor models could not be initialized.', error);
+        });
         this.artworkRenderer = new ArtworkRenderer(this.scene);
         this.artworkLoad = await this.artworkRenderer.load(this.manifest.placements || []);
         if (this.manifest.placement_mode) {
@@ -514,6 +531,7 @@ class Ve03PublicViewer {
                 clamp(this.fixedAccumulator / (1 / 60), 0, 1),
             );
             this.updateRoom();
+            this.visitors?.update(delta, this.camera.position);
             this.updateArtworkTarget();
             this.artworkRenderer?.updateNearTextures(this.camera.position);
         } else {
@@ -531,6 +549,7 @@ class Ve03PublicViewer {
     }
 
     renderScene() {
+        this.galleryFinishes?.update(this.camera.position);
         renderLayeredScene(this.renderer, this.scene, this.camera);
     }
 
@@ -935,6 +954,8 @@ class Ve03PublicViewer {
     }
 
     disposeLoadedResources() {
+        this.visitors?.dispose();
+        this.visitors = null;
         this.placementSlots?.dispose();
         this.placementSlots = null;
         this.artworkRenderer?.dispose();
@@ -943,6 +964,8 @@ class Ve03PublicViewer {
         this.physics = null;
         this.roomVisibility?.restore();
         this.roomVisibility = null;
+        this.galleryFinishes?.dispose();
+        this.galleryFinishes = null;
         if (this.environment) {
             this.scene.remove(this.environment);
             disposeObjectTree(this.environment);

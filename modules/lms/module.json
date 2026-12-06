@@ -1,7 +1,7 @@
 {
     "name": "LMS",
     "slug": "lms",
-    "version": "2.1.15",
+    "version": "2.1.17",
     "type": "feature",
     "platform_version": ">=3.4.4 <4.0.0",
     "description": "Independent Learning Management System plugin foundation for Z4Platform. Payment remains outside this plugin and belongs to a separate Payment plugin.",
@@ -81,7 +81,8 @@
             "lms_invitations",
             "lms_course_codes",
             "lms_course_enrollments",
-            "lms_lesson_progress"
+            "lms_lesson_progress",
+            "lms_course_category_translations"
         ],
         "settings": [],
         "storage_paths": [

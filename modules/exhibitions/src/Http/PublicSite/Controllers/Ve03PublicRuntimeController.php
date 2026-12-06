@@ -142,12 +142,24 @@ final class Ve03PublicRuntimeController extends Controller
         return $this->moduleAsset('css/ve03-public-viewer.css', 'text/css; charset=UTF-8');
     }
 
+    public function marble(): BinaryFileResponse
+    {
+        return $this->moduleAsset('ve03/finish/marble.jpg', 'image/jpeg');
+    }
+
     public function transcoder(string $asset): BinaryFileResponse
     {
         abort_unless(in_array($asset, ['basis_transcoder.js', 'basis_transcoder.wasm'], true), 404);
         $contentType = str_ends_with($asset, '.wasm') ? 'application/wasm' : 'application/javascript; charset=UTF-8';
 
         return $this->moduleAsset('ve03/basis/'.$asset, $contentType, true);
+    }
+
+    public function avatar(string $avatar): BinaryFileResponse
+    {
+        abort_unless(in_array($avatar, ['sam', 'maya', 'jordan', 'harper'], true), 404);
+
+        return $this->moduleAsset('avatars/'.$avatar.'.glb', 'model/gltf-binary', true);
     }
 
     public function telemetry(Request $request, string $room): Response

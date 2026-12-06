@@ -768,7 +768,7 @@
         const inPersonPriceField = root.querySelector('[data-in-person-price-field]');
         const syncTrainingMode = () => {
             const mode = trainingModeField ? trainingModeField.value : 'online';
-            const showOnline = mode === 'both';
+            const showOnline = mode === 'online' || mode === 'both';
             const showInPerson = mode === 'in_person' || mode === 'both';
             if (onlinePriceField) { onlinePriceField.classList.toggle('lms-hidden', ! showOnline); }
             if (inPersonPriceField) { inPersonPriceField.classList.toggle('lms-hidden', ! showInPerson); }

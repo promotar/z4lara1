@@ -763,7 +763,7 @@ class LmsAdminController extends Controller
             'promo_video_url' => $validated['promo_video_url'] ?? null,
             'category' => $validated['category'],
             'training_mode' => $trainingMode,
-            'online_price' => $trainingMode === 'both' ? $onlinePriceValue : null,
+            'online_price' => $trainingMode !== 'in_person' ? $onlinePriceValue : null,
             'in_person_price' => $trainingMode !== 'online' ? $inPersonPriceValue : null,
             'level' => $validated['level'],
             'language' => $validated['language'],
