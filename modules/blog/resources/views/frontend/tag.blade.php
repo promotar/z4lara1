@@ -1,0 +1,23 @@
+<x-frontend-layout>
+    <x-slot name="head">
+        @include('blog::frontend.partials.styles')
+    </x-slot>
+
+    @if($renderedTemplate)
+        <div class="blog-selected-template" lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $platformDirection ?? app(\App\Platform\Core\Localization\PlatformLocale::class)->direction() }}">{!! $renderedTemplate !!}</div>
+        @include('blog::frontend.partials.pagination', ['posts' => $posts])
+    @else
+    <section class="blog-archive" lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $platformDirection ?? app(\App\Platform\Core\Localization\PlatformLocale::class)->direction() }}">
+        <div class="blog-shell">
+            <header class="blog-archive-heading">
+                <a class="blog-back-link" href="{{ route('blog.index') }}">الأخبار والمقالات</a>
+                <p class="blog-eyebrow">الوسم</p>
+                <h1><bdi>#{{ $tag->name }}</bdi></h1>
+                <p>القصص والملاحظات والتحديثات التحريرية المرتبطة بهذا الموضوع.</p>
+            </header>
+
+            @include('blog::frontend.partials.post-grid', ['posts' => $posts])
+        </div>
+    </section>
+    @endif
+</x-frontend-layout>

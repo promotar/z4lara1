@@ -1,0 +1,186 @@
+{
+    "name": "Art Assistant",
+    "slug": "art-assistant",
+    "identifier": "z4lava.art-assistant",
+    "version": "1.0.0",
+    "type": "feature",
+    "status": "stable",
+    "default_state": "installed_inactive",
+    "description": "AI chat assistant that helps artists publish an artwork: analyses the photo, crops the background, interviews the artist one question at a time, rewrites professional copy, translates to English and submits the artwork for approval.",
+    "author": "z4lava",
+    "provider": "Modules\\ArtAssistant\\ArtAssistantServiceProvider",
+    "provider_file": "src/ArtAssistantServiceProvider.php",
+    "platform_version": ">=3.4.4 <4.0.0",
+    "settings": {
+        "label": "Art Assistant Settings",
+        "route": "admin.plugins.art-assistant.index"
+    },
+    "integrations": {
+        "user_deletion": {
+            "mode": "none"
+        }
+    },
+    "critical": false,
+    "can_deactivate": true,
+    "can_uninstall": true,
+    "dependencies": [],
+    "optional_dependencies": [
+        "exhibitions"
+    ],
+    "optional_capabilities": [],
+    "provides": [
+        "art-assistant.chat.v1"
+    ],
+    "routes": {
+        "admin": {
+            "file": "routes/admin.php",
+            "prefix": "admin/plugins/art-assistant",
+            "name": "admin.plugins.art-assistant.",
+            "middleware": [
+                "web",
+                "auth",
+                "staff",
+                "permission:art-assistant.manage"
+            ],
+            "methods": [
+                "GET",
+                "HEAD",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+            ],
+            "owned_paths": [
+                "/admin/plugins/art-assistant",
+                "/admin/plugins/art-assistant/*"
+            ]
+        },
+        "web": {
+            "file": "routes/web.php",
+            "prefix": "assistant",
+            "name": "assistant.",
+            "middleware": [
+                "web"
+            ],
+            "methods": [
+                "GET",
+                "HEAD",
+                "POST"
+            ],
+            "owned_paths": [
+                "/assistant",
+                "/assistant/*"
+            ]
+        }
+    },
+    "route_ownership": {
+        "admin": [
+            "/admin/plugins/art-assistant",
+            "/admin/plugins/art-assistant/*"
+        ],
+        "web": [
+            "/assistant",
+            "/assistant/*"
+        ]
+    },
+    "assets": {
+        "source": "resources/assets",
+        "admin": {
+            "styles": [
+                "art-assistant-admin.css"
+            ],
+            "scripts": []
+        },
+        "frontend": {
+            "styles": [
+                "art-assistant.css"
+            ],
+            "scripts": [
+                "art-assistant.js"
+            ]
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    },
+    "migrations": "database/migrations",
+    "permissions": [
+        {
+            "name": "art-assistant.manage",
+            "description": "Manage the Art Assistant settings and view artist sessions."
+        }
+    ],
+    "menus": [
+        {
+            "key": "art-assistant.admin",
+            "name": "Art Assistant",
+            "location": "admin",
+            "description": "Art Assistant administration.",
+            "source": "plugin",
+            "sort_order": 61,
+            "items": [
+                {
+                    "title": "Art Assistant",
+                    "label": "Art Assistant",
+                    "type": "route",
+                    "route": "admin.plugins.art-assistant.index",
+                    "permission": "art-assistant.manage",
+                    "icon": "message",
+                    "admin_group": "Content",
+                    "admin_sort_order": 14,
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "functions": {
+        "art-assistant.chat": {
+            "description": "Artist chat that analyses an artwork photo, crops it, interviews the artist and submits a complete artwork for approval."
+        },
+        "art-assistant.manage": {
+            "description": "Configure the AI provider and review artist assistant sessions."
+        }
+    },
+    "hooks": {
+        "session.completed": {
+            "type": "action",
+            "description": "Fires after an artwork is submitted for approval from the assistant."
+        }
+    },
+    "registry": {
+        "controllers": {
+            "Modules\\ArtAssistant\\Http\\Controllers\\AssistantController": {
+                "description": "Artist chat, image analysis, crop, interview and submission."
+            },
+            "Modules\\ArtAssistant\\Http\\Controllers\\Admin\\AssistantAdminController": {
+                "description": "Settings and sessions."
+            }
+        }
+    },
+    "uninstall": {
+        "tables": [
+            "art_assistant_messages",
+            "art_assistant_sessions",
+            "art_assistant_settings"
+        ],
+        "settings": [],
+        "storage_paths": [
+            {
+                "disk": "local",
+                "path": "art-assistant"
+            }
+        ],
+        "records": [],
+        "columns": [],
+        "operation_target_prefixes": [
+            "art-assistant."
+        ]
+    },
+    "data_policy": {
+        "keep_data_on_deactivate": true,
+        "keep_data_on_uninstall": false,
+        "purge_requires_explicit_request": true
+    },
+    "docs": "docs/plugin.md"
+}

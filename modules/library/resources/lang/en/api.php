@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'api_disabled' => 'The library API is disabled.',
+    'unauthorized' => 'A valid X-Library-Key header is required.',
+    'invalid_key' => 'The provided library key is invalid.',
+    'forbidden_read' => 'Reading the library requires a valid library key.',
+    'not_found' => 'Resource not found.',
+    'validation_failed' => 'The request payload is invalid.',
+    'book_title_required' => 'A book title is required.',
+    'chapter_title_required' => 'A chapter title is required.',
+    'lesson_title_required' => 'A lesson title is required.',
+    'storage_failed' => 'Unable to store the uploaded file.',
+    'text_encoding_invalid' => 'The text reached the server as question marks (???) because the request was not sent as UTF-8. Re-send it as UTF-8 (a UTF-8 JSON file rather than a command line in another encoding).',
+    'ingest_disabled' => 'Video ingestion is currently disabled.',
+    'video_uuid_required' => 'The video.uuid field is required.',
+    'job_busy' => 'The job is already processing.',
+    'import_completed' => 'Import completed.',
+    'created' => 'Created.',
+    'updated' => 'Updated.',
+    'media_invalid' => 'The uploaded file is not a supported image.',
+    'media_too_large' => 'The uploaded image is too large.',
+    'query_too_short' => 'The search query is too short.',
+    'unsupported_locale' => 'The requested locale is not supported.',
+    'rate_limited' => 'Too many requests.',
+];

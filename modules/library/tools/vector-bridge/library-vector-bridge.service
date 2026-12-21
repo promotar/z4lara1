@@ -1,0 +1,17 @@
+[Unit]
+Description=Library pgvector bridge (HTTP)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/library-vector-bridge.env
+ExecStart=/usr/bin/python3 /opt/library-vector-bridge/app.py
+Restart=always
+RestartSec=3
+User=root
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

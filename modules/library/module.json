@@ -1,0 +1,279 @@
+{
+    "name": "Library",
+    "slug": "library",
+    "identifier": "z4lava.library",
+    "version": "1.2.2",
+    "type": "feature",
+    "status": "stable",
+    "default_state": "installed_inactive",
+    "description": "Professional bilingual library: books (diplomas), chapters and lessons with paginated HTML reading, full-text search across Arabic and English, and a token-protected ingestion API.",
+    "author": "z4lava",
+    "provider": "Modules\\Library\\LibraryServiceProvider",
+    "provider_file": "src/LibraryServiceProvider.php",
+    "platform_version": ">=3.4.4 <4.0.0",
+    "settings": {
+        "label": "Library Settings",
+        "route": "admin.plugins.library.index"
+    },
+    "integrations": {
+        "user_deletion": {
+            "mode": "none"
+        }
+    },
+    "critical": false,
+    "can_deactivate": true,
+    "can_uninstall": true,
+    "dependencies": [],
+    "optional_dependencies": [],
+    "optional_capabilities": [
+        "media.library",
+        "notifications.dispatch"
+    ],
+    "provides": [
+        "library.books.v1",
+        "library.search.v1",
+        "library.api.v1"
+    ],
+    "routes": {
+        "admin": {
+            "file": "routes/admin.php",
+            "prefix": "admin/plugins/library",
+            "name": "admin.plugins.library.",
+            "middleware": [
+                "web",
+                "auth",
+                "staff",
+                "permission:library.manage"
+            ],
+            "methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+            "owned_paths": [
+                "/admin/plugins/library",
+                "/admin/plugins/library/*"
+            ]
+        },
+        "web": {
+            "file": "routes/web.php",
+            "prefix": "library",
+            "name": "library.",
+            "middleware": ["web"],
+            "methods": ["GET", "HEAD"],
+            "owned_paths": [
+                "/library",
+                "/library/*"
+            ]
+        },
+        "api": {
+            "file": "routes/api.php",
+            "prefix": "library",
+            "name": "library.api.",
+            "middleware": ["api", "throttle:120,1"],
+            "methods": ["GET", "HEAD", "POST"],
+            "owned_paths": [
+                "/api/library",
+                "/api/library/*"
+            ]
+        }
+    },
+    "route_ownership": {
+        "admin": ["/admin/plugins/library", "/admin/plugins/library/*"],
+        "web": ["/library", "/library/*"],
+        "api": ["/api/library", "/api/library/*"]
+    },
+    "assets": {
+        "source": "resources/assets",
+        "admin": {
+            "styles": ["library-admin.css"],
+            "scripts": ["library-admin.js"]
+        },
+        "frontend": {
+            "styles": ["library.css"],
+            "scripts": ["library.js"]
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    },
+    "migrations": "database/migrations",
+    "permissions": [
+        {
+            "name": "library.manage",
+            "description": "Manage Library books, chapters, lessons, settings and the ingestion API."
+        }
+    ],
+    "seo": {
+        "content_provider": "Modules\\Library\\Seo\\LibrarySeoContentProvider"
+    },
+    "menus": [
+        {
+            "key": "library.admin",
+            "name": "Library",
+            "location": "admin",
+            "description": "Library administration.",
+            "source": "plugin",
+            "sort_order": 60,
+            "items": [
+                {
+                    "title": "Library",
+                    "label": "Library",
+                    "type": "route",
+                    "route": "admin.plugins.library.index",
+                    "permission": "library.manage",
+                    "icon": "book-open",
+                    "admin_group": "Content",
+                    "admin_sort_order": 10,
+                    "sort_order": 1
+                },
+                {
+                    "title": "Books",
+                    "label": "Books",
+                    "type": "route",
+                    "route": "admin.plugins.library.books.index",
+                    "permission": "library.manage",
+                    "icon": "library",
+                    "admin_group": "Content",
+                    "admin_sort_order": 12,
+                    "sort_order": 2
+                },
+                {
+                    "title": "Ingestion",
+                    "label": "Ingestion",
+                    "type": "route",
+                    "route": "admin.plugins.library.ingest.index",
+                    "permission": "library.manage",
+                    "icon": "upload",
+                    "admin_group": "Content",
+                    "admin_sort_order": 13,
+                    "sort_order": 3
+                }
+            ]
+        },
+        {
+            "key": "library.frontend",
+            "name": "Library",
+            "location": "frontend",
+            "description": "Public library archive.",
+            "source": "plugin",
+            "sort_order": 60,
+            "items": [
+                {
+                    "title": "Library",
+                    "label": "Library",
+                    "type": "route",
+                    "route": "library.index",
+                    "icon": "book-open",
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "functions": {
+        "library.public": {
+            "description": "Render the public library archive, book table of contents, chapters, lesson pages and search."
+        },
+        "library.admin": {
+            "description": "Manage books, chapters, lessons, publishing status, settings and the ingestion API key."
+        },
+        "library.api": {
+            "description": "Token-protected ingestion API and public read/search API for books, chapters, lessons, media and search."
+        }
+    },
+    "hooks": {
+        "book.published": {
+            "type": "action",
+            "description": "Fires after a book becomes published."
+        },
+        "book.updated": {
+            "type": "action",
+            "description": "Fires after a book is created or updated."
+        },
+        "lesson.updated": {
+            "type": "action",
+            "description": "Fires after a lesson is created or updated."
+        },
+        "search.reindexed": {
+            "type": "action",
+            "description": "Fires after the library search index is rebuilt."
+        }
+    },
+    "registry": {
+        "routes": {
+            "library.index": {
+                "uri": "library",
+                "methods": ["GET", "HEAD"],
+                "controller": "Modules\\Library\\Http\\Controllers\\PublicController@index",
+                "description": "Public library books index."
+            },
+            "library.search": {
+                "uri": "library/search",
+                "methods": ["GET", "HEAD"],
+                "controller": "Modules\\Library\\Http\\Controllers\\PublicController@search",
+                "description": "Public library search."
+            },
+            "library.api.import": {
+                "uri": "api/library/import",
+                "methods": ["POST"],
+                "controller": "Modules\\Library\\Http\\Controllers\\Api\\IngestController@import",
+                "description": "Bulk, idempotent library ingestion."
+            },
+            "library.api.search": {
+                "uri": "api/library/search",
+                "methods": ["GET", "HEAD"],
+                "controller": "Modules\\Library\\Http\\Controllers\\Api\\QueryController@search",
+                "description": "Library search API."
+            }
+        },
+        "controllers": {
+            "Modules\\Library\\Http\\Controllers\\Admin\\AdminController": {
+                "description": "Library administration and settings."
+            },
+            "Modules\\Library\\Http\\Controllers\\PublicController": {
+                "description": "Public library archive, reader and search."
+            },
+            "Modules\\Library\\Http\\Controllers\\Api\\IngestController": {
+                "description": "Token-protected ingestion endpoints."
+            },
+            "Modules\\Library\\Http\\Controllers\\Api\\QueryController": {
+                "description": "Public read and search endpoints."
+            }
+        }
+    },
+    "uninstall": {
+        "tables": [
+            "library_course_links",
+            "library_lesson_meta",
+            "library_chunks",
+            "library_ingest_jobs",
+            "library_ingest_settings",
+            "library_ai_configs",
+            "library_search_terms",
+            "library_media",
+            "library_lesson_pages",
+            "library_lesson_translations",
+            "library_lessons",
+            "library_chapter_translations",
+            "library_chapters",
+            "library_book_translations",
+            "library_books",
+            "library_settings"
+        ],
+        "settings": [],
+        "storage_paths": [
+            {
+                "disk": "local",
+                "path": "library"
+            }
+        ],
+        "records": [],
+        "columns": [],
+        "operation_target_prefixes": [
+            "library."
+        ]
+    },
+    "data_policy": {
+        "keep_data_on_deactivate": true,
+        "keep_data_on_uninstall": false,
+        "purge_requires_explicit_request": true
+    },
+    "docs": "docs/plugin.md"
+}

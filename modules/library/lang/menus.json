@@ -1,0 +1,12 @@
+{
+  "menus": {
+    "library.admin": { "ar": "المكتبة" },
+    "library.frontend": { "ar": "المكتبة" }
+  },
+  "items": {
+    "admin.plugins.library.index": { "ar": "المكتبة" },
+    "admin.plugins.library.books.index": { "ar": "الكتب" },
+    "admin.plugins.library.ingest.index": { "ar": "الاستيراد والأرشفة" },
+    "library.index": { "ar": "المكتبة" }
+  }
+}

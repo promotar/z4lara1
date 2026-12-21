@@ -1,0 +1,10 @@
+{
+  "menus": {
+    "art-assistant.admin": { "ar": "مساعد الفنان" },
+    "art-assistant.frontend": { "ar": "مساعد الفنان" }
+  },
+  "items": {
+    "admin.plugins.art-assistant.index": { "ar": "مساعد الفنان" },
+    "assistant.index": { "ar": "مساعد الفنان" }
+  }
+}

@@ -1,0 +1,139 @@
+{
+    "name": "Chat",
+    "slug": "chat",
+    "identifier": "z4lava.chat",
+    "version": "1.6.0",
+    "type": "feature",
+    "status": "stable",
+    "default_state": "installed_inactive",
+    "description": "Professional floating chat widget with a guest name-only session, an OpenAI-compatible API and configurable token limits.",
+    "author": "z4lava",
+    "provider": "Modules\\Chat\\ChatServiceProvider",
+    "provider_file": "src/ChatServiceProvider.php",
+    "platform_version": ">=3.4.4 <4.0.0",
+    "settings": {
+        "label": "Chat Settings",
+        "route": "admin.plugins.chat.index"
+    },
+    "integrations": {
+        "user_deletion": {
+            "mode": "none"
+        }
+    },
+    "critical": false,
+    "can_deactivate": true,
+    "can_uninstall": true,
+    "dependencies": [],
+    "optional_dependencies": [],
+    "optional_capabilities": [],
+    "provides": [
+        "chat.widget.v1"
+    ],
+    "routes": {
+        "web": {
+            "file": "routes/web.php",
+            "prefix": "chat",
+            "name": "chat.",
+            "middleware": ["web"],
+            "methods": ["GET", "HEAD", "POST"],
+            "owned_paths": [
+                "/chat",
+                "/chat/*"
+            ]
+        },
+        "admin": {
+            "file": "routes/admin.php",
+            "prefix": "admin/plugins/chat",
+            "name": "admin.plugins.chat.",
+            "middleware": [
+                "web",
+                "auth",
+                "staff",
+                "permission:chat.manage"
+            ],
+            "methods": ["GET", "HEAD", "POST"],
+            "owned_paths": [
+                "/admin/plugins/chat",
+                "/admin/plugins/chat/*"
+            ]
+        }
+    },
+    "route_ownership": {
+        "web": ["/chat", "/chat/*"],
+        "admin": ["/admin/plugins/chat", "/admin/plugins/chat/*"]
+    },
+    "assets": {
+        "source": "resources/assets",
+        "admin": {
+            "styles": ["chat-admin.css"],
+            "scripts": []
+        },
+        "frontend": {
+            "styles": ["chat.css"],
+            "scripts": ["chat.js"]
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    },
+    "migrations": "database/migrations",
+    "permissions": [
+        {
+            "name": "chat.manage",
+            "description": "Manage the Chat widget settings and API connection."
+        }
+    ],
+    "menus": [
+        {
+            "key": "chat.admin",
+            "name": "Chat",
+            "location": "admin",
+            "description": "Chat widget settings.",
+            "source": "plugin",
+            "sort_order": 70,
+            "items": [
+                {
+                    "title": "Chat",
+                    "label": "Chat",
+                    "type": "route",
+                    "route": "admin.plugins.chat.index",
+                    "permission": "chat.manage",
+                    "icon": "message",
+                    "admin_group": "Content",
+                    "admin_sort_order": 14,
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "functions": {
+        "chat.widget": {
+            "description": "Render the floating chat widget, guest session and OpenAI-compatible replies."
+        },
+        "chat.admin": {
+            "description": "Configure the chat name, API credentials, model and token limits."
+        }
+    },
+    "uninstall": {
+        "tables": [
+            "chat_sync_logs",
+            "chat_source_chunks",
+            "chat_sources",
+            "chat_settings"
+        ],
+        "settings": [],
+        "storage_paths": [],
+        "records": [],
+        "columns": [],
+        "operation_target_prefixes": [
+            "chat."
+        ]
+    },
+    "data_policy": {
+        "keep_data_on_deactivate": true,
+        "keep_data_on_uninstall": true,
+        "purge_requires_explicit_request": true
+    },
+    "docs": "docs/plugin.md"
+}

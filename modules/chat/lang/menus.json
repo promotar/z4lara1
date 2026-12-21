@@ -1,0 +1,8 @@
+{
+  "menus": {
+    "chat.admin": { "ar": "الشات" }
+  },
+  "items": {
+    "admin.plugins.chat.index": { "ar": "الشات" }
+  }
+}

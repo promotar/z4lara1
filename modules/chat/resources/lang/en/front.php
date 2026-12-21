@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'title' => 'Platform Assistant',
+    'welcome_default' => 'Welcome 👋 How can I help you today?',
+    'placeholder' => 'Type your message...',
+    'name_prompt' => 'Tell us your name to start',
+    'name_placeholder' => 'Your name',
+    'start' => 'Start chat',
+    'send' => 'Send',
+    'typing' => 'Typing...',
+    'online' => 'Online now',
+    'close' => 'Close',
+    'error' => 'Could not send your message. Please try again.',
+    'limit' => 'The chat limit for this session has been reached. Reload the page to start again.',
+    'name_required' => 'Please enter your name first.',
+    'empty' => 'Please type a message.',
+    'rate_limited' => 'Too many messages. Please wait a moment and try again.',
+    'disabled' => 'Chat is currently unavailable.',
+    'footnote' => 'Powered by AI · may make mistakes',
+    'no_sources_answer' => 'There is not enough information to answer this question.',
+    'sources_label' => 'Sources:',
+    'out_of_scope' => "I'm the platform assistant. I can help with courses, diplomas, books, articles and platform services. Ask me about any of them.",
+    'history' => 'Your chats',
+    'new_chat' => 'New chat',
+    'no_history' => 'No previous chats yet.',
+    'login_required' => 'Sign in to view your chat history.',
+];

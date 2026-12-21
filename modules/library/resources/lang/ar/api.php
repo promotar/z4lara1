@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'api_disabled' => 'واجهة المكتبة معطّلة.',
+    'unauthorized' => 'ترويسة X-Library-Key مطلوبة.',
+    'invalid_key' => 'مفتاح المكتبة غير صالح.',
+    'forbidden_read' => 'قراءة المكتبة تتطلب مفتاحاً صالحاً.',
+    'not_found' => 'العنصر غير موجود.',
+    'validation_failed' => 'بيانات الطلب غير صالحة.',
+    'book_title_required' => 'اسم الكتاب مطلوب.',
+    'chapter_title_required' => 'اسم الفصل مطلوب.',
+    'lesson_title_required' => 'اسم الدرس مطلوب.',
+    'storage_failed' => 'تعذّر تخزين الملف المرفوع.',
+    'text_encoding_invalid' => 'وصل النص إلى الخادم كعلامات استفهام (؟؟؟) لأن الطلب لم يُرسل بترميز UTF-8. أعد إرسال الطلب بترميز UTF-8 (ملف JSON بترميز UTF-8، وليس نصاً من سطر أوامر ترميزه مختلف).',
+    'ingest_disabled' => 'استيراد الفيديوهات معطّل حالياً.',
+    'video_uuid_required' => 'حقل video.uuid مطلوب.',
+    'job_busy' => 'الوظيفة قيد المعالجة بالفعل.',
+    'import_completed' => 'تم الاستيراد.',
+    'created' => 'تم الإنشاء.',
+    'updated' => 'تم التحديث.',
+    'media_invalid' => 'الملف المرفوع ليس صورة مدعومة.',
+    'media_too_large' => 'حجم الصورة كبير جداً.',
+    'query_too_short' => 'عبارة البحث قصيرة جداً.',
+    'unsupported_locale' => 'اللغة المطلوبة غير مدعومة.',
+    'rate_limited' => 'طلبات كثيرة جداً.',
+];
