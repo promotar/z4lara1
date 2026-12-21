@@ -2,6 +2,7 @@
 
 namespace Modules\Seo;
 
+use Composer\Autoload\ClassLoader;
 use Modules\Seo\Services\SeoModuleSyncManager;
 use Throwable;
 
@@ -23,6 +24,8 @@ final class SeoLifecycle
 
     public function deactivate(): void
     {
+        $this->registerAutoloader();
+
         try {
             app(SeoModuleSyncManager::class)->deactivate('seo');
         } catch (Throwable $exception) {
@@ -38,12 +41,23 @@ final class SeoLifecycle
 
     private function ensureInitialized(): void
     {
+        $this->registerAutoloader();
+
         try {
             $sync = app(SeoModuleSyncManager::class);
             $sync->activate('seo');
             $sync->reconcile();
         } catch (Throwable $exception) {
             report($exception);
+        }
+    }
+
+    private function registerAutoloader(): void
+    {
+        $sourcePath = dirname(__DIR__).'/src';
+
+        foreach (ClassLoader::getRegisteredLoaders() as $loader) {
+            $loader->addPsr4('Modules\\Seo\\', $sourcePath, true);
         }
     }
 }

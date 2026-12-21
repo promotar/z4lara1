@@ -50,7 +50,7 @@ final class StorePageBuilderPageService
         $content = $this->contentFor($default);
         $body = $content['body'];
 
-        $pageId = DB::transaction(function () use ($now, $body, $content): ?int {
+        $pageId = DB::transaction(function () use ($now, $body, $content, $default): ?int {
             if (DB::table('platform_pages')->where('slug', self::SLUG)->exists()) {
                 return null;
             }
