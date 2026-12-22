@@ -6,7 +6,6 @@ use App\Platform\Core\Seo\SeoData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Modules\Seo\Services\SeoContentTypeRegistry;
 use Modules\Seo\Services\SeoDefaults;
 use Modules\Seo\Services\SeoSiteResolver;
@@ -24,9 +23,6 @@ final class DiscoveryController extends Controller
     ) {
     }
 
-    /** @var array<string, array<int|string, string>> */
-    private array $clientPaths = [];
-
     public function llms(bool $full = false): Response
     {
         $settings = $this->settings();
@@ -43,11 +39,8 @@ final class DiscoveryController extends Controller
         $lines[] = '## '.__('seo::discovery.sections');
         $lines[] = '';
 
-        $seenUrls = [];
-
         foreach ($this->types->labels() as $type => $label) {
-            $limit = $full ? 1000 : (in_array($type, ['page', 'blog_category'], true) ? 500 : 50);
-            $entries = $this->entriesFor($type, $limit);
+            $entries = $this->entriesFor($type, $full ? 200 : 50);
 
             if ($entries === []) {
                 continue;
@@ -57,10 +50,6 @@ final class DiscoveryController extends Controller
             $lines[] = '';
 
             foreach ($entries as $entry) {
-                if (isset($seenUrls[$entry['url']])) {
-                    continue;
-                }
-                $seenUrls[$entry['url']] = true;
                 $line = '- ['.$entry['title'].']('.$entry['url'].')';
 
                 if ($full && $entry['description'] !== '') {
@@ -195,9 +184,8 @@ final class DiscoveryController extends Controller
 
         foreach ($rows as $record) {
             $url = $this->types->publicUrl($type, $record);
-            $url = $this->resolveDiscoveryUrl($type, $record, $url);
 
-            if ($url === null || $url === '') {
+            if ($url === null) {
                 continue;
             }
 
@@ -219,83 +207,7 @@ final class DiscoveryController extends Controller
             ];
         }
 
-        $unique = [];
-        foreach ($entries as $entry) {
-            $unique[$entry['url']] = $entry;
-        }
-
-        return array_values($unique);
-    }
-
-    private function clientPaths(string $entityType): array
-    {
-        if (array_key_exists($entityType, $this->clientPaths)) {
-            return $this->clientPaths[$entityType];
-        }
-
-        $paths = [];
-        try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('client_urls')) {
-                $paths = DB::table('client_urls')
-                    ->where('entity_type', $entityType)
-                    ->where('locale', 'ar')
-                    ->where('is_active', 1)
-                    ->pluck('path', 'entity_id')
-                    ->all();
-            }
-        } catch (\Throwable) {
-            $paths = [];
-        }
-
-        return $this->clientPaths[$entityType] = $paths;
-    }
-
-    private function resolveDiscoveryUrl(string $type, object $record, ?string $fallback): ?string
-    {
-        $id = (int) ($record->id ?? 0);
-
-        if ($type === 'page') {
-            if ($id === 2) {
-                return null;
-            }
-            if ($id === 5) {
-                return url('/');
-            }
-            if ($id === 1) {
-                return url('/store');
-            }
-
-            $path = $this->clientPaths('page')[$id] ?? null;
-            if (! is_string($path) || trim($path) === '') {
-                return null;
-            }
-
-            $public = app(\App\Platform\Client\UrlRegistry::class)->publicPath($path);
-
-            return rtrim(url($public), '/').'/';
-        }
-
-        if (in_array($type, ['blog_post', 'post'], true)) {
-            $path = $this->clientPaths('post')[$id] ?? null;
-            if (! is_string($path) || trim($path) === '') {
-                return null;
-            }
-
-            $public = app(\App\Platform\Client\UrlRegistry::class)->publicPath($path);
-
-            return rtrim(url($public), '/').'/';
-        }
-
-        if ($type === 'blog_category') {
-            $slug = trim((string) ($record->slug ?? ''));
-            if ($slug === '') {
-                return null;
-            }
-
-            return rtrim(url('/category/'.rawurlencode($slug)), '/').'/';
-        }
-
-        return is_string($fallback) && trim($fallback) !== '' ? $fallback : null;
+        return $entries;
     }
 
     /**
@@ -311,11 +223,6 @@ final class DiscoveryController extends Controller
             }
         }
 
-        $unique = [];
-        foreach ($entries as $entry) {
-            $unique[$entry['url']] = $entry;
-        }
-        $entries = array_values($unique);
         usort($entries, static fn (array $a, array $b): int => strcmp($b['updated_at'], $a['updated_at']));
 
         return array_slice($entries, 0, max(1, $limit));

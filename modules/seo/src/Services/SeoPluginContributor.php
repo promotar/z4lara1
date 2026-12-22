@@ -83,10 +83,6 @@ final class SeoPluginContributor implements SeoContributor
 
     private function applyTitle(SeoData $seo, string $template, string $siteName): void
     {
-        if (! empty($seo->extra['skip_site_title_suffix'])) {
-            return;
-        }
-
         $title = trim((string) ($seo->title ?? ''));
 
         if ($title === '') {
@@ -101,16 +97,6 @@ final class SeoPluginContributor implements SeoContributor
 
         if ($siteName !== '' && str_contains($title, $siteName)) {
             return;
-        }
-
-        // Non-default locale titles should not receive the default-locale site
-        // name suffix; localized page/blog contributors provide the brand.
-        try {
-            $defaultLocale = app(\App\Platform\Core\Localization\PlatformLocale::class)->defaultCode();
-            if (app()->getLocale() !== $defaultLocale) {
-                return;
-            }
-        } catch (\Throwable) {
         }
 
         $title = trim(str_replace(
