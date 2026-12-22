@@ -1,0 +1,8 @@
+{
+  "menus": {
+    "content-api.admin": { "ar": "Content API" }
+  },
+  "items": {
+    "admin.plugins.content-api.index": { "ar": "Content API" }
+  }
+}

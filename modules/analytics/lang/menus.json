@@ -1,0 +1,8 @@
+{
+  "menus": {
+    "analytics.admin": { "ar": "تحليلات الزيارات" }
+  },
+  "items": {
+    "admin.plugins.analytics.index": { "ar": "تحليلات الزيارات" }
+  }
+}

@@ -1,0 +1,137 @@
+{
+    "name": "Visitor Analytics",
+    "slug": "analytics",
+    "identifier": "z4lava.analytics",
+    "version": "1.0.0",
+    "type": "feature",
+    "status": "stable",
+    "default_state": "installed_inactive",
+    "platform_version": ">=3.4.4 <4.0.0",
+    "description": "First-party visitor analytics for every public page: page views, unique visitors, sessions, direct/organic/referral channels, referrers, countries and regions. Standalone plugin with a responsive admin dashboard, CSV export, privacy-safe hashing and no external tracking scripts.",
+    "author": "z4lava",
+    "provider": "Modules\\Analytics\\AnalyticsServiceProvider",
+    "provider_file": "src/AnalyticsServiceProvider.php",
+    "dependencies": [],
+    "optional_dependencies": [],
+    "critical": false,
+    "can_deactivate": true,
+    "can_uninstall": true,
+    "integrations": {
+        "user_deletion": {
+            "mode": "none"
+        }
+    },
+    "settings": {
+        "label": "Visitor Analytics Settings",
+        "route": "admin.plugins.analytics.index"
+    },
+    "routes": {
+        "admin": {
+            "file": "routes/admin.php",
+            "prefix": "admin/plugins/analytics",
+            "name": "admin.plugins.analytics.",
+            "middleware": [
+                "web",
+                "auth",
+                "staff",
+                "permission:analytics.manage"
+            ],
+            "methods": [
+                "GET",
+                "HEAD",
+                "POST"
+            ],
+            "owned_paths": [
+                "/admin/plugins/analytics",
+                "/admin/plugins/analytics/*"
+            ]
+        }
+    },
+    "route_ownership": {
+        "admin": [
+            "/admin/plugins/analytics",
+            "/admin/plugins/analytics/*"
+        ]
+    },
+    "assets": {
+        "source": "resources/assets",
+        "admin": {
+            "styles": [
+                "admin.css"
+            ],
+            "scripts": []
+        },
+        "frontend": {
+            "styles": [],
+            "scripts": []
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    },
+    "migrations": "database/migrations",
+    "permissions": [
+        {
+            "name": "analytics.manage",
+            "description": "View visitor analytics, update tracking settings and export visit reports."
+        },
+        "route.admin.plugins.analytics.index",
+        "route.admin.plugins.analytics.settings.update",
+        "route.admin.plugins.analytics.export"
+    ],
+    "menus": [
+        {
+            "key": "analytics.admin",
+            "name": "Visitor Analytics",
+            "location": "admin",
+            "description": "First-party traffic and visitor insights.",
+            "source": "plugin",
+            "sort_order": 91,
+            "items": [
+                {
+                    "title": "Visitor Analytics",
+                    "label": "Visitor Analytics",
+                    "type": "route",
+                    "route": "admin.plugins.analytics.index",
+                    "permission": "analytics.manage",
+                    "icon": "A",
+                    "admin_group": "Analytics",
+                    "admin_sort_order": 10,
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "functions": {
+        "analytics.track": {
+            "description": "Record a first-party page view for a public HTML request."
+        }
+    },
+    "hooks": {
+        "analytics.recorded": {
+            "type": "action",
+            "description": "Fires after a visit record is stored, with the analytics pageview row."
+        }
+    },
+    "uninstall": {
+        "tables": [
+            "analytics_geo_cache",
+            "analytics_pageviews",
+            "analytics_settings"
+        ],
+        "settings": [],
+        "storage_paths": [],
+        "records": [],
+        "columns": [],
+        "operation_target_prefixes": [
+            "analytics."
+        ]
+    },
+    "data_policy": {
+        "keep_data_on_deactivate": true,
+        "keep_data_on_uninstall": false,
+        "purge_requires_explicit_request": true
+    },
+    "docs": "docs/plugin.md"
+}
