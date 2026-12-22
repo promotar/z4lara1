@@ -4,6 +4,8 @@ namespace Modules\ContentApi;
 
 use App\Platform\Core\Services\PluginRuntimeGate;
 use Illuminate\Support\ServiceProvider;
+use Modules\ContentApi\Resources\BrandsResource;
+use Modules\ContentApi\Resources\CategoriesResource;
 use Modules\ContentApi\Resources\PostsResource;
 use Modules\ContentApi\Resources\ProductsResource;
 use Modules\ContentApi\Resources\ResourceRegistry;
@@ -37,6 +39,8 @@ final class ContentApiServiceProvider extends ServiceProvider
             $registry = new ResourceRegistry();
             $registry->register($app->make(PostsResource::class));
             $registry->register($app->make(ProductsResource::class));
+            $registry->register($app->make(CategoriesResource::class));
+            $registry->register($app->make(BrandsResource::class));
 
             return $registry;
         });

@@ -1,11 +1,12 @@
 # Content API — z4lava plugin
 
-A secure, standalone REST API plugin for publishing and managing **Blog posts** and **Store products** (with media, exports, tokens, scopes, rate limits and audit logging). No core files or existing pages are modified.
+A secure, standalone REST API plugin for publishing and managing **Blog posts**, **Store products**, **Store categories** and **Store brands** (with media, exports, tokens, scopes, rate limits and audit logging). No core files or existing pages are modified.
 
 - Plugin folder: `modules/content-api` (only this folder is shipped).
 - Admin settings: **Admin → System → Content API** (`/admin/plugins/content-api`).
 - API base: `{APP_URL}/api/v1/content`.
 - API is **disabled by default**; enable it and create a scoped token in the admin page.
+- Supports creating and editing posts, products, categories and brands (plus archive/restore and exports for posts/products).
 - Documentation: [`docs/API.md`](docs/API.md), [`docs/EXTENDING.md`](docs/EXTENDING.md), [`docs/openapi.json`](docs/openapi.json).
 
 ## Quick example

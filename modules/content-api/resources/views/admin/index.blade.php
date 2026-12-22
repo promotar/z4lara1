@@ -66,7 +66,7 @@
                                 <label class="capi-check">
                                     <input type="checkbox" name="resources[{{ $key }}]" value="1" @checked(! empty($resource['enabled']))>
                                     <span>
-                                        {{ $key === 'posts' ? __('content-api::admin.resource_posts') : ($key === 'products' ? __('content-api::admin.resource_products') : $resource['label']) }}
+                                        {{ $key === 'posts' ? __('content-api::admin.resource_posts') : ($key === 'products' ? __('content-api::admin.resource_products') : ($key === 'categories' ? __('content-api::admin.resource_categories') : ($key === 'brands' ? __('content-api::admin.resource_brands') : $resource['label']))) }}
                                         <small>{{ $resource['description'] }}</small>
                                         <small>
                                             @foreach ($resource['scopes'] as $scope)
@@ -227,6 +227,22 @@
                     <div>
                         <h3>{{ __('content-api::admin.quick_export_products') }}</h3>
                         <code class="capi-code">curl -H "Authorization: Bearer $TOKEN" "{{ $baseUrl }}/products/export?format=json"</code>
+                    </div>
+                    <div>
+                        <h3>{{ __('content-api::admin.quick_get_categories') }}</h3>
+                        <code class="capi-code">curl -H "Authorization: Bearer $TOKEN" "{{ $baseUrl }}/categories?per_page=20"</code>
+                    </div>
+                    <div>
+                        <h3>{{ __('content-api::admin.quick_create_category') }}</h3>
+                        <code class="capi-code">curl -X POST "{{ $baseUrl }}/categories" \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+  -F "name=New Category" -F "slug=new-category" -F "image=@category.webp"</code>
+                    </div>
+                    <div>
+                        <h3>{{ __('content-api::admin.quick_create_brand') }}</h3>
+                        <code class="capi-code">curl -X POST "{{ $baseUrl }}/brands" \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+  -F "name=New Brand" -F "slug=new-brand" -F "logo=@logo.png"</code>
                     </div>
                 </div>
             </section>

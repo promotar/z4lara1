@@ -1,6 +1,6 @@
 # Extending Content API
 
-Content API is designed so future resources (for example pages, categories, brands, LMS courses) can be added without touching core files or the existing controllers.
+Content API is designed so future resources (for example pages, LMS courses, exhibitions) can be added without touching core files or the existing controllers. The built-in resources are posts, products, categories and brands.
 
 ## 1. Resource contract
 

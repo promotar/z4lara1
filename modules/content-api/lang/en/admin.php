@@ -74,4 +74,9 @@ return [
     'resource_posts' => 'Blog posts',
     'resource_products' => 'Store products',
     'copy_scope_all' => 'Full access',
+    'resource_categories' => 'Store categories',
+    'resource_brands' => 'Store brands',
+    'quick_get_categories' => 'List categories',
+    'quick_create_category' => 'Create category',
+    'quick_create_brand' => 'Create brand',
 ];

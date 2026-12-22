@@ -1,6 +1,6 @@
 # Content API plugin
 
-Version: 1.0.0
+Version: 1.1.0
 
 Content API is a standalone z4lava plugin that exposes a secure, token-authenticated REST API for the Blog and Store modules without changing core files, pages or existing module code.
 
@@ -8,6 +8,8 @@ Content API is a standalone z4lava plugin that exposes a secure, token-authentic
 
 - **Posts (`posts`)**: create, update, delete (trash), restore, force delete, list, search, export JSON/CSV, upload/delete media (images, PDF, TXT).
 - **Products (`products`)**: create, update, archive/delete, restore, list, search, export JSON/CSV, upload/delete images for catalog products.
+- **Categories (`categories`)**: create, update, list/search, archive/delete, restore Store product categories with translations, parent hierarchy, image, ordering and SEO fields.
+- **Brands (`brands`)**: create, update, list/search, archive/delete, restore Store brands with logo, ordering and product associations.
 
 ## Installation and activation
 

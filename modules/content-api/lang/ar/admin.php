@@ -74,4 +74,9 @@ return [
     'resource_posts' => 'مقالات المدونة',
     'resource_products' => 'منتجات المتجر',
     'copy_scope_all' => 'وصول كامل',
+    'resource_categories' => 'تصنيفات المتجر',
+    'resource_brands' => 'براندات المتجر',
+    'quick_get_categories' => 'عرض التصنيفات',
+    'quick_create_category' => 'إنشاء تصنيف',
+    'quick_create_brand' => 'إنشاء براند',
 ];

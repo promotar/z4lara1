@@ -45,6 +45,10 @@
 - `products:read` قراءة وتصدير المنتجات.
 - `products:write` إنشاء/تعديل/أرشفة/استعادة المنتجات.
 - `products:media` رفع/حذف صور المنتجات.
+- `categories:read` قراءة التصنيفات.
+- `categories:write` إنشاء/تعديل/أرشفة/استعادة التصنيفات.
+- `brands:read` قراءة البراندات.
+- `brands:write` إنشاء/تعديل/أرشفة/استعادة البراندات.
 - `*` كل الصلاحيات الحالية والمستقبلية.
 
 ## 3. اكتشاف الـ API والمواصفة
@@ -193,7 +197,67 @@ curl -X POST "https://YOUR-SITE.com/api/v1/content/products" \
 ### `DELETE /products/{id}/media/{mediaId}`
 حذف صورة المنتج. `{mediaId}` هو `id` (public_id) لربط الوسائط العائد من المنتج. إذا كانت الصورة مرفوعة عبر الـ API وغير مستخدمة في أي منتج آخر فسيتم حذف الملف الثنائي وسجل الوسائط أيضاً (`binary_preserved: false`)؛ أما الصور المشتركة أو المرفوعة من لوحة المتجر فيُحذف ربطها فقط مع الحفاظ على الملف كما في لوحة إدارة المتجر.
 
-## 6. أفضل الممارسات
+
+## 6. تصنيفات المتجر (Categories)
+
+الـ API يتعامل مع تصنيفات المتجر (`store_categories`) وترجماتها وصورها وترتيبها.
+
+- `GET /categories` قائمة/بحث. محددات: `status` (`active|inactive|archived`), `include_archived=1`, `root=1`, `parent` (public_id), `catalog_section` (`standard|clothing`), `search`, `per_page`, `page`, `sort` (`id|created_at|updated_at|depth|position`), `order`.
+- `POST /categories` إنشاء تصنيف (JSON أو multipart):
+  - `name` (مطلوب)، `slug` (اختياري؛ تلقائي)، `locale` (افتراضياً لغة الموقع).
+  - `description`, `meta_title`, `meta_description`.
+  - `parent` (public_id لتصنيف أب اختياري)، `position` (افتراضي 0)، `catalog_section` (`standard|clothing`).
+  - `code` (اختياري فريد عند الإنشاء فقط).
+  - `image` (اختياري: JPG/JPEG/PNG/WebP حتى 5MB).
+  - `translations`: `{ "en": { "name": "...", "slug": "...", "description": "...", "meta_title": "...", "meta_description": "..." } }`.
+- `GET /categories/{id}` عرض التصنيف (public_id أو الرقم الداخلي) مع الترجمات والصورة والتصنيف الأب وعدد المنتجات.
+- `PATCH /categories/{id}` (أو `PUT`) تعديل جزئي:
+  - الحقول المرسلة فقط تُطبق: `name`, `slug`, `description`, `meta_title`, `meta_description`, `parent`, `position`, `display_position`, `featured`, `status`, `catalog_section`, `locale`, `version`, `translations`.
+  - `image` لاستبدال الصورة، أو `remove_image: true` لحذفها.
+  - تغيير `parent` يعيد حساب العمق/المسار وفق قواعد المتجر ويمنع الدوران.
+  - `status=archived` يؤرشف التصنيف ويفصل ارتباط المنتجات مع بقائها سليمة (نفس سلوك لوحة المتجر).
+  - `version` اختياري (Optimistic locking) و`409 version_conflict` عند التعارض.
+- `DELETE /categories/{id}` أرشفة آمنة للتصنيف (يرفض إن كان له تصنيفات فرعية نشطة).
+- `POST /categories/{id}/restore` استعادة تصنيف مؤرشف إلى `active`.
+
+مثال إنشاء تصنيف:
+
+```bash
+curl -X POST "https://YOUR-SITE.com/api/v1/content/categories" \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+  -F "name=إكسسوارات جديدة" -F "slug=new-accessories" \
+  -F "meta_title=عنوان SEO" -F "image=@category.webp" \
+  -F "translations[en][name]=New Accessories" \
+  -F "translations[en][slug]=new-accessories-en"
+```
+
+## 7. براندات المتجر (Brands)
+
+- `GET /brands` قائمة/بحث. محددات: `status` (`active|hidden|archived`), `include_archived=1`, `search`, `per_page`, `page`, `sort` (`id|created_at|updated_at|position|name`), `order`.
+- `POST /brands` إنشاء براند (JSON أو multipart):
+  - `name` (مطلوب)، `slug` (اختياري؛ أحرف إنجليزية صغيرة/أرقام/شرطات، تلقائي إن لم يُرسل).
+  - `description`, `status` (`active` افتراضي أو `hidden`), `position`.
+  - `logo` (اختياري: JPG/JPEG/PNG/WebP حتى 5MB).
+- `GET /brands/{id}` عرض البراند (public_id أو الرقم الداخلي أو slug) مع الشعار وعدد المنتجات.
+- `PATCH /brands/{id}` تعديل جزئي: `name`, `slug`, `description`, `status`, `position`, `display_position`, `version`, `logo` لاستبدال الشعار، أو `remove_logo: true` لحذفه. يدعم تعديل براند مؤرشف مع `status=active` للاستعادة.
+- `DELETE /brands/{id}` أرشفة البراند مع إبقاء المنتجات وفصل ارتباط البراند عنها (نفس سلوك لوحة المتجر).
+- `POST /brands/{id}/restore` استعادة براند مؤرشف.
+
+مثال:
+
+```bash
+curl -X POST "https://YOUR-SITE.com/api/v1/content/brands" \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+  -F "name=علامة تجارية جديدة" -F "slug=new-brand" \
+  -F "description=وصف البراند" -F "logo=@logo.png"
+
+curl -X PATCH "https://YOUR-SITE.com/api/v1/content/brands/BRAND_PUBLIC_ID" \
+  -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"version":1,"name":"اسم معدل","position":5}'
+```
+
+## 8. أفضل الممارسات
 
 1. **HTTPS فقط** في الإنتاج، ولا تشارك الرموز في الواجهات أو المتصفح؛ استخدمها من الخادم أو أدوات الأتمتة.
 2. **أقل صلاحية**: أنشئ رمزاً منفصلاً لكل تكامل (WordPress، n8n، Zapier...) بصلاحيات محددة وتاريخ انتهاء مناسب. ألغِ الرمز فوراً عند التوقف.
@@ -207,8 +271,10 @@ curl -X POST "https://YOUR-SITE.com/api/v1/content/products" \
 10. **التصدير**: استخدم JSON للتدفق الكامل أو CSV للتقارير. للتصدير الكبير استخدم خادماً وليس المتصفح.
 11. **الحذف**: حذف المقالات Soft delete قابل للاستعادة؛ حذف المنتجات أرشفة. لا توجد حذف نهائي للمنتجات عبر API.
 12. **الترجمات**: أرسل الحقول الأساسية بلغة الموقع الافتراضية، واستخدم كائن `translations` للغات الأخرى (ar/en المتاحة في المنصة).
+13. **التصنيفات والبراندات**: عند تعديل تصنيف أو براند أرسل `version` الحالي. استخدم `PATCH` جزئياً ولا ترسل حقولاً لا تريد تغييرها. صور التصنيفات وشعارات البراندات مسموحة بصيغ JPG/JPEG/PNG/WebP حتى 5MB فقط.
+14. **الترتيب**: `position` ترتيب رقمي، و`display_position` (يبدأ من 1) يعيد ترتيب العنصر بين إخوته كما في لوحة المتجر.
 
-## 7. جدول الأوامر المختصر
+## 9. جدول الأوامر المختصر
 
 | المورد | الأمر | الغرض |
 |---|---|---|
@@ -232,3 +298,15 @@ curl -X POST "https://YOUR-SITE.com/api/v1/content/products" \
 | products | `GET /products/export` | تصدير JSON/CSV |
 | products | `POST /products/{id}/media` | رفع صورة |
 | products | `DELETE /products/{id}/media/{mediaId}` | حذف صورة |
+| categories | `GET /categories` | قائمة/بحث التصنيفات |
+| categories | `POST /categories` | إنشاء تصنيف |
+| categories | `GET /categories/{id}` | عرض تصنيف |
+| categories | `PATCH /categories/{id}` | تعديل تصنيف |
+| categories | `DELETE /categories/{id}` | أرشفة تصنيف |
+| categories | `POST /categories/{id}/restore` | استعادة تصنيف |
+| brands | `GET /brands` | قائمة/بحث البراندات |
+| brands | `POST /brands` | إنشاء براند |
+| brands | `GET /brands/{id}` | عرض براند |
+| brands | `PATCH /brands/{id}` | تعديل براند |
+| brands | `DELETE /brands/{id}` | أرشفة براند |
+| brands | `POST /brands/{id}/restore` | استعادة براند |
