@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Seo\Http\Controllers\Admin\AuditController;
 use Modules\Seo\Http\Controllers\Admin\ContentMetaController;
 use Modules\Seo\Http\Controllers\Admin\DashboardController;
+use Modules\Seo\Http\Controllers\Admin\HeaderSnippetsController;
 use Modules\Seo\Http\Controllers\Admin\MediaPickerController;
 use Modules\Seo\Http\Controllers\Admin\ModulesController;
 use Modules\Seo\Http\Controllers\Admin\RedirectsController;
@@ -114,3 +115,32 @@ Route::delete('/schemas/{schema}', [SchemasController::class, 'destroy'])
     ->whereNumber('schema')
     ->middleware('permission:seo.settings')
     ->name('schemas.destroy');
+
+Route::get('/header-snippets', [HeaderSnippetsController::class, 'index'])
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.index');
+Route::get('/header-snippets/create', [HeaderSnippetsController::class, 'create'])
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.create');
+Route::post('/header-snippets', [HeaderSnippetsController::class, 'store'])
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.store');
+Route::get('/header-snippets/pages', [HeaderSnippetsController::class, 'pages'])
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.pages');
+Route::get('/header-snippets/{snippet}/edit', [HeaderSnippetsController::class, 'edit'])
+    ->whereNumber('snippet')
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.edit');
+Route::patch('/header-snippets/{snippet}', [HeaderSnippetsController::class, 'update'])
+    ->whereNumber('snippet')
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.update');
+Route::patch('/header-snippets/{snippet}/toggle', [HeaderSnippetsController::class, 'toggle'])
+    ->whereNumber('snippet')
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.toggle');
+Route::delete('/header-snippets/{snippet}', [HeaderSnippetsController::class, 'destroy'])
+    ->whereNumber('snippet')
+    ->middleware('permission:seo.settings')
+    ->name('header-snippets.destroy');

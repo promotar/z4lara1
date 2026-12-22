@@ -24,6 +24,7 @@ final class UnifiedHeadManager
         private readonly SeoContentTypeRegistry $types,
         private readonly ContentSeoService $contentSeo,
         private readonly SeoDefaults $defaults,
+        private readonly HeaderSnippetService $headerSnippets,
     ) {
     }
 
@@ -57,6 +58,7 @@ final class UnifiedHeadManager
         $existingRobots = $this->extractMetaName($html, 'robots');
         $existingSchemas = $this->extractJsonLd($html);
         $headerRobots = strtolower((string) $response->headers->get('X-Robots-Tag', ''));
+        $resolvedContent = null;
 
         try {
             $this->restoreRouteContext($request);
@@ -64,6 +66,7 @@ final class UnifiedHeadManager
             $shared = View::shared('seo');
             $seo = $shared instanceof SeoData ? clone $shared : $this->seoManager->forRequest($request);
             $resolved = $this->types->resolveRequest($request);
+            $resolvedContent = $resolved;
 
             if ($resolved !== null) {
                 $this->applyContentMeta($seo, $resolved['type'], $resolved['id'], app()->getLocale());
@@ -78,6 +81,13 @@ final class UnifiedHeadManager
             report($exception);
 
             return;
+        }
+
+        $headerSnippetsHtml = '';
+        try {
+            $headerSnippetsHtml = trim($this->headerSnippets->renderForRequest($request, $resolvedContent));
+        } catch (Throwable $exception) {
+            report($exception);
         }
 
         $noindex = $response->getStatusCode() >= 400
@@ -125,6 +135,10 @@ final class UnifiedHeadManager
 
             if (! $response->headers->has('X-Robots-Tag')) {
                 $response->headers->set('X-Robots-Tag', $robotsValue);
+            }
+
+            if ($headerSnippetsHtml !== '') {
+                $tags[] = $headerSnippetsHtml;
             }
 
             $html = $this->injectIntoHead($html, implode("\n", $tags));
@@ -235,6 +249,10 @@ final class UnifiedHeadManager
             if (is_string($encoded)) {
                 $tags[] = '<script type="application/ld+json">'.$encoded.'</script>';
             }
+        }
+
+        if ($headerSnippetsHtml !== '') {
+            $tags[] = $headerSnippetsHtml;
         }
 
         $html = $this->injectIntoHead($html, implode("\n", $tags));

@@ -1,5 +1,11 @@
 # SEO Changelog
 
+## 2.5.0 - 2026-12-22
+
+- Added Header Snippets management under SEO with multiple snippets, enable/disable, ordering, raw `<head>` output and dynamic page targeting (all pages, content records, named routes/page types and URL paths).
+- Added dynamic target search across active SEO content providers and public routes; no hard-coded page list.
+- New plugin-owned table `seo_header_snippets` and admin menu item.
+
 ## 2.2.1 - 2026-11-18
 
 - Added taxonomy sitemaps: blog categories (`category-sitemap.xml`), blog tags (`post_tag-sitemap.xml`), store categories (`product_category-sitemap.xml`) and brands (`product_brand-sitemap.xml`).

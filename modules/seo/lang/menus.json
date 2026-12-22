@@ -26,6 +26,9 @@
     "admin.plugins.seo.schemas.index": {
       "en": "Schema Templates",
       "ar": "قوالب Schema"
+    },
+    "admin.plugins.seo.header-snippets.index": {
+      "ar": "أكواد الهيدر"
     }
   }
 }

@@ -2,11 +2,11 @@
     "name": "SEO",
     "slug": "seo",
     "identifier": "z4lava.seo",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "type": "feature",
     "status": "stable",
     "default_state": "installed_inactive",
-    "description": "Essential SEO management: dashboard, settings, sitemap, redirects and content audit.",
+    "description": "Essential SEO management: dashboard, settings, sitemap, redirects, content audit and header snippets (verification/tracking code per page or site-wide).",
     "author": "z4lava",
     "provider": "Modules\\Seo\\SeoServiceProvider",
     "provider_file": "src/SeoServiceProvider.php",
@@ -157,6 +157,17 @@
                     "admin_group": "SEO",
                     "admin_sort_order": 50,
                     "sort_order": 7
+                },
+                {
+                    "title": "Header Snippets",
+                    "label": "Header Snippets",
+                    "type": "route",
+                    "route": "admin.plugins.seo.header-snippets.index",
+                    "icon": "H",
+                    "permission": "seo.settings",
+                    "admin_group": "SEO",
+                    "admin_sort_order": 35,
+                    "sort_order": 8
                 }
             ]
         }
@@ -221,6 +232,7 @@
         "tables": [
             "seo_audit_issues",
             "seo_audit_runs",
+            "seo_header_snippets",
             "seo_lifecycle_log",
             "seo_meta",
             "seo_module_states",
@@ -239,5 +251,24 @@
             "seo."
         ]
     },
-    "docs": "docs/plugin.md"
+    "docs": "docs/plugin.md",
+    "assets": {
+        "source": "resources/assets",
+        "admin": {
+            "styles": [
+                "header-snippets.css"
+            ],
+            "scripts": [
+                "header-snippets.js"
+            ]
+        },
+        "frontend": {
+            "styles": [],
+            "scripts": []
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    }
 }

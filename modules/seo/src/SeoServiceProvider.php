@@ -22,6 +22,7 @@ use Modules\Seo\Http\Middleware\UnifiedHeadMiddleware;
 use Modules\Seo\Listeners\InvalidateSitemapOnContentChange;
 use Modules\Seo\Listeners\InvalidateSitemapOnModelEvent;
 use Modules\Seo\Listeners\SaveContentMetaOnContentSaved;
+use Modules\Seo\Services\HeaderSnippetService;
 use Modules\Seo\Services\SeoAuditEngine;
 use Modules\Seo\Services\ContentSeoContributor;
 use Modules\Seo\Services\ContentSeoService;
@@ -65,6 +66,7 @@ final class SeoServiceProvider extends ServiceProvider
         $this->app->singleton(SeoSitemapProvider::class);
         $this->app->singleton(SeoRobotsProvider::class);
         $this->app->singleton(SchemaTemplateContributor::class);
+        $this->app->singleton(HeaderSnippetService::class);
         $this->app->singleton(UnifiedHeadManager::class);
         $this->app->singleton(SitemapInvalidator::class);
     }
