@@ -21,7 +21,6 @@
             <div>
                 <span class="ana-eyebrow">Visitor Analytics v{{ config('analytics.version', '1.0.0') }}</span>
                 <h1>{{ __('analytics::admin.title') }}</h1>
-                <p>{{ __('analytics::admin.subtitle') }}</p>
             </div>
             <span class="ana-badge {{ ! empty($settings['tracking_enabled']) ? 'is-on' : 'is-off' }}">
                 {{ ! empty($settings['tracking_enabled']) ? __('analytics::admin.status_on') : __('analytics::admin.status_off') }}
@@ -51,7 +50,6 @@
             <div class="ana-chart-head">
                 <div>
                     <h2>{{ __('analytics::admin.chart_title') }}</h2>
-                    <p>{{ __('analytics::admin.chart_hint') }}</p>
                 </div>
             </div>
 
@@ -106,7 +104,6 @@
                 <label class="ana-field">
                     <span>{{ __('analytics::admin.from_date') }}</span>
                     <input type="date" name="from" max="{{ now()->toDateString() }}" value="{{ $filters['custom'] ? $filters['from'] : '' }}">
-                    <small>{{ __('analytics::admin.date_range_hint') }}</small>
                 </label>
                 <label class="ana-field">
                     <span>{{ __('analytics::admin.to_date') }}</span>
@@ -138,7 +135,6 @@
                     <a href="{{ $exportUrl }}" class="ana-btn ana-btn--ghost">{{ __('analytics::admin.export_csv') }}</a>
                 </div>
             </form>
-            <p class="ana-muted ana-period">{{ __('analytics::admin.showing_period', ['from' => $filters['from'], 'to' => $filters['to']]) }} · {{ __('analytics::admin.interval_'.$filters['interval']) }}</p>
         </section>
 
         <div class="ana-stats">
@@ -180,7 +176,6 @@
 
         <section class="ana-card">
             <h2>{{ __('analytics::admin.channels_title') }}</h2>
-            <p>{{ __('analytics::admin.channels_hint') }}</p>
             <div class="ana-channels">
                 @foreach (['direct', 'organic', 'referral'] as $channelKey)
                     @php $channel = $channels[$channelKey]; @endphp
@@ -202,7 +197,6 @@
 
         <section class="ana-card">
             <h2>{{ __('analytics::admin.visitor_breakdown_title') }}</h2>
-            <p>{{ __('analytics::admin.visitor_breakdown_hint') }}</p>
             <div class="ana-channels">
                 <div class="ana-channel ana-channel--new">
                     <div class="ana-channel-head">
@@ -234,7 +228,6 @@
         <div class="ana-grid" id="traffic">
             <section class="ana-card">
                 <h2>{{ __('analytics::admin.top_pages_title') }}</h2>
-                <p>{{ __('analytics::admin.top_pages_hint') }}</p>
                 @if ($topPages->isEmpty())
                     <p class="ana-empty">{{ __('analytics::admin.no_data') }}</p>
                 @else
@@ -272,7 +265,6 @@
         <div class="ana-grid" id="audience">
             <section class="ana-card">
                 <h2>{{ __('analytics::admin.referrers_title') }}</h2>
-                <p>{{ __('analytics::admin.referrers_hint') }}</p>
                 @if ($topReferrers->isEmpty())
                     <p class="ana-empty">{{ __('analytics::admin.no_referrers') }}</p>
                 @else
@@ -324,7 +316,6 @@
 
             <section class="ana-card">
                 <h2>{{ __('analytics::admin.countries_title') }}</h2>
-                <p>{{ __('analytics::admin.countries_hint') }}</p>
                 @php
                     $hasGeo = collect($countries)->contains(fn ($row) => $row->country_code !== null || $row->country_name !== null);
                 @endphp
@@ -415,7 +406,6 @@
 
         <section id="recent" class="ana-card">
             <h2>{{ __('analytics::admin.recent_title') }}</h2>
-            <p>{{ __('analytics::admin.recent_hint') }}</p>
             @if ($recent->isEmpty())
                 <p class="ana-empty">{{ __('analytics::admin.no_recent') }}</p>
             @else
@@ -483,26 +473,17 @@
 
         <section id="settings" class="ana-card">
             <h2>{{ __('analytics::admin.settings_title') }}</h2>
-            <p>{{ __('analytics::admin.settings_hint') }}</p>
 
             <form method="POST" action="{{ route('admin.plugins.analytics.settings.update') }}" class="ana-settings-form">
                 @csrf
                 <div class="ana-checks">
-                    @foreach ([
-                        'tracking_enabled' => ['label' => 'tracking_enabled', 'hint' => 'tracking_enabled_hint'],
-                        'track_authenticated' => ['label' => 'track_authenticated', 'hint' => 'track_authenticated_hint'],
-                        'exclude_bots' => ['label' => 'exclude_bots', 'hint' => 'exclude_bots_hint'],
-                        'respect_dnt' => ['label' => 'respect_dnt', 'hint' => 'respect_dnt_hint'],
-                        'geo_enabled' => ['label' => 'geo_enabled', 'hint' => 'geo_enabled_hint'],
-                        'edge_headers_enabled' => ['label' => 'edge_headers_enabled', 'hint' => 'edge_headers_hint'],
-                    ] as $settingKey => $meta)
+                    @foreach (['tracking_enabled', 'track_authenticated', 'exclude_bots', 'respect_dnt', 'geo_enabled', 'edge_headers_enabled'] as $settingKey)
                         <div class="ana-check">
                             <input type="hidden" name="{{ $settingKey }}" value="0">
                             <label>
                                 <input type="checkbox" name="{{ $settingKey }}" value="1" @checked(! empty($settings[$settingKey]))>
                                 <span>
-                                    <strong>{{ __('analytics::admin.'.$meta['label']) }}</strong>
-                                    <small>{{ __('analytics::admin.'.$meta['hint']) }}</small>
+                                    <strong>{{ __('analytics::admin.'.$settingKey) }}</strong>
                                 </span>
                             </label>
                         </div>
@@ -513,12 +494,10 @@
                     <label class="ana-field">
                         <span>{{ __('analytics::admin.geo_timeout_ms') }}</span>
                         <input type="number" name="geo_timeout_ms" min="200" max="5000" value="{{ (int) $settings['geo_timeout_ms'] }}" required>
-                        <small>{{ __('analytics::admin.geo_timeout_hint') }}</small>
                     </label>
                     <label class="ana-field">
                         <span>{{ __('analytics::admin.retention_days') }}</span>
                         <input type="number" name="retention_days" min="0" max="3650" value="{{ (int) $settings['retention_days'] }}" required>
-                        <small>{{ __('analytics::admin.retention_days_hint') }}</small>
                     </label>
                     <label class="ana-field">
                         <span>{{ __('analytics::admin.dashboard_days') }}</span>
@@ -527,17 +506,14 @@
                                 <option value="{{ $dayOption }}" @selected((int) $settings['dashboard_days'] === $dayOption)>{{ __('analytics::admin.days_'.$dayOption) }}</option>
                             @endforeach
                         </select>
-                        <small>{{ __('analytics::admin.dashboard_days_hint') }}</small>
                     </label>
                     <label class="ana-field">
                         <span>{{ __('analytics::admin.geo_endpoint') }}</span>
                         <input type="text" dir="ltr" name="geo_endpoint" maxlength="500" value="{{ $settings['geo_endpoint'] ?? '' }}" placeholder="{ip}">
-                        <small>{{ __('analytics::admin.geo_endpoint_hint') }}</small>
                     </label>
                     <label class="ana-field ana-field--wide">
                         <span>{{ __('analytics::admin.geo_mmdb_path') }}</span>
                         <input type="text" dir="ltr" name="geo_mmdb_path" maxlength="500" value="{{ $settings['geo_mmdb_path'] ?? '' }}">
-                        <small>{{ __('analytics::admin.geo_mmdb_hint') }}</small>
                     </label>
                 </div>
 
@@ -546,11 +522,6 @@
                 </div>
             </form>
 
-            <div class="ana-info-box">
-                <h3>{{ __('analytics::admin.privacy_title') }}</h3>
-                <p>{{ __('analytics::admin.privacy_hint') }}</p>
-                <p class="ana-muted">{{ __('analytics::admin.prune_hint') }}</p>
-            </div>
         </section>
     </div>
 </x-app-layout>

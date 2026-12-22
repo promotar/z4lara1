@@ -1,6 +1,6 @@
 # Visitor Analytics plugin
 
-Version: 1.3.0
+Version: 1.3.1
 
 Visitor Analytics is a standalone, first-party z4lava plugin that records public page views and presents a responsive admin dashboard. It does not modify core files, pages, themes or other plugins, and it loads no external tracking scripts.
 
