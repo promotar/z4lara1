@@ -1,0 +1,162 @@
+{
+    "name": "Content API",
+    "slug": "content-api",
+    "identifier": "z4lava.content-api",
+    "version": "1.0.0",
+    "type": "feature",
+    "status": "stable",
+    "default_state": "installed_inactive",
+    "platform_version": ">=3.4.4 <4.0.0",
+    "description": "Secure token-authenticated REST API for publishing, updating, deleting, exporting and managing media for Blog posts and Store products. Includes configurable access tokens, scopes, rate limits, audit logging, upload guards and an extensible resource registry.",
+    "author": "z4lava",
+    "provider": "Modules\\ContentApi\\ContentApiServiceProvider",
+    "provider_file": "src/ContentApiServiceProvider.php",
+    "dependencies": [
+        "blog",
+        "store"
+    ],
+    "integrations": {
+        "user_deletion": {
+            "mode": "none"
+        }
+    },
+    "critical": false,
+    "can_deactivate": true,
+    "can_uninstall": true,
+    "settings": {
+        "label": "Content API Settings",
+        "route": "admin.plugins.content-api.index"
+    },
+    "routes": {
+        "admin": {
+            "file": "routes/admin.php",
+            "prefix": "admin/plugins/content-api",
+            "name": "admin.plugins.content-api.",
+            "middleware": [
+                "web",
+                "auth",
+                "staff",
+                "permission:content-api.manage"
+            ],
+            "methods": [
+                "GET",
+                "HEAD",
+                "POST",
+                "DELETE"
+            ],
+            "owned_paths": [
+                "/admin/plugins/content-api",
+                "/admin/plugins/content-api/*"
+            ]
+        },
+        "api": {
+            "file": "routes/api.php",
+            "prefix": "v1/content",
+            "name": "api.content-api.",
+            "middleware": [
+                "Modules\\ContentApi\\Http\\Middleware\\EnsureApiEnabled",
+                "Modules\\ContentApi\\Http\\Middleware\\AuthenticateApiToken"
+            ],
+            "methods": [
+                "GET",
+                "HEAD",
+                "POST",
+                "PATCH",
+                "PUT",
+                "DELETE"
+            ],
+            "owned_paths": [
+                "/api/v1/content",
+                "/api/v1/content/*"
+            ]
+        }
+    },
+    "route_ownership": {
+        "admin": [
+            "/admin/plugins/content-api",
+            "/admin/plugins/content-api/*"
+        ],
+        "api": [
+            "/api/v1/content",
+            "/api/v1/content/*"
+        ]
+    },
+    "assets": {
+        "source": "resources/assets",
+        "admin": {
+            "styles": [
+                "admin.css"
+            ],
+            "scripts": []
+        },
+        "frontend": {
+            "styles": [],
+            "scripts": []
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    },
+    "migrations": "database/migrations",
+    "permissions": [
+        {
+            "name": "content-api.manage",
+            "description": "Enable or disable the Content API, manage access tokens and review API activity."
+        },
+        "route.admin.plugins.content-api.index",
+        "route.admin.plugins.content-api.settings.update",
+        "route.admin.plugins.content-api.tokens.store",
+        "route.admin.plugins.content-api.tokens.revoke",
+        "route.admin.plugins.content-api.tokens.destroy"
+    ],
+    "menus": [
+        {
+            "key": "content-api.admin",
+            "name": "Content API",
+            "location": "admin",
+            "description": "Content API settings and access tokens.",
+            "source": "plugin",
+            "sort_order": 90,
+            "items": [
+                {
+                    "title": "Content API",
+                    "label": "Content API",
+                    "type": "route",
+                    "route": "admin.plugins.content-api.index",
+                    "permission": "content-api.manage",
+                    "icon": "code",
+                    "admin_group": "System",
+                    "admin_sort_order": 90,
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "uninstall": {
+        "tables": [
+            "content_api_audit_logs",
+            "content_api_media",
+            "content_api_settings",
+            "content_api_tokens"
+        ],
+        "settings": [],
+        "storage_paths": [
+            {
+                "disk": "public",
+                "path": "media/content-api"
+            }
+        ],
+        "records": [],
+        "columns": [],
+        "operation_target_prefixes": [
+            "content-api."
+        ]
+    },
+    "data_policy": {
+        "keep_data_on_deactivate": true,
+        "keep_data_on_uninstall": false,
+        "purge_requires_explicit_request": true
+    },
+    "docs": "docs/plugin.md"
+}

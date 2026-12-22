@@ -1,0 +1,566 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Content API",
+    "version": "1.0.0",
+    "description": "Secure token-authenticated REST API for z4lava Blog posts and Store products. Enable it and create scoped tokens in Admin -> System -> Content API. Base URL: /api/v1/content."
+  },
+  "servers": [
+    { "url": "/api/v1/content" }
+  ],
+  "security": [
+    { "bearerAuth": [] }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token created in Admin -> System -> Content API (shown once at creation)."
+      },
+      "apiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "Alternative header supported for compatibility; Bearer is preferred."
+      }
+    },
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "request_id": { "type": "string" },
+          "api_version": { "type": "string" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": { "type": "object", "additionalProperties": true }
+            }
+          },
+          "meta": { "$ref": "#/components/schemas/Meta" }
+        }
+      },
+      "PostTranslation": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "nullable": true },
+          "slug": { "type": "string", "nullable": true },
+          "excerpt": { "type": "string", "nullable": true },
+          "content": { "type": "string", "nullable": true },
+          "featured_image": { "type": "string", "nullable": true },
+          "featured_image_alt": { "type": "string", "nullable": true },
+          "seo_title": { "type": "string", "nullable": true },
+          "seo_description": { "type": "string", "nullable": true },
+          "focus_keyword": { "type": "string", "nullable": true },
+          "canonical_url": { "type": "string", "nullable": true }
+        }
+      },
+      "PostInput": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": { "type": "string", "maxLength": 255 },
+          "slug": { "type": "string", "maxLength": 255, "description": "Optional. Auto-generated when omitted." },
+          "excerpt": { "type": "string", "maxLength": 5000 },
+          "content": { "type": "string", "maxLength": 500000, "description": "HTML; sanitized server-side." },
+          "status": { "type": "string", "enum": ["draft", "published", "scheduled", "private"] },
+          "visibility": { "type": "string", "enum": ["public", "private", "password"] },
+          "password": { "type": "string", "maxLength": 255 },
+          "published_at": { "type": "string", "format": "date-time" },
+          "scheduled_at": { "type": "string", "format": "date-time" },
+          "category_id": { "type": "integer" },
+          "category_ids": { "type": "array", "items": { "type": "integer" } },
+          "tags": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+          "featured_image_id": { "type": "integer" },
+          "featured_image": { "type": "string", "maxLength": 255 },
+          "featured_image_alt": { "type": "string", "maxLength": 255 },
+          "template": { "type": "string", "maxLength": 80 },
+          "seo_title": { "type": "string", "maxLength": 255 },
+          "seo_description": { "type": "string", "maxLength": 2000 },
+          "focus_keyword": { "type": "string", "maxLength": 255 },
+          "canonical_url": { "type": "string", "format": "uri" },
+          "robots_index": { "type": "boolean" },
+          "robots_follow": { "type": "boolean" },
+          "schema_type": { "type": "string", "enum": ["BlogPosting", "Article", "NewsArticle"] },
+          "author_id": { "type": "integer" },
+          "locale": { "type": "string", "description": "Locale for the fields in this request (updates)." },
+          "translations": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/PostTranslation" }
+          }
+        }
+      },
+      "Post": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "type": { "type": "string", "example": "post" },
+          "locale": { "type": "string" },
+          "title": { "type": "string" },
+          "slug": { "type": "string" },
+          "excerpt": { "type": "string", "nullable": true },
+          "content": { "type": "string", "nullable": true },
+          "status": { "type": "string" },
+          "review_status": { "type": "string", "nullable": true },
+          "visibility": { "type": "string" },
+          "featured_image": { "type": "object", "nullable": true },
+          "featured_image_url": { "type": "string", "nullable": true },
+          "category": { "type": "object", "nullable": true },
+          "categories": { "type": "array", "items": { "type": "object" } },
+          "tags": { "type": "array", "items": { "type": "object" } },
+          "seo": { "type": "object" },
+          "template": { "type": "string" },
+          "published_at": { "type": "string", "nullable": true },
+          "scheduled_at": { "type": "string", "nullable": true },
+          "created_at": { "type": "string", "nullable": true },
+          "updated_at": { "type": "string", "nullable": true },
+          "deleted_at": { "type": "string", "nullable": true },
+          "trashed": { "type": "boolean" },
+          "translations": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/PostTranslation" }
+          }
+        }
+      },
+      "ProductTranslation": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "nullable": true },
+          "slug": { "type": "string", "nullable": true },
+          "short_description": { "type": "string", "nullable": true },
+          "description": { "type": "string", "nullable": true },
+          "meta_title": { "type": "string", "nullable": true },
+          "meta_description": { "type": "string", "nullable": true }
+        }
+      },
+      "ProductInput": {
+        "type": "object",
+        "required": ["name", "sku"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 255 },
+          "slug": { "type": "string", "maxLength": 255 },
+          "type": { "type": "string", "enum": ["simple"] },
+          "sku": { "type": "string", "maxLength": 64, "description": "Required on create. Immutable in v1." },
+          "locale": { "type": "string" },
+          "internal_code": { "type": "string", "maxLength": 128 },
+          "artist_name": { "type": "string", "maxLength": 255 },
+          "short_description": { "type": "string", "maxLength": 2000 },
+          "description": { "type": "string", "maxLength": 50000, "description": "HTML; sanitized server-side." },
+          "visibility": { "type": "string", "enum": ["public", "hidden"] },
+          "featured": { "type": "boolean" },
+          "brand": { "type": "string", "maxLength": 64, "description": "Brand public_id." },
+          "tags": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+          "categories": { "type": "array", "items": { "type": "string" } },
+          "primary_category": { "type": "string" },
+          "shipping_policy_mode": { "type": "string", "enum": ["inherit", "custom"] },
+          "shipping_policy": { "type": "string", "maxLength": 20000 },
+          "return_policy_mode": { "type": "string", "enum": ["inherit", "custom"] },
+          "return_policy": { "type": "string", "maxLength": 20000 },
+          "published_at": { "type": "string", "format": "date-time" },
+          "regular_price": { "type": "string", "pattern": "^\\d+(?:\\.\\d{1,3})?$", "example": "0.000" },
+          "sale_price": { "type": "string", "pattern": "^\\d+(?:\\.\\d{1,3})?$" },
+          "sale_starts_at": { "type": "string", "format": "date-time" },
+          "sale_ends_at": { "type": "string", "format": "date-time" },
+          "stock_status": { "type": "string", "enum": ["in_stock", "out_of_stock"] },
+          "stock_quantity": { "type": "integer", "minimum": 0 },
+          "allow_backorder": { "type": "boolean" },
+          "publish": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1, "description": "Current product version for optimistic locking on updates." },
+          "meta_title": { "type": "string", "maxLength": 255 },
+          "meta_description": { "type": "string", "maxLength": 2000 },
+          "main_image": { "type": "string", "format": "binary" },
+          "gallery": { "type": "array", "items": { "type": "string", "format": "binary" }, "maxItems": 8 },
+          "translations": {
+            "type": "object",
+            "additionalProperties": { "$ref": "#/components/schemas/ProductTranslation" }
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "public_id": { "type": "string" },
+          "type": { "type": "string" },
+          "locale": { "type": "string" },
+          "name": { "type": "string", "nullable": true },
+          "slug": { "type": "string", "nullable": true },
+          "short_description": { "type": "string", "nullable": true },
+          "description": { "type": "string", "nullable": true },
+          "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+          "visibility": { "type": "string", "enum": ["public", "hidden"] },
+          "internal_code": { "type": "string", "nullable": true },
+          "artist_name": { "type": "string", "nullable": true },
+          "featured": { "type": "boolean" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "brand": { "type": "object", "nullable": true },
+          "categories": { "type": "array", "items": { "type": "object" } },
+          "seo": { "type": "object" },
+          "sku": { "type": "string", "nullable": true },
+          "regular_price": { "type": "string", "nullable": true },
+          "sale_price": { "type": "string", "nullable": true },
+          "currency": { "type": "string" },
+          "stock_status": { "type": "string", "nullable": true },
+          "stock_quantity": { "type": "integer", "nullable": true },
+          "allow_backorder": { "type": "boolean" },
+          "translations": { "type": "object", "additionalProperties": { "$ref": "#/components/schemas/ProductTranslation" } },
+          "variants": { "type": "array", "items": { "type": "object" } },
+          "media": { "type": "array", "items": { "type": "object" } },
+          "version": { "type": "integer" },
+          "published_at": { "type": "string", "nullable": true },
+          "archived_at": { "type": "string", "nullable": true },
+          "archived": { "type": "boolean" },
+          "created_at": { "type": "string", "nullable": true },
+          "updated_at": { "type": "string", "nullable": true }
+        }
+      },
+      "MediaInput": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": { "type": "string", "format": "binary" },
+          "usage": { "type": "string", "enum": ["featured", "library"] },
+          "alt_text": { "type": "string", "maxLength": 255 },
+          "title": { "type": "string", "maxLength": 255 },
+          "caption": { "type": "string", "maxLength": 2000 }
+        }
+      },
+      "ProductMediaInput": {
+        "type": "object",
+        "required": ["image"],
+        "properties": {
+          "image": { "type": "string", "format": "binary" },
+          "role": { "type": "string", "enum": ["cover", "gallery", "thumbnail", "swatch"] },
+          "primary": { "type": "boolean" },
+          "position": { "type": "integer", "minimum": 0 },
+          "variant": { "type": "string" },
+          "locale": { "type": "string" },
+          "alt_text": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing or invalid API token",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Forbidden": {
+        "description": "Missing scope or disabled resource",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "ValidationFailed": {
+        "description": "Validation error",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Conflict": {
+        "description": "Version or uniqueness conflict",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "RateLimited": {
+        "description": "Too many requests",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  },
+  "paths": {
+    "/": {
+      "get": {
+        "summary": "Discover API resources and current token",
+        "tags": ["Meta"],
+        "responses": {
+          "200": { "description": "API metadata" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI specification",
+        "tags": ["Meta"],
+        "responses": {
+          "200": { "description": "OpenAPI JSON" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/posts": {
+      "get": {
+        "summary": "List blog posts",
+        "tags": ["Posts"],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["draft", "published", "scheduled", "private"] } },
+          { "name": "visibility", "in": "query", "schema": { "type": "string", "enum": ["public", "private", "password"] } },
+          { "name": "category_id", "in": "query", "schema": { "type": "integer" } },
+          { "name": "tag", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "include_trashed", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "trashed_only", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["id", "created_at", "updated_at", "published_at", "title"] } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated posts", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Post" } }, "meta": { "$ref": "#/components/schemas/Meta" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "429": { "$ref": "#/components/responses/RateLimited" }
+        }
+      },
+      "post": {
+        "summary": "Create a blog post",
+        "tags": ["Posts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/PostInput" } },
+            "multipart/form-data": { "schema": { "$ref": "#/components/schemas/PostInput" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created post", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Post" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      }
+    },
+    "/posts/export": {
+      "get": {
+        "summary": "Export blog posts as JSON or CSV stream",
+        "tags": ["Posts"],
+        "parameters": [
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "csv"], "default": "json" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Exported stream" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/posts/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Post ID or slug" }],
+      "get": {
+        "summary": "Show a blog post",
+        "tags": ["Posts"],
+        "responses": {
+          "200": { "description": "Post", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Post" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Update a blog post (partial)",
+        "tags": ["Posts"],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PostInput" } } } },
+        "responses": {
+          "200": { "description": "Updated post" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      },
+      "delete": {
+        "summary": "Soft-delete a blog post (or ?force=1 for permanent delete)",
+        "tags": ["Posts"],
+        "parameters": [{ "name": "force", "in": "query", "schema": { "type": "boolean" } }],
+        "responses": {
+          "200": { "description": "Deleted" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/posts/{id}/restore": {
+      "post": {
+        "summary": "Restore a trashed blog post",
+        "tags": ["Posts"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Restored post" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/posts/{id}/media": {
+      "post": {
+        "summary": "Upload post media (JPG/JPEG/PNG/GIF/WebP/PDF/TXT)",
+        "tags": ["Posts"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/MediaInput" } } } },
+        "responses": {
+          "201": { "description": "Media uploaded" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "413": { "description": "File too large" },
+          "415": { "description": "Unsupported media type" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      }
+    },
+    "/posts/{id}/media/{mediaId}": {
+      "delete": {
+        "summary": "Delete post media",
+        "tags": ["Posts"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "mediaId", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Deleted" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "summary": "List store products",
+        "tags": ["Products"],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["draft", "published", "archived"] } },
+          { "name": "visibility", "in": "query", "schema": { "type": "string", "enum": ["public", "hidden"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "brand", "in": "query", "schema": { "type": "string" } },
+          { "name": "sku", "in": "query", "schema": { "type": "string" } },
+          { "name": "include_archived", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "per_page", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["id", "created_at", "updated_at", "published_at", "catalog_position"] } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"] } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated products", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Product" } }, "meta": { "$ref": "#/components/schemas/Meta" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      },
+      "post": {
+        "summary": "Create a simple catalog product",
+        "tags": ["Products"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/ProductInput" } },
+            "multipart/form-data": { "schema": { "$ref": "#/components/schemas/ProductInput" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "Created product" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      }
+    },
+    "/products/export": {
+      "get": {
+        "summary": "Export products as JSON stream or full Store CSV",
+        "tags": ["Products"],
+        "parameters": [
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "csv"], "default": "json" } },
+          { "name": "status", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Exported stream" },
+          "401": { "$ref": "#/components/responses/Unauthorized" }
+        }
+      }
+    },
+    "/products/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Product public_id, numeric ID or slug" }],
+      "get": {
+        "summary": "Show a product",
+        "tags": ["Products"],
+        "responses": {
+          "200": { "description": "Product", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Product" } } } } } },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Update or publish a product",
+        "tags": ["Products"],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProductInput" } }, "multipart/form-data": { "schema": { "$ref": "#/components/schemas/ProductInput" } } } },
+        "responses": {
+          "200": { "description": "Updated product" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      },
+      "delete": {
+        "summary": "Archive a product safely",
+        "tags": ["Products"],
+        "responses": {
+          "200": { "description": "Archived" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/products/{id}/restore": {
+      "post": {
+        "summary": "Restore an archived product",
+        "tags": ["Products"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": {
+          "200": { "description": "Restored product" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/products/{id}/media": {
+      "post": {
+        "summary": "Upload a product image (JPG/JPEG/PNG/WebP, max 15 MB)",
+        "tags": ["Products"],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "requestBody": { "required": true, "content": { "multipart/form-data": { "schema": { "$ref": "#/components/schemas/ProductMediaInput" } } } },
+        "responses": {
+          "201": { "description": "Image uploaded" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/Forbidden" },
+          "413": { "description": "File too large" },
+          "415": { "description": "Unsupported media type" },
+          "422": { "$ref": "#/components/responses/ValidationFailed" }
+        }
+      }
+    },
+    "/products/{id}/media/{mediaId}": {
+      "delete": {
+        "summary": "Remove a product image association",
+        "tags": ["Products"],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "mediaId", "in": "path", "required": true, "schema": { "type": "string" }, "description": "Product media association public_id" }
+        ],
+        "responses": {
+          "200": { "description": "Removed" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  }
+}
