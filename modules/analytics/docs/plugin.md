@@ -1,6 +1,6 @@
 # Visitor Analytics plugin
 
-Version: 1.0.0
+Version: 1.1.0
 
 Visitor Analytics is a standalone, first-party z4lava plugin that records public page views and presents a responsive admin dashboard. It does not modify core files, pages, themes or other plugins, and it loads no external tracking scripts.
 
@@ -20,6 +20,7 @@ Non-page requests are excluded automatically: admin panel, APIs, account/profile
 
 - **Total page views**
 - **Unique visitors** (random first-party visitor cookie, stored only as SHA-256 hash)
+- **New vs returning visitors**: first-time visitors vs visitors who had visited before; new/returning sessions and page views are also separated. A lightweight `analytics_visitors` table stores first/last seen and visit counts per hashed visitor.
 - **Visits/sessions** (Laravel session identifier hash)
 - **Traffic channels**: Direct, Organic search, Referral/campaigns
   - Search engines are classified from the external referrer host or UTM tags.
@@ -82,7 +83,7 @@ Local/private IP addresses are never sent to any lookup service.
 
 - Install/activate from the z4lava plugin manager after copying only `modules/analytics`.
 - Deactivation keeps collected statistics (`data_policy.keep_data_on_deactivate = true`).
-- Uninstall drops only plugin-owned tables: `analytics_pageviews`, `analytics_settings`, `analytics_geo_cache`.
+- Uninstall drops only plugin-owned tables: `analytics_pageviews`, `analytics_settings`, `analytics_geo_cache`, `analytics_visitors`.
 - No storage files or core files are owned by this plugin.
 
 ## Extension

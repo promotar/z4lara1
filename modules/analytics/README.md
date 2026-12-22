@@ -11,6 +11,7 @@ A standalone, first-party visitor analytics plugin for z4lava. Tracks every publ
 ## Features
 
 - Page views, unique visitors, sessions/visits
+- New vs returning visitors (plus new/returning sessions and page views)
 - Direct vs Organic search vs Referral/campaign channels
 - Top pages with titles and page types
 - Top referrers and search engines
@@ -29,7 +30,7 @@ A standalone, first-party visitor analytics plugin for z4lava. Tracks every publ
 3. Open **Admin → Analytics → Visitor Analytics** (`/admin/plugins/analytics`).
 4. Tracking starts automatically for public HTML pages. Adjust settings as needed.
 
-Deactivation keeps data. Uninstall drops only the plugin's own tables (`analytics_pageviews`, `analytics_settings`, `analytics_geo_cache`).
+Deactivation keeps data. Uninstall drops only the plugin's own tables (`analytics_pageviews`, `analytics_settings`, `analytics_geo_cache`, `analytics_visitors`).
 
 ## Privacy
 

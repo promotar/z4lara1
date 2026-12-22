@@ -89,6 +89,16 @@
                 <strong>{{ number_format($summary['visitors']) }}</strong>
             </div>
             <div class="ana-stat">
+                <span>{{ __('analytics::admin.summary_new_visitors') }}</span>
+                <strong>{{ number_format($summary['new_visitors']) }}</strong>
+                <small class="ana-sub">{{ number_format((float) $summary['new_rate'], 1) }}%</small>
+            </div>
+            <div class="ana-stat">
+                <span>{{ __('analytics::admin.summary_returning_visitors') }}</span>
+                <strong>{{ number_format($summary['returning_visitors']) }}</strong>
+                <small class="ana-sub">{{ number_format((float) $summary['returning_rate'], 1) }}%</small>
+            </div>
+            <div class="ana-stat">
                 <span>{{ __('analytics::admin.summary_sessions') }}</span>
                 <strong>{{ number_format($summary['sessions']) }}</strong>
             </div>
@@ -125,6 +135,37 @@
                         </dl>
                     </div>
                 @endforeach
+            </div>
+        </section>
+
+        <section class="ana-card">
+            <h2>{{ __('analytics::admin.visitor_breakdown_title') }}</h2>
+            <p>{{ __('analytics::admin.visitor_breakdown_hint') }}</p>
+            <div class="ana-channels">
+                <div class="ana-channel ana-channel--new">
+                    <div class="ana-channel-head">
+                        <strong>{{ __('analytics::admin.visitor_new') }}</strong>
+                        <span>{{ number_format((float) $summary['new_rate'], 1) }}%</span>
+                    </div>
+                    <div class="ana-channel-bar"><i style="width: {{ max(0, min(100, (float) $summary['new_rate'])) }}%"></i></div>
+                    <dl class="ana-channel-stats">
+                        <div><dt>{{ __('analytics::admin.col_visitors') }}</dt><dd>{{ number_format($summary['new_visitors']) }}</dd></div>
+                        <div><dt>{{ __('analytics::admin.col_sessions') }}</dt><dd>{{ number_format($summary['new_sessions']) }}</dd></div>
+                        <div><dt>{{ __('analytics::admin.col_pageviews') }}</dt><dd>{{ number_format($summary['new_pageviews']) }}</dd></div>
+                    </dl>
+                </div>
+                <div class="ana-channel ana-channel--returning">
+                    <div class="ana-channel-head">
+                        <strong>{{ __('analytics::admin.visitor_returning') }}</strong>
+                        <span>{{ number_format((float) $summary['returning_rate'], 1) }}%</span>
+                    </div>
+                    <div class="ana-channel-bar"><i style="width: {{ max(0, min(100, (float) $summary['returning_rate'])) }}%"></i></div>
+                    <dl class="ana-channel-stats">
+                        <div><dt>{{ __('analytics::admin.col_visitors') }}</dt><dd>{{ number_format($summary['returning_visitors']) }}</dd></div>
+                        <div><dt>{{ __('analytics::admin.col_sessions') }}</dt><dd>{{ number_format($summary['returning_sessions']) }}</dd></div>
+                        <div><dt>{{ __('analytics::admin.col_pageviews') }}</dt><dd>{{ number_format($summary['returning_pageviews']) }}</dd></div>
+                    </dl>
+                </div>
             </div>
         </section>
 
@@ -343,6 +384,7 @@
                                 <th>{{ __('analytics::admin.path') }}</th>
                                 <th>{{ __('analytics::admin.type') }}</th>
                                 <th>{{ __('analytics::admin.channel') }}</th>
+                                <th>{{ __('analytics::admin.col_visitor') }}</th>
                                 <th>{{ __('analytics::admin.referrer') }}</th>
                                 <th>{{ __('analytics::admin.location') }}</th>
                                 <th>{{ __('analytics::admin.device_browser') }}</th>
@@ -360,6 +402,11 @@
                                     </td>
                                     <td><span class="ana-chip">{{ $typeLabel((string) ($visit->page_type ?: 'other')) }}</span></td>
                                     <td><span class="ana-chip ana-chip--{{ $visit->channel }}">{{ $channelLabel((string) $visit->channel) }}</span></td>
+                                    <td>
+                                        <span class="ana-chip ana-chip--{{ ($visit->visitor_type ?? 'new') === 'returning' ? 'returning' : 'new' }}">
+                                            {{ ($visit->visitor_type ?? 'new') === 'returning' ? __('analytics::admin.visitor_returning') : __('analytics::admin.visitor_new') }}
+                                        </span>
+                                    </td>
                                     <td>
                                         @if ($visit->referrer_host)
                                             <span dir="ltr">{{ $visit->referrer_host }}</span>

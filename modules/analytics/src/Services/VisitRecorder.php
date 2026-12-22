@@ -85,6 +85,9 @@ final class VisitRecorder
         $user = $request->user();
         $userId = $user !== null ? $user->getAuthIdentifier() : null;
 
+        $visitorHash = hash('sha256', $visitorId);
+        $visitorType = $this->resolveVisitorType($request, $visitorHash, $now);
+
         $row = [
             'public_id' => (string) Str::ulid(),
             'visited_at' => $now,
@@ -107,7 +110,8 @@ final class VisitRecorder
             'utm_source' => $source['utm_source'],
             'utm_medium' => $source['utm_medium'],
             'utm_campaign' => $source['utm_campaign'],
-            'visitor_hash' => hash('sha256', $visitorId),
+            'visitor_hash' => $visitorHash,
+            'visitor_type' => $visitorType,
             'session_hash' => hash('sha256', $sessionId),
             'user_id' => $userId !== null ? (int) $userId : null,
             'ip_hash' => $this->hashIp($request->ip()),
@@ -136,6 +140,124 @@ final class VisitRecorder
         } catch (Throwable) {
             // Analytics must never break or slow down a page response.
         }
+    }
+
+    /**
+     * Classify the current visit/session as new or returning and maintain the
+     * lightweight analytics_visitors first/last seen index.
+     */
+    private function resolveVisitorType(Request $request, string $visitorHash, $now): string
+    {
+        $hasSession = $request->hasSession();
+        $sessionCounted = $hasSession && (bool) $request->session()->get('analytics.session_counted', false);
+        $hasVisitors = Schema::hasTable('analytics_visitors');
+        $existing = null;
+        if ($hasVisitors) {
+            try {
+                $existing = DB::table('analytics_visitors')->where('visitor_hash', $visitorHash)->first();
+            } catch (Throwable) {
+                $existing = null;
+            }
+        }
+
+        if (! $sessionCounted) {
+            $returning = $existing !== null;
+            $legacyFirstSeen = null;
+            $legacyVisits = 0;
+            $legacyPageviews = 0;
+
+            if (! $returning && Schema::hasTable('analytics_pageviews')) {
+                try {
+                    $legacy = DB::table('analytics_pageviews')
+                        ->where('visitor_hash', $visitorHash)
+                        ->selectRaw('MIN(visited_at) as first_seen, COUNT(*) as total, COUNT(DISTINCT session_hash) as visits')
+                        ->first();
+                    if ($legacy !== null && (int) $legacy->total > 0) {
+                        $returning = true;
+                        $legacyFirstSeen = $legacy->first_seen;
+                        $legacyVisits = (int) $legacy->visits;
+                        $legacyPageviews = (int) $legacy->total;
+                    }
+                } catch (Throwable) {
+                }
+            }
+
+            $visitorType = $returning ? 'returning' : 'new';
+
+            if ($hasVisitors) {
+                try {
+                    if ($existing === null) {
+                        $firstSeen = $returning && $legacyFirstSeen ? $legacyFirstSeen : $now;
+                        DB::table('analytics_visitors')->insert([
+                            'visitor_hash' => $visitorHash,
+                            'first_seen_at' => $firstSeen,
+                            'last_seen_at' => $now,
+                            'visits_count' => max(1, $legacyVisits + ($returning ? 1 : 0)),
+                            'pageviews_count' => $legacyPageviews + 1,
+                            'created_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    } else {
+                        DB::table('analytics_visitors')->where('id', $existing->id)->update([
+                            'visits_count' => DB::raw('visits_count + 1'),
+                            'pageviews_count' => DB::raw('pageviews_count + 1'),
+                            'last_seen_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    }
+                } catch (Throwable) {
+                    try {
+                        DB::table('analytics_visitors')->where('visitor_hash', $visitorHash)->update([
+                            'pageviews_count' => DB::raw('pageviews_count + 1'),
+                            'last_seen_at' => $now,
+                            'updated_at' => $now,
+                        ]);
+                    } catch (Throwable) {
+                    }
+                }
+            }
+
+            if ($hasSession) {
+                $request->session()->put('analytics.visitor_type', $visitorType);
+                $request->session()->put('analytics.session_counted', true);
+            }
+
+            return $visitorType;
+        }
+
+        $visitorType = $hasSession ? (string) $request->session()->get('analytics.visitor_type', '') : '';
+        if (! in_array($visitorType, ['new', 'returning'], true)) {
+            $visitorType = $existing !== null ? 'returning' : 'new';
+        }
+
+        if ($hasVisitors) {
+            try {
+                if ($existing === null) {
+                    DB::table('analytics_visitors')->insert([
+                        'visitor_hash' => $visitorHash,
+                        'first_seen_at' => $now,
+                        'last_seen_at' => $now,
+                        'visits_count' => 1,
+                        'pageviews_count' => 1,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                } else {
+                    DB::table('analytics_visitors')->where('id', $existing->id)->update([
+                        'pageviews_count' => DB::raw('pageviews_count + 1'),
+                        'last_seen_at' => $now,
+                        'updated_at' => $now,
+                    ]);
+                }
+            } catch (Throwable) {
+            }
+        }
+
+        if ($hasSession) {
+            $request->session()->put('analytics.visitor_type', $visitorType);
+        }
+
+        return $visitorType;
     }
 
     private function extractTitle(Response $response): ?string

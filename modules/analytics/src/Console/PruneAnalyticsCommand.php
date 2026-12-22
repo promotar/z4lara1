@@ -33,12 +33,16 @@ final class PruneAnalyticsCommand extends Command
         }
 
         $deleted = 0;
+        $cutoff = now()->subDays($days);
         if (Schema::hasTable('analytics_pageviews')) {
-            $cutoff = now()->subDays($days)->toDateString();
-            $deleted = DB::table('analytics_pageviews')->where('date', '<', $cutoff)->delete();
+            $deleted = DB::table('analytics_pageviews')->where('date', '<', $cutoff->toDateString())->delete();
+        }
+        $visitorsDeleted = 0;
+        if (Schema::hasTable('analytics_visitors')) {
+            $visitorsDeleted = DB::table('analytics_visitors')->where('last_seen_at', '<', $cutoff)->delete();
         }
 
-        $this->info("Pruned {$deleted} analytics record(s) older than {$days} day(s).");
+        $this->info("Pruned {$deleted} page view record(s) and {$visitorsDeleted} visitor record(s) older than {$days} day(s).");
 
         return self::SUCCESS;
     }

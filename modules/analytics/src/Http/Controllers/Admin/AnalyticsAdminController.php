@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Modules\Analytics\Services\PageClassifier;
 use Modules\Analytics\Support\Settings;
@@ -46,12 +47,91 @@ final class AnalyticsAdminController extends Controller
             ->selectRaw('COUNT(*) as pageviews, COUNT(DISTINCT visitor_hash) as visitors')
             ->first();
 
+        $newVisitors = 0;
+        $returningVisitors = 0;
+        $newSessions = 0;
+        $returningSessions = 0;
+        $newPageviews = 0;
+        $returningPageviews = 0;
+
+        try {
+            if (Schema::hasTable('analytics_visitors')) {
+                $periodStart = Carbon::parse($from)->startOfDay();
+                $periodEnd = Carbon::parse($to)->endOfDay();
+
+                // Returning = a visitor who had visited before this period or
+                // returned in a later session inside the period. New = a
+                // first-time visitor in this period with no returning session
+                // in the period. The two sets are disjoint and sum to unique
+                // visitors.
+                $returningRow = $scoped()
+                    ->where(function ($query) use ($periodStart): void {
+                        $query->where('analytics_pageviews.visitor_type', 'returning')
+                            ->orWhereExists(function ($sub) use ($periodStart): void {
+                                $sub->selectRaw('1')
+                                    ->from('analytics_visitors as av')
+                                    ->whereColumn('av.visitor_hash', 'analytics_pageviews.visitor_hash')
+                                    ->where('av.first_seen_at', '<', $periodStart);
+                            });
+                    })
+                    ->selectRaw('COUNT(DISTINCT analytics_pageviews.visitor_hash) as c')
+                    ->first();
+                $newRow = $scoped()
+                    ->whereExists(function ($query) use ($periodStart, $periodEnd): void {
+                        $query->selectRaw('1')
+                            ->from('analytics_visitors as av')
+                            ->whereColumn('av.visitor_hash', 'analytics_pageviews.visitor_hash')
+                            ->whereBetween('av.first_seen_at', [$periodStart, $periodEnd]);
+                    })
+                    ->whereNotExists(function ($query) use ($from, $to, $type): void {
+                        $query->selectRaw('1')
+                            ->from('analytics_pageviews as returning_view')
+                            ->whereColumn('returning_view.visitor_hash', 'analytics_pageviews.visitor_hash')
+                            ->whereBetween('returning_view.date', [$from, $to])
+                            ->where('returning_view.visitor_type', 'returning');
+                        if ($type !== null) {
+                            $query->where('returning_view.page_type', $type);
+                        }
+                    })
+                    ->selectRaw('COUNT(DISTINCT analytics_pageviews.visitor_hash) as c')
+                    ->first();
+                $newVisitors = (int) ($newRow->c ?? 0);
+                $returningVisitors = (int) ($returningRow->c ?? 0);
+            }
+            if (Schema::hasColumn('analytics_pageviews', 'visitor_type')) {
+                $newSessionRow = $scoped()
+                    ->where('visitor_type', 'new')
+                    ->selectRaw('COUNT(DISTINCT session_hash) as c')
+                    ->first();
+                $returningSessionRow = $scoped()
+                    ->where('visitor_type', 'returning')
+                    ->selectRaw('COUNT(DISTINCT session_hash) as c')
+                    ->first();
+                $newSessions = (int) ($newSessionRow->c ?? 0);
+                $returningSessions = (int) ($returningSessionRow->c ?? 0);
+                $newPageviewRow = $scoped()->where('visitor_type', 'new')->selectRaw('COUNT(*) as c')->first();
+                $returningPageviewRow = $scoped()->where('visitor_type', 'returning')->selectRaw('COUNT(*) as c')->first();
+                $newPageviews = (int) ($newPageviewRow->c ?? 0);
+                $returningPageviews = (int) ($returningPageviewRow->c ?? 0);
+            }
+        } catch (\Throwable) {
+            // Keep dashboard available even if the new migration has not run yet.
+        }
+
         $summary = [
             'pageviews' => (int) ($summaryRow->pageviews ?? 0),
             'visitors' => (int) ($summaryRow->visitors ?? 0),
             'sessions' => (int) ($summaryRow->sessions ?? 0),
             'today_pageviews' => (int) ($todayRow->pageviews ?? 0),
             'today_visitors' => (int) ($todayRow->visitors ?? 0),
+            'new_visitors' => $newVisitors,
+            'returning_visitors' => $returningVisitors,
+            'new_sessions' => $newSessions,
+            'returning_sessions' => $returningSessions,
+            'new_pageviews' => $newPageviews,
+            'returning_pageviews' => $returningPageviews,
+            'new_rate' => $summaryRow && (int) $summaryRow->visitors > 0 ? round(($newVisitors / (int) $summaryRow->visitors) * 100, 1) : 0.0,
+            'returning_rate' => $summaryRow && (int) $summaryRow->visitors > 0 ? round(($returningVisitors / (int) $summaryRow->visitors) * 100, 1) : 0.0,
         ];
 
         $channelRows = $scoped()
@@ -271,7 +351,7 @@ final class AnalyticsAdminController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, [
                 'date', 'time', 'path', 'title', 'page_type', 'route_name', 'host',
-                'channel', 'referrer_type', 'referrer_host', 'search_engine',
+                'channel', 'visitor_type', 'referrer_type', 'referrer_host', 'search_engine',
                 'utm_source', 'utm_medium', 'utm_campaign',
                 'country_code', 'country_name', 'region', 'city', 'geo_source',
                 'device_type', 'browser', 'os', 'status_code', 'response_time_ms',
@@ -295,6 +375,7 @@ final class AnalyticsAdminController extends Controller
                     $row->route_name,
                     $row->host,
                     $row->channel,
+                    $row->visitor_type,
                     $row->referrer_type,
                     $row->referrer_host,
                     $row->search_engine,

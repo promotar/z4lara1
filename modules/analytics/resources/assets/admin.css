@@ -399,6 +399,14 @@
     background: #3b6ea8;
 }
 
+.ana-channel--new .ana-channel-bar i {
+    background: #2f7d57;
+}
+
+.ana-channel--returning .ana-channel-bar i {
+    background: #8a5a2b;
+}
+
 .ana-channel-stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -606,6 +614,16 @@
 .ana-chip--direct {
     background: #f4ebe8;
     color: #5b4346;
+}
+
+.ana-chip--new {
+    background: #e8f7ee;
+    color: #17643a;
+}
+
+.ana-chip--returning {
+    background: #f7efe2;
+    color: #6d451c;
 }
 
 .ana-empty {

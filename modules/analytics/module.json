@@ -2,12 +2,12 @@
     "name": "Visitor Analytics",
     "slug": "analytics",
     "identifier": "z4lava.analytics",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "type": "feature",
     "status": "stable",
     "default_state": "installed_inactive",
     "platform_version": ">=3.4.4 <4.0.0",
-    "description": "First-party visitor analytics for every public page: page views, unique visitors, sessions, direct/organic/referral channels, referrers, countries and regions. Standalone plugin with a responsive admin dashboard, CSV export, privacy-safe hashing and no external tracking scripts.",
+    "description": "First-party visitor analytics for every public page: page views, unique visitors, new vs returning visitors, sessions, direct/organic/referral channels, referrers, countries and regions. Standalone plugin with a responsive admin dashboard, CSV export, privacy-safe hashing and no external tracking scripts.",
     "author": "z4lava",
     "provider": "Modules\\Analytics\\AnalyticsServiceProvider",
     "provider_file": "src/AnalyticsServiceProvider.php",
@@ -118,7 +118,8 @@
         "tables": [
             "analytics_geo_cache",
             "analytics_pageviews",
-            "analytics_settings"
+            "analytics_settings",
+            "analytics_visitors"
         ],
         "settings": [],
         "storage_paths": [],
