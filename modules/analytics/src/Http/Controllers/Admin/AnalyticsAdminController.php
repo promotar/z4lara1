@@ -152,8 +152,23 @@ final class AnalyticsAdminController extends Controller
             ];
         }
 
+        $hasVisitorType = Schema::hasColumn('analytics_pageviews', 'visitor_type');
+        $newVisitorExpr = $hasVisitorType
+            ? "COUNT(DISTINCT CASE WHEN visitor_type = 'new' THEN visitor_hash END)"
+            : '0';
+        $returningVisitorExpr = $hasVisitorType
+            ? "COUNT(DISTINCT CASE WHEN visitor_type = 'returning' THEN visitor_hash END)"
+            : '0';
+
         $dailyRows = $scoped()
-            ->selectRaw('date, COUNT(*) as pageviews, COUNT(DISTINCT visitor_hash) as visitors')
+            ->selectRaw(
+                'date, COUNT(*) as pageviews, COUNT(DISTINCT visitor_hash) as visitors, COUNT(DISTINCT session_hash) as sessions, '
+                .$newVisitorExpr.' as new_visitors, '
+                .$returningVisitorExpr.' as returning_visitors, '
+                ."COUNT(DISTINCT CASE WHEN channel = 'direct' THEN session_hash END) as direct, "
+                ."COUNT(DISTINCT CASE WHEN channel = 'organic' THEN session_hash END) as organic, "
+                ."COUNT(DISTINCT CASE WHEN channel = 'referral' THEN session_hash END) as referral"
+            )
             ->groupBy('date')
             ->orderBy('date')
             ->get()
@@ -166,34 +181,18 @@ final class AnalyticsAdminController extends Controller
             $key = $cursor->toDateString();
             $row = $dailyRows->get($key);
             $daily[] = [
-                'key' => $key,
+                'date' => $key,
                 'label' => $cursor->translatedFormat('M j'),
                 'pageviews' => (int) ($row->pageviews ?? 0),
                 'visitors' => (int) ($row->visitors ?? 0),
+                'sessions' => (int) ($row->sessions ?? 0),
+                'new_visitors' => (int) ($row->new_visitors ?? 0),
+                'returning_visitors' => (int) ($row->returning_visitors ?? 0),
+                'direct' => (int) ($row->direct ?? 0),
+                'organic' => (int) ($row->organic ?? 0),
+                'referral' => (int) ($row->referral ?? 0),
             ];
             $cursor->addDay();
-        }
-
-        if (count($daily) > 92) {
-            $monthly = [];
-            foreach ($daily as $day) {
-                $monthKey = substr($day['key'], 0, 7);
-                if (! isset($monthly[$monthKey])) {
-                    $monthly[$monthKey] = [
-                        'key' => $monthKey,
-                        'label' => Carbon::createFromFormat('Y-m-d', $day['key'].'-01')->translatedFormat('M Y'),
-                        'pageviews' => 0,
-                        'visitors' => 0,
-                    ];
-                }
-                $monthly[$monthKey]['pageviews'] += $day['pageviews'];
-                $monthly[$monthKey]['visitors'] += $day['visitors'];
-            }
-            $daily = array_values($monthly);
-        }
-        $maxDaily = 1;
-        foreach ($daily as $day) {
-            $maxDaily = max($maxDaily, (int) $day['pageviews']);
         }
 
         $topPages = $scoped()
@@ -259,8 +258,9 @@ final class AnalyticsAdminController extends Controller
             'filters' => $filters,
             'summary' => $summary,
             'channels' => $channels,
-            'daily' => $daily,
-            'maxDaily' => $maxDaily,
+            'chartData' => $daily,
+            'chartMetrics' => $this->chartMetrics(),
+            'selectedMetrics' => $filters['metrics'],
             'topPages' => $topPages,
             'topReferrers' => $topReferrers,
             'searchEngines' => $searchEngines,
@@ -401,7 +401,22 @@ final class AnalyticsAdminController extends Controller
         ]);
     }
 
-    /** @param array<string, mixed> $settings @return array{days:int,from:string,to:string,type:?string,custom:bool} */
+    /** @return array<string, array{label:string,color:string}> */
+    private function chartMetrics(): array
+    {
+        return [
+            'pageviews' => ['label' => __('analytics::admin.metric_pageviews'), 'color' => '#4285F4'],
+            'visitors' => ['label' => __('analytics::admin.metric_visitors'), 'color' => '#00A886'],
+            'sessions' => ['label' => __('analytics::admin.metric_sessions'), 'color' => '#F9AB00'],
+            'new_visitors' => ['label' => __('analytics::admin.metric_new_visitors'), 'color' => '#A142F4'],
+            'returning_visitors' => ['label' => __('analytics::admin.metric_returning_visitors'), 'color' => '#E8710A'],
+            'direct' => ['label' => __('analytics::admin.metric_direct'), 'color' => '#5F6368'],
+            'organic' => ['label' => __('analytics::admin.metric_organic'), 'color' => '#188038'],
+            'referral' => ['label' => __('analytics::admin.metric_referral'), 'color' => '#D93025'],
+        ];
+    }
+
+    /** @param array<string, mixed> $settings @return array{days:int,from:string,to:string,type:?string,custom:bool,metrics:list<string>} */
     private function resolveFilters(Request $request, array $settings): array
     {
         $allowedDays = [7, 30, 90, 365];
@@ -439,12 +454,29 @@ final class AnalyticsAdminController extends Controller
         $typeInput = trim((string) $request->query('type', ''));
         $type = $typeInput !== '' && preg_match('/^[a-z0-9_-]{1,40}$/', $typeInput) === 1 ? $typeInput : null;
 
+        $metricKeys = array_keys($this->chartMetrics());
+        $metricsInput = $request->query('metrics', []);
+        if (is_string($metricsInput)) {
+            $metricsInput = explode(',', $metricsInput);
+        }
+        if (! is_array($metricsInput)) {
+            $metricsInput = [];
+        }
+        $selectedMetrics = array_values(array_intersect($metricKeys, array_map(
+            static fn (mixed $value): string => trim((string) $value),
+            $metricsInput,
+        )));
+        if ($selectedMetrics === []) {
+            $selectedMetrics = ['pageviews', 'visitors', 'sessions'];
+        }
+
         return [
             'days' => $days,
             'from' => $from,
             'to' => $to,
             'type' => $type,
             'custom' => $custom,
+            'metrics' => $selectedMetrics,
         ];
     }
 

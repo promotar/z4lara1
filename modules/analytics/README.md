@@ -10,6 +10,8 @@ A standalone, first-party visitor analytics plugin for z4lava. Tracks every publ
 
 ## Features
 
+- Interactive multi-metric curved traffic chart at the top of the dashboard (colored line per metric, instant selection toggles)
+
 - Page views, unique visitors, sessions/visits
 - New vs returning visitors (plus new/returning sessions and page views)
 - Direct vs Organic search vs Referral/campaign channels

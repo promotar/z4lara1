@@ -37,11 +37,57 @@
 
         <nav class="ana-nav" aria-label="{{ __('analytics::admin.title') }}">
             <a href="#overview">{{ __('analytics::admin.nav_overview') }}</a>
+            <a href="#traffic-chart">{{ __('analytics::admin.nav_chart') }}</a>
             <a href="#traffic">{{ __('analytics::admin.nav_traffic') }}</a>
             <a href="#audience">{{ __('analytics::admin.nav_audience') }}</a>
             <a href="#recent">{{ __('analytics::admin.nav_recent') }}</a>
             <a href="#settings">{{ __('analytics::admin.nav_settings') }}</a>
         </nav>
+
+        <section class="ana-card ana-chart-card" id="traffic-chart">
+            <div class="ana-chart-head">
+                <div>
+                    <h2>{{ __('analytics::admin.chart_title') }}</h2>
+                    <p>{{ __('analytics::admin.chart_hint') }}</p>
+                </div>
+            </div>
+
+            <form method="GET" action="{{ route('admin.plugins.analytics.index') }}" class="ana-metric-form" data-ana-metric-form>
+                <input type="hidden" name="days" value="{{ $filters['days'] }}">
+                @if ($filters['custom'])
+                    <input type="hidden" name="from" value="{{ $filters['from'] }}">
+                    <input type="hidden" name="to" value="{{ $filters['to'] }}">
+                @endif
+                @if ($filters['type'])
+                    <input type="hidden" name="type" value="{{ $filters['type'] }}">
+                @endif
+                <div class="ana-metric-toggles">
+                    @foreach ($chartMetrics as $metricKey => $metric)
+                        <label class="ana-metric-toggle" style="--metric-color: {{ $metric['color'] }}">
+                            <input type="checkbox" name="metrics[]" value="{{ $metricKey }}" @checked(in_array($metricKey, $selectedMetrics, true)) data-ana-metric>
+                            <span class="ana-metric-dot" aria-hidden="true"></span>
+                            <span class="ana-metric-name">{{ $metric['label'] }}</span>
+                        </label>
+                    @endforeach
+                </div>
+                <button type="submit" class="ana-btn ana-btn--ghost ana-btn--small ana-metric-apply">{{ __('analytics::admin.apply_metrics') }}</button>
+            </form>
+
+            <div class="ana-chart-wrap" data-ana-chart>
+                <svg class="ana-chart-svg" viewBox="0 0 960 340" role="img" aria-label="{{ __('analytics::admin.chart_title') }}"></svg>
+                <div class="ana-chart-tooltip" data-ana-chart-tooltip hidden></div>
+                <noscript><p class="ana-empty">{{ __('analytics::admin.no_js_chart') }}</p></noscript>
+            </div>
+            <script type="application/json" id="ana-chart-config">{!! json_encode([
+                'title' => __('analytics::admin.chart_title'),
+                'data' => $chartData,
+                'metrics' => $chartMetrics,
+                'selected' => $selectedMetrics,
+                'noData' => __('analytics::admin.no_data'),
+                'noMetrics' => __('analytics::admin.no_metrics_selected'),
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+        </section>
+
 
         <section id="overview" class="ana-card ana-filter-card">
             <form method="GET" action="{{ route('admin.plugins.analytics.index') }}" class="ana-filter-form">
@@ -70,6 +116,9 @@
                         @endforeach
                     </select>
                 </label>
+                @foreach ($selectedMetrics as $metricKey)
+                    <input type="hidden" name="metrics[]" value="{{ $metricKey }}">
+                @endforeach
                 <div class="ana-filter-actions">
                     <button type="submit" class="ana-btn">{{ __('analytics::admin.apply_filter') }}</button>
                     <a href="{{ route('admin.plugins.analytics.index', ['days' => $filters['days']]) }}" class="ana-btn ana-btn--ghost">{{ __('analytics::admin.reset_filter') }}</a>
@@ -170,25 +219,6 @@
         </section>
 
         <div class="ana-grid" id="traffic">
-            <section class="ana-card">
-                <h2>{{ __('analytics::admin.daily_title') }}</h2>
-                <p>{{ __('analytics::admin.daily_hint') }}</p>
-                @if ($summary['pageviews'] === 0)
-                    <p class="ana-empty">{{ __('analytics::admin.no_data') }}</p>
-                @else
-                    <div class="ana-bars">
-                        @foreach ($daily as $day)
-                            @php $barWidth = $day['pageviews'] > 0 ? max(2, round(($day['pageviews'] / max(1, $maxDaily)) * 100, 1)) : 0; @endphp
-                            <div class="ana-bar-row">
-                                <span class="ana-bar-label">{{ $day['label'] }}</span>
-                                <span class="ana-bar-track"><i style="width: {{ $barWidth }}%"></i></span>
-                                <span class="ana-bar-value">{{ number_format($day['pageviews']) }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-            </section>
-
             <section class="ana-card">
                 <h2>{{ __('analytics::admin.top_pages_title') }}</h2>
                 <p>{{ __('analytics::admin.top_pages_hint') }}</p>
