@@ -40,7 +40,11 @@ final class ResourceController extends Controller
     public function meta(Request $request): Response
     {
         return $this->run($request, null, 'meta', function () use ($request): ApiResult {
-            $baseUrl = rtrim((string) url('/api/v1/content'), '/');
+            try {
+                $baseUrl = rtrim((string) route('api.content-api.meta', [], true), '/');
+            } catch (\Throwable) {
+                $baseUrl = rtrim((string) url('/api/v1/content'), '/');
+            }
             $resourceList = [];
             foreach ($this->resources->all() as $key => $resource) {
                 $resourceList[$key] = [

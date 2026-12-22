@@ -67,7 +67,7 @@
                                     <input type="checkbox" name="resources[{{ $key }}]" value="1" @checked(! empty($resource['enabled']))>
                                     <span>
                                         {{ $key === 'posts' ? __('content-api::admin.resource_posts') : ($key === 'products' ? __('content-api::admin.resource_products') : ($key === 'categories' ? __('content-api::admin.resource_categories') : ($key === 'brands' ? __('content-api::admin.resource_brands') : $resource['label']))) }}
-                                        <small>{{ $resource['description'] }}</small>
+                                        <small>{{ match ($key) { 'posts' => __('content-api::admin.resource_posts_desc'), 'products' => __('content-api::admin.resource_products_desc'), 'categories' => __('content-api::admin.resource_categories_desc'), 'brands' => __('content-api::admin.resource_brands_desc'), default => $resource['description'] } }}</small>
                                         <small>
                                             @foreach ($resource['scopes'] as $scope)
                                                 <span class="capi-chip">{{ $scope }}</span>
@@ -87,6 +87,7 @@
 
             <section class="capi-card">
                 <h2>{{ __('content-api::admin.api_access') }}</h2>
+                <p class="capi-muted">{{ __('content-api::admin.dynamic_urls_hint') }}</p>
                 <div class="capi-stack">
                     <div>
                         <h3>{{ __('content-api::admin.base_url') }}</h3>

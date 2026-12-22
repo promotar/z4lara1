@@ -1,6 +1,6 @@
 # Content API — Reference & Best Practices
 
-القاعدة: `https://YOUR-SITE.com/api/v1/content`  
+القاعدة: `{BASE_URL}/api/v1/content` — استبدل `BASE_URL` برابط موقعك الديناميكي من إعدادات الموقع (لا يوجد دومين أو بورت ثابت داخل البلجن).  
 المصادقة: `Authorization: Bearer <token>` (أو `X-API-Key: <token>` للتوافق؛ يفضّل Bearer)  
 الصيغة: `application/json` للطلبات العادية، و`multipart/form-data` عند رفع الملفات.
 
@@ -85,7 +85,7 @@
 مثال:
 
 ```bash
-curl -X POST "https://YOUR-SITE.com/api/v1/content/posts" \
+curl -X POST "$BASE_URL/api/v1/content/posts" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
@@ -124,7 +124,7 @@ curl -X POST "https://YOUR-SITE.com/api/v1/content/posts" \
 - `alt_text`, `title`, `caption` (اختيارية).
 
 ```bash
-curl -X POST "https://YOUR-SITE.com/api/v1/content/posts/12/media" \
+curl -X POST "$BASE_URL/api/v1/content/posts/12/media" \
   -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
   -F "file=@cover.webp" -F "usage=featured" -F "alt_text=صورة المقال"
 ```
@@ -156,7 +156,7 @@ curl -X POST "https://YOUR-SITE.com/api/v1/content/posts/12/media" \
 - ملفات اختيارية: `main_image` (JPG/JPEG/PNG/WebP)، و`gallery[]` (حتى 8 صور).
 
 ```bash
-curl -X POST "https://YOUR-SITE.com/api/v1/content/products" \
+curl -X POST "$BASE_URL/api/v1/content/products" \
   -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{
@@ -223,7 +223,7 @@ curl -X POST "https://YOUR-SITE.com/api/v1/content/products" \
 مثال إنشاء تصنيف:
 
 ```bash
-curl -X POST "https://YOUR-SITE.com/api/v1/content/categories" \
+curl -X POST "$BASE_URL/api/v1/content/categories" \
   -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
   -F "name=إكسسوارات جديدة" -F "slug=new-accessories" \
   -F "meta_title=عنوان SEO" -F "image=@category.webp" \
@@ -246,12 +246,12 @@ curl -X POST "https://YOUR-SITE.com/api/v1/content/categories" \
 مثال:
 
 ```bash
-curl -X POST "https://YOUR-SITE.com/api/v1/content/brands" \
+curl -X POST "$BASE_URL/api/v1/content/brands" \
   -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
   -F "name=علامة تجارية جديدة" -F "slug=new-brand" \
   -F "description=وصف البراند" -F "logo=@logo.png"
 
-curl -X PATCH "https://YOUR-SITE.com/api/v1/content/brands/BRAND_PUBLIC_ID" \
+curl -X PATCH "$BASE_URL/api/v1/content/brands/BRAND_PUBLIC_ID" \
   -H "Authorization: Bearer $TOKEN" -H "Accept: application/json" \
   -H "Content-Type: application/json" \
   -d '{"version":1,"name":"اسم معدل","position":5}'

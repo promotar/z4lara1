@@ -58,13 +58,19 @@ final class AdminController extends Controller
             ];
         }
 
+        try {
+            $baseUrl = rtrim((string) route('api.content-api.meta', [], true), '/');
+        } catch (\Throwable) {
+            $baseUrl = rtrim((string) url('/api/v1/content'), '/');
+        }
+
         return view('content-api::admin.index', [
             'settings' => $this->settings->current(),
             'resources' => $resources,
             'allowedScopes' => $this->resources->allowedScopes(),
             'tokens' => $tokens,
             'logs' => $logs,
-            'baseUrl' => rtrim((string) url('/api/v1/content'), '/'),
+            'baseUrl' => $baseUrl,
             'newToken' => session('new_token'),
             'newTokenName' => session('new_token_name'),
             'postExtensions' => array_merge(

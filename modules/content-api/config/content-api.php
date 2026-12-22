@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'version' => '1.1.0',
+    'version' => '1.1.1',
 
     // Defaults are stored in content_api_settings on first save.
     'settings' => [

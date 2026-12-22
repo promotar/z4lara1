@@ -2,7 +2,7 @@
     "name": "Content API",
     "slug": "content-api",
     "identifier": "z4lava.content-api",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "type": "feature",
     "status": "stable",
     "default_state": "installed_inactive",

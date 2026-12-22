@@ -79,4 +79,9 @@ return [
     'quick_get_categories' => 'List categories',
     'quick_create_category' => 'Create category',
     'quick_create_brand' => 'Create brand',
+    'resource_posts_desc' => 'Create, edit, delete, restore and export blog posts, with translations, tags, images and SEO fields.',
+    'resource_products_desc' => 'Create, edit, publish, archive, restore and export store products, with prices, stock, categories, brands and images.',
+    'resource_categories_desc' => 'Create and edit store categories, with translations, parent category, image, ordering and SEO fields.',
+    'resource_brands_desc' => 'Create and edit store brands, with logo, ordering and linked products.',
+    'dynamic_urls_hint' => 'The URLs below are generated automatically from the current site URL settings. When the site moves to another domain or server, they update automatically without editing the plugin.',
 ];

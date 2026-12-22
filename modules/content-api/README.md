@@ -13,14 +13,15 @@ A secure, standalone REST API plugin for publishing and managing **Blog posts**,
 
 ```bash
 # 1) Enable the API and create a token in Admin → System → Content API.
-# 2) Use the token shown once at creation:
+# 2) Set BASE_URL from your site settings/domain and use the token shown once:
+export BASE_URL="${BASE_URL:?Set BASE_URL to your site origin from the site settings}"
 export TOKEN="z4ca_..."
 
 curl -H "Authorization: Bearer $TOKEN" \
-  "https://example.com/api/v1/content/posts"
+  "$BASE_URL/api/v1/content/posts"
 
 curl -H "Authorization: Bearer $TOKEN" \
-  "https://example.com/api/v1/content/products?per_page=10"
+  "$BASE_URL/api/v1/content/products?per_page=10"
 ```
 
 ## Requirements

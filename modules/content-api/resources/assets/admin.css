@@ -1,47 +1,537 @@
-.capi-admin{display:grid;gap:18px;margin:0 auto;max-width:1180px;padding:22px;color:#1f1718}
-.capi-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}
-.capi-head h1{margin:2px 0 6px;font-size:28px;font-weight:900}
-.capi-head p{margin:0;color:#6d5c5f;max-width:760px;line-height:1.7}
-.capi-eyebrow{color:#b4532a;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.capi-badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}
-.capi-badge.is-on{background:#e8f7ee;color:#17643a}
-.capi-badge.is-off{background:#fdeaea;color:#9b1c1c}
-.capi-card{background:#fff;border:1px solid #eddcd8;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(50,22,17,.04)}
-.capi-card h2{margin:0 0 6px;font-size:18px;font-weight:900}
-.capi-card h3{margin:0 0 8px;font-size:14px;font-weight:800}
-.capi-card p{margin:0 0 12px;color:#6d5c5f;line-height:1.65;font-size:13px}
-.capi-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.capi-field{display:grid;gap:6px;font-size:13px;font-weight:700}
-.capi-field small{color:#806e71;font-weight:500;line-height:1.5}
-.capi-field input[type=text],.capi-field input[type=number],.capi-field input[type=password],.capi-field select,.capi-field input[type=email]{width:100%;border:1px solid #dfc9c5;border-radius:10px;padding:9px 11px;font-size:14px;background:#fff;color:#1f1718}
-.capi-field input[readonly]{background:#faf5f3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-.capi-check{display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:13px;font-weight:700;line-height:1.5}
-.capi-check input{margin-top:3px}
-.capi-check small{display:block;color:#806e71;font-weight:500}
-.capi-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.capi-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #c7472a;background:#c7472a;color:#fff;border-radius:10px;padding:9px 15px;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none}
-.capi-btn:hover{background:#a63a21}
-.capi-btn--ghost{background:#fff;color:#7c2d1c;border-color:#dfc9c5}
-.capi-btn--ghost:hover{background:#faefeb}
-.capi-btn--danger{background:#fff;color:#9b1c1c;border-color:#e8b4b4}
-.capi-btn--small{padding:6px 10px;font-size:12px}
-.capi-notice{border-radius:12px;padding:11px 14px;font-size:13px;font-weight:700;line-height:1.6}
-.capi-notice.is-success{background:#e8f7ee;color:#17643a}
-.capi-notice.is-error{background:#fdeaea;color:#9b1c1c}
-.capi-notice.is-info{background:#fff5e8;color:#8a4b12;border:1px solid #f1d8b7}
-.capi-token-reveal{background:#171112;color:#fff;border-radius:14px;padding:16px;display:grid;gap:9px}
-.capi-token-reveal code{display:block;background:#2a2021;border-radius:9px;padding:11px;font-size:12px;word-break:break-all;color:#ffd9ad}
-.capi-table-wrap{overflow-x:auto}
-.capi-table{width:100%;border-collapse:collapse;font-size:12.5px}
-.capi-table th,.capi-table td{text-align:start;padding:9px 10px;border-bottom:1px solid #f1e4e0;vertical-align:top}
-.capi-table th{color:#806e71;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.capi-chip{display:inline-block;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:800;margin:0 4px 4px 0;background:#f4ebe8;color:#5b4346}
-.capi-chip.is-active{background:#e8f7ee;color:#17643a}
-.capi-chip.is-revoked,.capi-chip.is-expired{background:#fdeaea;color:#9b1c1c}
-.capi-code{background:#faf5f3;border:1px solid #eddcd8;border-radius:10px;padding:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;direction:ltr;text-align:left;overflow-x:auto;white-space:pre;margin:0}
-.capi-stack{display:grid;gap:9px}
-.capi-scroll{max-height:320px;overflow:auto}
-.capi-muted{color:#806e71;font-size:12px}
-.capi-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-a.capi-link{color:#b4532a;font-weight:800;text-decoration:none}
-a.capi-link:hover{text-decoration:underline}
+/* Content API admin page — isolated, responsive, RTL/LTR friendly. */
+.capi-admin,
+.capi-admin *,
+.capi-admin *::before,
+.capi-admin *::after {
+    box-sizing: border-box;
+}
+
+.capi-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    max-width: 1180px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 18px;
+    color: #1f1718;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+
+.capi-admin h1,
+.capi-admin h2,
+.capi-admin h3,
+.capi-admin p {
+    font-family: inherit;
+    letter-spacing: normal;
+}
+
+.capi-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 18px;
+    align-items: flex-end;
+    min-width: 0;
+}
+
+.capi-head > div {
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+.capi-head h1 {
+    margin: 2px 0 6px;
+    font-size: clamp(22px, 3vw, 28px);
+    font-weight: 900;
+    line-height: 1.25;
+    color: #1f1718;
+}
+
+.capi-head p {
+    margin: 0;
+    color: #6d5c5f;
+    max-width: 760px;
+    line-height: 1.75;
+}
+
+.capi-eyebrow {
+    display: inline-block;
+    color: #b4532a;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.capi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.capi-badge.is-on {
+    background: #e8f7ee;
+    color: #17643a;
+}
+
+.capi-badge.is-off {
+    background: #fdeaea;
+    color: #9b1c1c;
+}
+
+.capi-card {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    background: #fff;
+    border: 1px solid #eddcd8;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(50, 22, 17, .04);
+    overflow: hidden;
+}
+
+.capi-card h2 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.4;
+    color: #1f1718;
+}
+
+.capi-card h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+    color: #1f1718;
+}
+
+.capi-card p {
+    margin: 0 0 10px;
+    color: #6d5c5f;
+    font-size: 13px;
+    line-height: 1.75;
+}
+
+.capi-card p:last-child {
+    margin-bottom: 0;
+}
+
+.capi-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    align-items: start;
+    min-width: 0;
+}
+
+.capi-grid > *,
+.capi-stack > *,
+.capi-field > * {
+    min-width: 0;
+}
+
+.capi-stack {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.capi-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #1f1718;
+}
+
+.capi-field > span {
+    display: block;
+}
+
+.capi-field small {
+    display: block;
+    color: #806e71;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.capi-field input[type=text],
+.capi-field input[type=number],
+.capi-field input[type=password],
+.capi-field input[type=email],
+.capi-field select,
+.capi-field textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    border: 1px solid #dfc9c5;
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: #fff;
+    color: #1f1718;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: none;
+}
+
+.capi-field input[type=text]:focus,
+.capi-field input[type=number]:focus,
+.capi-field input[type=password]:focus,
+.capi-field select:focus,
+.capi-field textarea:focus {
+    outline: 2px solid rgba(199, 71, 42, .18);
+    outline-offset: 1px;
+    border-color: #c7472a;
+}
+
+.capi-field input[readonly] {
+    background: #faf5f3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+
+.capi-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    margin: 8px 0;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.55;
+    color: #1f1718;
+    cursor: pointer;
+}
+
+.capi-check input[type=checkbox],
+.capi-check input[type=radio] {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    margin: 3px 0 0;
+    padding: 0;
+    accent-color: #c7472a;
+}
+
+.capi-check > span {
+    display: block;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.capi-check small {
+    display: block;
+    margin-top: 3px;
+    color: #806e71;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.capi-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.capi-actions form {
+    margin: 0;
+}
+
+.capi-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    max-width: 100%;
+    margin: 0;
+    border: 1px solid #c7472a;
+    border-radius: 10px;
+    padding: 9px 15px;
+    background: #c7472a;
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.capi-btn:hover {
+    background: #a63a21;
+    color: #fff;
+}
+
+.capi-btn--ghost {
+    background: #fff;
+    color: #7c2d1c;
+    border-color: #dfc9c5;
+}
+
+.capi-btn--ghost:hover {
+    background: #faefeb;
+    color: #7c2d1c;
+}
+
+.capi-btn--danger {
+    background: #fff;
+    color: #9b1c1c;
+    border-color: #e8b4b4;
+}
+
+.capi-btn--danger:hover {
+    background: #fdeaea;
+    color: #9b1c1c;
+}
+
+.capi-btn--small {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+.capi-notice {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.capi-notice.is-success {
+    background: #e8f7ee;
+    color: #17643a;
+}
+
+.capi-notice.is-error {
+    background: #fdeaea;
+    color: #9b1c1c;
+}
+
+.capi-notice.is-info {
+    background: #fff5e8;
+    color: #8a4b12;
+    border: 1px solid #f1d8b7;
+}
+
+.capi-token-reveal {
+    display: grid;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    border-radius: 14px;
+    padding: 16px;
+    background: #171112;
+    color: #fff;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.capi-token-reveal code {
+    display: block;
+    max-width: 100%;
+    border-radius: 9px;
+    padding: 11px;
+    background: #2a2021;
+    color: #ffd9ad;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    direction: ltr;
+    text-align: left;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.capi-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.capi-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: #1f1718;
+    background: transparent;
+}
+
+.capi-table th,
+.capi-table td {
+    text-align: start;
+    vertical-align: top;
+    padding: 9px 10px;
+    border-bottom: 1px solid #f1e4e0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: transparent;
+}
+
+.capi-table th {
+    color: #806e71;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.capi-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.capi-table td form {
+    display: inline;
+    margin: 0;
+}
+
+.capi-table td code {
+    display: inline-block;
+    max-width: 100%;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: #faf5f3;
+    color: #4a3437;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.capi-chip {
+    display: inline-block;
+    max-width: 100%;
+    margin-inline-end: 4px;
+    margin-block-end: 4px;
+    border-radius: 999px;
+    padding: 3px 8px;
+    background: #f4ebe8;
+    color: #5b4346;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.capi-chip.is-active {
+    background: #e8f7ee;
+    color: #17643a;
+}
+
+.capi-chip.is-revoked,
+.capi-chip.is-expired {
+    background: #fdeaea;
+    color: #9b1c1c;
+}
+
+.capi-code {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    border: 1px solid #eddcd8;
+    border-radius: 10px;
+    padding: 10px 11px;
+    background: #faf5f3;
+    color: #332326;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    direction: ltr;
+    text-align: left;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
+}
+
+.capi-scroll {
+    max-height: 320px;
+    overflow: auto;
+}
+
+.capi-muted {
+    display: block;
+    color: #806e71;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.capi-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+a.capi-link {
+    color: #b4532a;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+a.capi-link:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+    .capi-admin {
+        gap: 14px;
+        padding: 12px;
+    }
+
+    .capi-card {
+        border-radius: 14px;
+        padding: 14px;
+    }
+
+    .capi-head {
+        align-items: flex-start;
+    }
+
+    .capi-badge {
+        white-space: normal;
+    }
+}
