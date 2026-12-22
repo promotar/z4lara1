@@ -34,6 +34,9 @@
         @if ($errors->any())
             <div class="ana-notice is-error">{{ $errors->first() }}</div>
         @endif
+        @foreach (($filters['warnings'] ?? []) as $warning)
+            <div class="ana-notice is-info">{{ $warning }}</div>
+        @endforeach
 
         <nav class="ana-nav" aria-label="{{ __('analytics::admin.title') }}">
             <a href="#overview">{{ __('analytics::admin.nav_overview') }}</a>
@@ -54,6 +57,7 @@
 
             <form method="GET" action="{{ route('admin.plugins.analytics.index') }}" class="ana-metric-form" data-ana-metric-form>
                 <input type="hidden" name="days" value="{{ $filters['days'] }}">
+                <input type="hidden" name="interval" value="{{ $filters['interval'] }}">
                 @if ($filters['custom'])
                     <input type="hidden" name="from" value="{{ $filters['from'] }}">
                     <input type="hidden" name="to" value="{{ $filters['to'] }}">
@@ -94,18 +98,27 @@
                 <label class="ana-field">
                     <span>{{ __('analytics::admin.filter_period') }}</span>
                     <select name="days">
-                        @foreach ([7, 30, 90, 365] as $dayOption)
-                            <option value="{{ $dayOption }}" @selected((int) $filters['days'] === $dayOption)>{{ __('analytics::admin.days_'.$dayOption) }}</option>
+                        @foreach ([7, 30, 90, 365, 730] as $dayOption)
+                            <option value="{{ $dayOption }}" @selected((int) $filters['days'] === $dayOption && ! $filters['custom'])>{{ __('analytics::admin.days_'.$dayOption) }}</option>
                         @endforeach
                     </select>
                 </label>
                 <label class="ana-field">
                     <span>{{ __('analytics::admin.from_date') }}</span>
-                    <input type="date" name="from" value="{{ $filters['custom'] ? $filters['from'] : '' }}">
+                    <input type="date" name="from" max="{{ now()->toDateString() }}" value="{{ $filters['custom'] ? $filters['from'] : '' }}">
+                    <small>{{ __('analytics::admin.date_range_hint') }}</small>
                 </label>
                 <label class="ana-field">
                     <span>{{ __('analytics::admin.to_date') }}</span>
-                    <input type="date" name="to" value="{{ $filters['custom'] ? $filters['to'] : '' }}">
+                    <input type="date" name="to" max="{{ now()->toDateString() }}" value="{{ $filters['custom'] ? $filters['to'] : '' }}">
+                </label>
+                <label class="ana-field">
+                    <span>{{ __('analytics::admin.interval') }}</span>
+                    <select name="interval">
+                        @foreach (['hour', 'day', 'week', 'month'] as $intervalOption)
+                            <option value="{{ $intervalOption }}" @selected($filters['interval'] === $intervalOption)>{{ __('analytics::admin.interval_'.$intervalOption) }}</option>
+                        @endforeach
+                    </select>
                 </label>
                 <label class="ana-field">
                     <span>{{ __('analytics::admin.page_type') }}</span>
@@ -125,7 +138,7 @@
                     <a href="{{ $exportUrl }}" class="ana-btn ana-btn--ghost">{{ __('analytics::admin.export_csv') }}</a>
                 </div>
             </form>
-            <p class="ana-muted ana-period">{{ __('analytics::admin.showing_period', ['from' => $filters['from'], 'to' => $filters['to']]) }}</p>
+            <p class="ana-muted ana-period">{{ __('analytics::admin.showing_period', ['from' => $filters['from'], 'to' => $filters['to']]) }} · {{ __('analytics::admin.interval_'.$filters['interval']) }}</p>
         </section>
 
         <div class="ana-stats">
@@ -510,7 +523,7 @@
                     <label class="ana-field">
                         <span>{{ __('analytics::admin.dashboard_days') }}</span>
                         <select name="dashboard_days" required>
-                            @foreach ([7, 30, 90, 365] as $dayOption)
+                            @foreach ([7, 30, 90, 365, 730] as $dayOption)
                                 <option value="{{ $dayOption }}" @selected((int) $settings['dashboard_days'] === $dayOption)>{{ __('analytics::admin.days_'.$dayOption) }}</option>
                             @endforeach
                         </select>

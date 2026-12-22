@@ -160,29 +160,41 @@ final class AnalyticsAdminController extends Controller
             ? "COUNT(DISTINCT CASE WHEN visitor_type = 'returning' THEN visitor_hash END)"
             : '0';
 
-        $dailyRows = $scoped()
+        $interval = $filters['interval'];
+        $bucketExpr = match ($interval) {
+            'hour' => "DATE_FORMAT(visited_at, '%Y-%m-%d %H:00:00')",
+            'week' => "DATE_FORMAT(DATE_SUB(date, INTERVAL WEEKDAY(date) DAY), '%Y-%m-%d')",
+            'month' => "DATE_FORMAT(date, '%Y-%m-01')",
+            default => 'date',
+        };
+
+        $bucketRows = $scoped()
             ->selectRaw(
-                'date, COUNT(*) as pageviews, COUNT(DISTINCT visitor_hash) as visitors, COUNT(DISTINCT session_hash) as sessions, '
+                $bucketExpr.' as bucket, COUNT(*) as pageviews, COUNT(DISTINCT visitor_hash) as visitors, COUNT(DISTINCT session_hash) as sessions, '
                 .$newVisitorExpr.' as new_visitors, '
                 .$returningVisitorExpr.' as returning_visitors, '
                 ."COUNT(DISTINCT CASE WHEN channel = 'direct' THEN session_hash END) as direct, "
                 ."COUNT(DISTINCT CASE WHEN channel = 'organic' THEN session_hash END) as organic, "
                 ."COUNT(DISTINCT CASE WHEN channel = 'referral' THEN session_hash END) as referral"
             )
-            ->groupBy('date')
-            ->orderBy('date')
+            ->groupByRaw($bucketExpr)
+            ->orderBy('bucket')
             ->get()
-            ->keyBy(fn ($row): string => (string) $row->date);
+            ->keyBy(fn ($row): string => (string) $row->bucket);
 
         $daily = [];
-        $cursor = Carbon::parse($from)->startOfDay();
-        $end = Carbon::parse($to)->startOfDay();
-        while ($cursor->lessThanOrEqualTo($end)) {
-            $key = $cursor->toDateString();
-            $row = $dailyRows->get($key);
-            $daily[] = [
+        $emptyMetricPoint = [
+            'pageviews' => 0, 'visitors' => 0, 'sessions' => 0,
+            'new_visitors' => 0, 'returning_visitors' => 0,
+            'direct' => 0, 'organic' => 0, 'referral' => 0,
+        ];
+        $makePoint = static function (string $key, string $label) use ($bucketRows, $emptyMetricPoint): array {
+            $row = $bucketRows->get($key);
+
+            return array_merge([
                 'date' => $key,
-                'label' => $cursor->translatedFormat('M j'),
+                'label' => $label,
+            ], $emptyMetricPoint, [
                 'pageviews' => (int) ($row->pageviews ?? 0),
                 'visitors' => (int) ($row->visitors ?? 0),
                 'sessions' => (int) ($row->sessions ?? 0),
@@ -191,8 +203,44 @@ final class AnalyticsAdminController extends Controller
                 'direct' => (int) ($row->direct ?? 0),
                 'organic' => (int) ($row->organic ?? 0),
                 'referral' => (int) ($row->referral ?? 0),
-            ];
-            $cursor->addDay();
+            ]);
+        };
+
+        if ($interval === 'hour') {
+            $cursor = Carbon::parse($from)->startOfDay();
+            $end = Carbon::parse($to)->endOfDay();
+            while ($cursor->lessThanOrEqualTo($end)) {
+                $key = $cursor->format('Y-m-d H:00:00');
+                $label = Carbon::parse($from)->equalTo(Carbon::parse($to))
+                    ? $cursor->translatedFormat('H:00')
+                    : $cursor->translatedFormat('M j H:00');
+                $daily[] = $makePoint($key, $label);
+                $cursor->addHour();
+            }
+        } elseif ($interval === 'week') {
+            $cursor = Carbon::parse($from)->startOfWeek(Carbon::MONDAY);
+            $end = Carbon::parse($to)->startOfWeek(Carbon::MONDAY);
+            while ($cursor->lessThanOrEqualTo($end)) {
+                $key = $cursor->toDateString();
+                $daily[] = $makePoint($key, $cursor->translatedFormat('M j'));
+                $cursor->addWeek();
+            }
+        } elseif ($interval === 'month') {
+            $cursor = Carbon::parse($from)->startOfMonth();
+            $end = Carbon::parse($to)->startOfMonth();
+            while ($cursor->lessThanOrEqualTo($end)) {
+                $key = $cursor->toDateString();
+                $daily[] = $makePoint($key, $cursor->translatedFormat('M Y'));
+                $cursor->addMonth();
+            }
+        } else {
+            $cursor = Carbon::parse($from)->startOfDay();
+            $end = Carbon::parse($to)->startOfDay();
+            while ($cursor->lessThanOrEqualTo($end)) {
+                $key = $cursor->toDateString();
+                $daily[] = $makePoint($key, $cursor->translatedFormat('M j'));
+                $cursor->addDay();
+            }
         }
 
         $topPages = $scoped()
@@ -288,7 +336,7 @@ final class AnalyticsAdminController extends Controller
             'edge_headers_enabled' => ['nullable', 'boolean'],
             'geo_timeout_ms' => ['required', 'integer', 'min:200', 'max:5000'],
             'retention_days' => ['required', 'integer', 'min:0', 'max:3650'],
-            'dashboard_days' => ['required', 'integer', 'in:7,30,90,365'],
+            'dashboard_days' => ['required', 'integer', 'in:7,30,90,365,730'],
             'geo_endpoint' => ['nullable', 'string', 'max:500'],
             'geo_mmdb_path' => ['nullable', 'string', 'max:500'],
         ]);
@@ -416,10 +464,11 @@ final class AnalyticsAdminController extends Controller
         ];
     }
 
-    /** @param array<string, mixed> $settings @return array{days:int,from:string,to:string,type:?string,custom:bool,metrics:list<string>} */
+    /** @param array<string, mixed> $settings @return array{days:int,from:string,to:string,type:?string,custom:bool,metrics:list<string>,interval:string,warnings:list<string>} */
     private function resolveFilters(Request $request, array $settings): array
     {
-        $allowedDays = [7, 30, 90, 365];
+        $allowedDays = [7, 30, 90, 365, 730];
+        $allowedIntervals = ['hour', 'day', 'week', 'month'];
         $defaultDays = (int) ($settings['dashboard_days'] ?? 30);
         if (! in_array($defaultDays, $allowedDays, true)) {
             $defaultDays = 30;
@@ -430,6 +479,7 @@ final class AnalyticsAdminController extends Controller
         $fromInput = trim((string) $request->query('from', ''));
         $toInput = trim((string) $request->query('to', ''));
         $custom = false;
+        $warnings = [];
         $from = now()->subDays($days - 1)->toDateString();
         $to = now()->toDateString();
 
@@ -442,8 +492,15 @@ final class AnalyticsAdminController extends Controller
                 if ($fromDate->greaterThan($toDate)) {
                     [$fromDate, $toDate] = [$toDate, $fromDate];
                 }
-                if ($fromDate->diffInDays($toDate) > 366) {
-                    $fromDate = $toDate->copy()->subDays(366);
+                $now = now();
+                if ($toDate->greaterThan($now)) {
+                    $toDate = $now->copy();
+                    $warnings[] = __('analytics::admin.future_date_clamped');
+                }
+                $twoYearsAgo = $toDate->copy()->subYears(2);
+                if ($fromDate->lessThan($twoYearsAgo)) {
+                    $fromDate = $twoYearsAgo;
+                    $warnings[] = __('analytics::admin.range_max_two_years');
                 }
                 $from = $fromDate->toDateString();
                 $to = $toDate->toDateString();
@@ -470,6 +527,17 @@ final class AnalyticsAdminController extends Controller
             $selectedMetrics = ['pageviews', 'visitors', 'sessions'];
         }
 
+        $intervalInput = strtolower(trim((string) $request->query('interval', 'day')));
+        $interval = in_array($intervalInput, $allowedIntervals, true) ? $intervalInput : 'day';
+
+        if ($interval === 'hour') {
+            $rangeDays = Carbon::parse($from)->diffInDays(Carbon::parse($to));
+            if ($rangeDays > 90) {
+                $interval = 'day';
+                $warnings[] = __('analytics::admin.hour_range_max_90');
+            }
+        }
+
         return [
             'days' => $days,
             'from' => $from,
@@ -477,6 +545,8 @@ final class AnalyticsAdminController extends Controller
             'type' => $type,
             'custom' => $custom,
             'metrics' => $selectedMetrics,
+            'interval' => $interval,
+            'warnings' => $warnings,
         ];
     }
 

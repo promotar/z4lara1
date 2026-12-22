@@ -54,7 +54,7 @@ final class Settings
         }
         $defaults['geo_timeout_ms'] = max(200, min(5000, (int) $defaults['geo_timeout_ms']));
         $defaults['retention_days'] = max(0, min(3650, (int) $defaults['retention_days']));
-        $defaults['dashboard_days'] = in_array((int) $defaults['dashboard_days'], [7, 30, 90, 365], true)
+        $defaults['dashboard_days'] = in_array((int) $defaults['dashboard_days'], [7, 30, 90, 365, 730], true)
             ? (int) $defaults['dashboard_days']
             : 30;
         $defaults['geo_endpoint'] = is_string($defaults['geo_endpoint']) && trim($defaults['geo_endpoint']) !== ''
@@ -88,7 +88,7 @@ final class Settings
             $updates['retention_days'] = max(0, min(3650, (int) $input['retention_days']));
         }
         if (array_key_exists('dashboard_days', $input)) {
-            $updates['dashboard_days'] = in_array((int) $input['dashboard_days'], [7, 30, 90, 365], true)
+            $updates['dashboard_days'] = in_array((int) $input['dashboard_days'], [7, 30, 90, 365, 730], true)
                 ? (int) $input['dashboard_days']
                 : 30;
         }
