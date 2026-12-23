@@ -2,11 +2,19 @@
 
 namespace Modules\Store\Http\Storefront\Controllers;
 
+use App\Models\User;
+use App\Platform\Core\Services\SettingsRepository;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules;
 use Illuminate\View\View;
 use Modules\Store\Application\Customer\CustomerAddressService;
 use Modules\Store\Application\Customer\CustomerResourceNotFound;
@@ -17,6 +25,7 @@ use Modules\Store\Application\Storefront\OrderPlacementService;
 use Modules\Store\Application\Storefront\StorefrontLocale;
 use Modules\Store\Contracts\Payments\PaymentMethodRegistry;
 use RuntimeException;
+use Spatie\Permission\Models\Role;
 
 final class CheckoutController extends Controller
 {
@@ -49,17 +58,11 @@ final class CheckoutController extends Controller
             return redirect()->route('store.cart.index')
                 ->withErrors(['checkout' => __('store::ui.store_auto_880edbad80')]);
         }
-        if ($request->user() === null) {
-            return view('store::storefront.checkout-auth', [
-                'cart' => $cart,
-                'cartCount' => $cart['count'],
-            ]);
-        }
 
-        $userId = $this->userId($request);
-        $savedAddresses = $this->addresses->list($userId);
+        $userId = $request->user() !== null ? (int) $request->user()->id : null;
+        $savedAddresses = $userId !== null ? $this->addresses->list($userId) : collect();
         $defaultAddress = $savedAddresses->firstWhere('is_default', true) ?? $savedAddresses->first();
-        if ($defaultAddress !== null) {
+        if ($userId !== null && $defaultAddress !== null) {
             $this->cart->setShippingAddress($request->session(), (array) $defaultAddress);
         }
         $cart = $this->cart->snapshot($request->session(), $userId);
@@ -86,13 +89,65 @@ final class CheckoutController extends Controller
                 $this->regions->governoratesByCountry(),
                 $shippingCountries,
             ),
+            'guestCheckout' => $userId === null,
         ]);
+    }
+
+    public function login(Request $request): RedirectResponse
+    {
+        $this->locale->apply();
+        if ($request->user() !== null) {
+            return $this->checkoutRedirect($request);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'login_email' => ['required', 'string', 'email'],
+            'login_password' => ['required', 'string'],
+        ], [
+            'login_email.required' => __('store::checkout.email_required'),
+            'login_email.email' => __('store::checkout.email_invalid'),
+            'login_password.required' => __('store::checkout.password_required'),
+        ]);
+        if ($validator->fails()) {
+            return $this->checkoutRedirect($request)
+                ->withErrors($validator)
+                ->withInput($request->only('login_email', 'remember'));
+        }
+
+        $email = trim((string) $request->input('login_email'));
+        $throttleKey = 'store-checkout-login:'.Str::transliterate(Str::lower($email).'|'.$request->ip());
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return $this->checkoutRedirect($request)
+                ->withErrors(['login_email' => __('auth.throttle', [
+                    'seconds' => $seconds,
+                    'minutes' => ceil($seconds / 60),
+                ])])
+                ->withInput($request->only('login_email', 'remember'));
+        }
+
+        if (! Auth::attempt([
+            'email' => $email,
+            'password' => (string) $request->input('login_password'),
+        ], $request->boolean('remember'))) {
+            RateLimiter::hit($throttleKey, 60);
+
+            return $this->checkoutRedirect($request)
+                ->withErrors(['login_email' => __('auth.failed')])
+                ->withInput($request->only('login_email', 'remember'));
+        }
+
+        RateLimiter::clear($throttleKey);
+        $request->session()->regenerate();
+
+        return $this->checkoutRedirect($request);
     }
 
     public function shippingQuote(Request $request): JsonResponse
     {
         $this->locale->apply();
-        $userId = $this->userId($request);
+        $userId = $request->user() !== null ? (int) $request->user()->id : null;
         $data = $request->validate([
             'saved_address_public_id' => ['nullable', 'string', 'size:26'],
             'country_code' => ['nullable', 'string', 'size:2'],
@@ -101,13 +156,15 @@ final class CheckoutController extends Controller
             'area' => ['nullable', 'string', 'max:128'],
             'postal_code' => ['nullable', 'string', 'max:32'],
         ]);
-        if (! empty($data['saved_address_public_id'])) {
+        if ($userId !== null && ! empty($data['saved_address_public_id'])) {
             try {
                 $address = $this->addresses->find($userId, (string) $data['saved_address_public_id']);
             } catch (CustomerResourceNotFound) {
                 abort(404);
             }
             $data = (array) $address;
+        } elseif ($userId === null) {
+            $data['saved_address_public_id'] = null;
         }
         $this->cart->setShippingAddress($request->session(), $data);
         $cart = $this->cart->snapshot($request->session(), $userId);
@@ -124,11 +181,13 @@ final class CheckoutController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, SettingsRepository $settings): RedirectResponse
     {
         $this->locale->apply();
-        $userId = $this->userId($request);
-        $data = $request->validate([
+        $user = $request->user();
+        $isGuest = $user === null;
+
+        $rules = [
             'saved_address_public_id' => ['nullable', 'string', 'size:26'],
             'customer_name' => ['nullable', 'required_without:saved_address_public_id', 'string', 'max:255'],
             'customer_phone' => ['nullable', 'required_without:saved_address_public_id', 'string', 'max:64'],
@@ -147,13 +206,57 @@ final class CheckoutController extends Controller
             'coupon_code' => ['nullable', 'string', 'max:64'],
             'terms' => ['accepted'],
             'submission_token' => ['nullable', 'string', 'max:64'],
-        ], [
+        ];
+        if ($isGuest) {
+            $rules['email'] = ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class];
+            $rules['password'] = ['required', 'confirmed', Rules\Password::defaults()];
+        }
+        $messages = [
             'terms.accepted' => __('store::ui.store_auto_7962ac5657'),
-        ]);
+        ];
+        if ($isGuest) {
+            $messages += [
+                'customer_name.required' => __('store::checkout.name_required'),
+                'customer_phone.required' => __('store::checkout.phone_required'),
+                'email.required' => __('store::checkout.email_required'),
+                'email.email' => __('store::checkout.email_invalid'),
+                'email.unique' => __('store::checkout.email_taken'),
+                'password.required' => __('store::checkout.password_required'),
+                'password.confirmed' => __('store::checkout.password_confirmed'),
+                'password.min' => __('store::checkout.password_min', ['min' => 8]),
+            ];
+        }
+        $data = $request->validate($rules, $messages);
 
-        $data['customer_email'] = (string) $request->user()->email;
+        if ($isGuest) {
+            $settingsValues = $settings->values();
+            $requiresEmailVerification = filter_var(
+                $settingsValues['general.email_verification_required'] ?? true,
+                FILTER_VALIDATE_BOOL,
+            );
+            $user = User::create([
+                'name' => trim((string) $data['customer_name']),
+                'email' => $data['email'],
+                'phone' => filled($data['customer_phone'] ?? null) ? trim((string) $data['customer_phone']) : null,
+                'password' => Hash::make((string) $data['password']),
+            ]);
+            if (! $requiresEmailVerification) {
+                $user->forceFill(['email_verified_at' => now()])->save();
+            }
+            $defaultRole = $settingsValues['general.default_user_role'] ?? 'user';
+            if (Role::where('name', $defaultRole)->exists()) {
+                $user->assignRole($defaultRole);
+            }
+            event(new Registered($user));
+            Auth::login($user);
+            $request->session()->regenerate();
+            $data['saved_address_public_id'] = null;
+        }
 
-        if (! empty($data['saved_address_public_id'])) {
+        $userId = (int) $user->id;
+        $data['customer_email'] = (string) $user->email;
+
+        if (! $isGuest && ! empty($data['saved_address_public_id'])) {
             try {
                 $address = $this->addresses->find($userId, (string) $data['saved_address_public_id']);
             } catch (CustomerResourceNotFound) {
@@ -226,11 +329,13 @@ final class CheckoutController extends Controller
         return $token;
     }
 
-    private function userId(Request $request): int
+    private function checkoutRedirect(Request $request): RedirectResponse
     {
-        $userId = (int) $request->user()->id;
-        abort_if($userId <= 0, 401);
+        $lang = $request->query('lang');
+        $query = is_string($lang) && preg_match('/^[a-z]{2,3}(?:-[A-Za-z]{2})?$/', $lang) === 1
+            ? ['lang' => $lang]
+            : [];
 
-        return $userId;
+        return redirect()->route('store.checkout.index', $query);
     }
 }

@@ -16,10 +16,7 @@
     # Route robots.txt through Laravel so SEO settings can manage it.
     RewriteRule ^robots\.txt$ index.php [L]
 
-    # Redirect Trailing Slashes If Not A Folder...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    # Trailing-slash URLs are served directly by Laravel (no SEO redirects).
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

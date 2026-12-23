@@ -41,7 +41,7 @@ final class SeoPluginContributor implements SeoContributor
             }
 
             $this->applyTitle($seo, (string) ($settings['title_template'] ?? ''), $siteName);
-            $this->applyDescription($seo, (string) ($settings['default_description'] ?? ''));
+            $this->applyDescription($seo, (string) ($settings['default_description'] ?? ''), (string) ($settings['description_template'] ?? ''));
             $this->applyCanonical($seo, $request, (string) ($settings['canonical_behavior'] ?? 'auto'));
             $this->applyRobots($seo, $defaults, $settings);
             $this->applySocial($seo, $settings);
@@ -83,6 +83,10 @@ final class SeoPluginContributor implements SeoContributor
 
     private function applyTitle(SeoData $seo, string $template, string $siteName): void
     {
+        if (! empty($seo->extra['skip_site_title_suffix'])) {
+            return;
+        }
+
         $title = trim((string) ($seo->title ?? ''));
 
         if ($title === '') {
@@ -99,6 +103,16 @@ final class SeoPluginContributor implements SeoContributor
             return;
         }
 
+        // Non-default locale titles should not receive the default-locale site
+        // name suffix; localized page/blog contributors provide the brand.
+        try {
+            $defaultLocale = app(\App\Platform\Core\Localization\PlatformLocale::class)->defaultCode();
+            if (app()->getLocale() !== $defaultLocale) {
+                return;
+            }
+        } catch (\Throwable) {
+        }
+
         $title = trim(str_replace(
             ['{title}', '{site_name}'],
             [$title, $siteName],
@@ -110,11 +124,27 @@ final class SeoPluginContributor implements SeoContributor
         }
     }
 
-    private function applyDescription(SeoData $seo, string $defaultDescription): void
+    private function applyDescription(SeoData $seo, string $defaultDescription, string $template = ''): void
     {
-        if (($seo->description === null || trim((string) $seo->description) === '') && $defaultDescription !== '') {
-            $seo->description = $defaultDescription;
+        $description = trim((string) ($seo->description ?? ''));
+
+        if ($description === '' && $defaultDescription !== '') {
+            $description = $defaultDescription;
         }
+
+        if ($description === '') {
+            return;
+        }
+
+        $template = trim($template);
+        if ($template !== '' && str_contains($template, '{excerpt}')) {
+            $rendered = trim(str_replace('{excerpt}', $description, $template));
+            if ($rendered !== '') {
+                $description = $rendered;
+            }
+        }
+
+        $seo->description = $description;
     }
 
     private function applyCanonical(SeoData $seo, Request $request, string $behavior): void

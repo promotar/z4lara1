@@ -89,6 +89,7 @@ final class StoreServiceProvider extends ServiceProvider
 
         $this->mergeConfigFrom($root.'/config/store.php', 'store');
 
+        $this->app->singleton(\Modules\Store\Application\Storefront\StorefrontCatalogService::class);
         $this->app->singleton(StoreAccountSectionProvider::class);
         $this->app->singleton(StoreUserDeletionParticipant::class);
         $this->app->tag(StoreUserDeletionParticipant::class, UserDeletionParticipantContract::class);
@@ -178,11 +179,7 @@ final class StoreServiceProvider extends ServiceProvider
 
         Event::listen(OrderPlaced::class, function (OrderPlaced $event): void {
             $this->app->make(OrderNotificationService::class)->send($event->orderPublicId);
-            $this->app->make(StoreAdminNotificationService::class)->send(
-                'new_order',
-                "New Store order {$event->orderNumber}",
-                "A new order {$event->orderNumber} was received.",
-            );
+            $this->app->make(\Modules\Store\Application\Orders\StoreOrderRequestMailer::class)->send($event->orderPublicId);
         });
         Event::listen(OrderStatusChanged::class, function (OrderStatusChanged $event): void {
             $this->app->make(OrderNotificationService::class)->send($event->orderPublicId);
@@ -203,6 +200,9 @@ final class StoreServiceProvider extends ServiceProvider
             ->by($this->rateLimitIdentity($request)));
 
         RateLimiter::for('store.checkout', fn (Request $request): Limit => Limit::perMinute(6)
+            ->by($this->rateLimitIdentity($request)));
+
+        RateLimiter::for('store.checkout-login', fn (Request $request): Limit => Limit::perMinute(15)
             ->by($this->rateLimitIdentity($request)));
     }
 

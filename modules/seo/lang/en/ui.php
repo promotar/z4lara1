@@ -317,4 +317,19 @@ return [
     'header_snippet_path_invalid' => 'Enter a valid path starting with /.',
     'header_snippet_code_required' => 'Enter the code to place in the head.',
     'header_snippet_delete_confirm' => 'Delete this header snippet?',
+
+    'center_title' => 'SEO Center',
+    'center_subtitle' => 'Manage SEO settings, templates, sitemap, schema templates, redirects, header snippets and audits from one panel.',
+    'recent_runs_title' => 'Recent audit runs',
+    'recent_runs_help' => 'Last 5 audit executions.',
+    'audit_date' => 'Date',
+    'audit_records' => 'Records',
+    'audit_duration' => 'Duration',
+    'general_tools_title' => 'SEO settings tools',
+    'verification_help' => 'Added as a meta verification tag for search console ownership.',
+
+    'previous' => 'Previous',
+    'next' => 'Next',
+    'page_info' => 'Page :current of :last (:total items)',
+    'search_verification' => 'Search engine verification',
 ];

@@ -20,6 +20,7 @@ Route::get('/assets/templates/{slug}.js', StoreTemplateAssetController::class)
     ->name('template-script');
 Route::get('/search', [StorefrontController::class, 'search'])->name('search');
 Route::get('/categories/{slug}', [StorefrontController::class, 'category'])->name('categories.show');
+Route::get('/brands', [StorefrontController::class, 'brandsIndex'])->name('brands.index');
 Route::get('/brands/{slug}', [StorefrontController::class, 'brand'])->name('brands.show');
 Route::get('/artworks', [ArtworkStorefrontController::class, 'index'])->name('artworks.index');
 Route::get('/products/{slug}/quick-view', ProductQuickViewController::class)->name('products.quick-view');
@@ -27,6 +28,7 @@ Route::get('/products/{slug}', ProductDetailController::class)->name('products.s
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::get('/cart/state', [CartController::class, 'state'])->name('cart.state');
+Route::get('/cart/drawer', [CartController::class, 'drawer'])->name('cart.drawer');
 Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
 Route::patch('/cart/items/{variant}', [CartController::class, 'update'])->name('cart.items.update');
 Route::delete('/cart/items/{variant}', [CartController::class, 'destroy'])->name('cart.items.destroy');
@@ -35,10 +37,11 @@ Route::delete('/cart/coupon', [CartController::class, 'removeCoupon'])->name('ca
 Route::delete('/cart', [CartController::class, 'clear'])->name('cart.clear');
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/checkout/login', [CheckoutController::class, 'login'])->middleware('throttle:store.checkout-login')->name('checkout.login');
+Route::post('/checkout/shipping-quote', [CheckoutController::class, 'shippingQuote'])->middleware('throttle:store.shipping-quote')->name('checkout.shipping-quote');
+Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:store.checkout')->name('checkout.store');
 
 Route::middleware('auth')->group(function (): void {
-    Route::post('/checkout/shipping-quote', [CheckoutController::class, 'shippingQuote'])->middleware('throttle:store.shipping-quote')->name('checkout.shipping-quote');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:store.checkout')->name('checkout.store');
     Route::get('/orders/{order}/confirmation', OrderConfirmationController::class)->name('orders.confirmation');
 
     Route::prefix('seller/artworks')->name('seller.artworks.')->group(function (): void {

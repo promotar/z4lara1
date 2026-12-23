@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplyPlatformLocale;
+use App\Http\Middleware\BlockLegacyPagePrefix;
 use App\Http\Middleware\EnforceRoutePermission;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsurePlatformInstalled;
@@ -40,6 +41,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) use ($trustedProxies): void {
         $middleware->prepend(EnsurePlatformInstalled::class);
         $middleware->prepend(PrefixLocaleMiddleware::class);
+        $middleware->prepend(BlockLegacyPagePrefix::class);
         $middleware->append(ReplaceTranslationTokens::class);
         $middleware->append(SeoErrorMiddleware::class);
         $middleware->append(PrefixLinkRewriter::class);

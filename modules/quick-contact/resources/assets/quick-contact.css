@@ -1,0 +1,196 @@
+.z4qc-dock {
+    --z4qc-accent: var(--art-color-accent, #9b111e);
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 999997;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    direction: ltr;
+    font-family: inherit;
+}
+
+.z4qc-dock[hidden] {
+    display: none !important;
+}
+
+.z4qc-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.z4qc-btn {
+    align-items: center;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 12px 28px rgba(17, 24, 39, .22);
+    cursor: pointer;
+    display: inline-flex;
+    height: 48px;
+    justify-content: center;
+    text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+    width: 48px;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.z4qc-btn:hover {
+    box-shadow: 0 16px 34px rgba(17, 24, 39, .3);
+    transform: translateY(-2px);
+}
+
+.z4qc-btn:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, .9);
+    outline-offset: 2px;
+}
+
+.z4qc-btn svg {
+    display: block;
+    height: 25px;
+    width: 25px;
+}
+
+.z4qc-btn-whatsapp {
+    background: #25d366;
+    color: #ffffff;
+}
+
+.z4qc-btn-whatsapp:hover {
+    background: #1ebe5a;
+}
+
+.z4qc-btn-location {
+    background: #ffffff;
+    border: 1px solid #eadfe1;
+    color: var(--z4qc-accent);
+}
+
+.z4qc-btn-location:hover {
+    background: #fff5f6;
+}
+
+.z4qc-btn-location svg {
+    height: 24px;
+    width: 24px;
+}
+
+.z4qc-popup {
+    background: #ffffff;
+    border: 1px solid #eadfe1;
+    border-radius: 14px;
+    bottom: calc(100% + 12px);
+    box-shadow: 0 16px 40px rgba(45, 10, 18, .18);
+    color: #2a1e20;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.55;
+    opacity: 0;
+    padding-block: 12px;
+    padding-inline: 14px 38px;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    text-align: start;
+    transform: translateY(6px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+    visibility: hidden;
+    width: min(240px, calc(100vw - 96px));
+}
+
+.z4qc-dock[data-side="left"] .z4qc-popup {
+    left: 0;
+    right: auto;
+}
+
+.z4qc-popup.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    visibility: visible;
+}
+
+.z4qc-popup::after {
+    background: #ffffff;
+    border-bottom: 1px solid #eadfe1;
+    border-right: 1px solid #eadfe1;
+    bottom: -7px;
+    content: "";
+    height: 14px;
+    position: absolute;
+    right: 18px;
+    transform: rotate(45deg);
+    width: 14px;
+}
+
+.z4qc-dock[data-side="left"] .z4qc-popup::after {
+    left: 18px;
+    right: auto;
+}
+
+.z4qc-popup p {
+    margin: 0;
+}
+
+.z4qc-popup-close {
+    align-items: center;
+    background: #faf3f4;
+    border: 0;
+    border-radius: 50%;
+    color: #6d4a4f;
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 16px;
+    height: 24px;
+    inset-inline-end: 8px;
+    justify-content: center;
+    line-height: 1;
+    padding: 0;
+    position: absolute;
+    top: 8px;
+    width: 24px;
+}
+
+.z4qc-popup-close:hover {
+    background: #f3e1e4;
+    color: #9b111e;
+}
+
+@media (max-width: 640px) {
+    .z4qc-dock {
+        bottom: 16px;
+        gap: 8px;
+        right: 16px;
+    }
+
+    .z4qc-actions {
+        gap: 8px;
+    }
+
+    .z4qc-btn {
+        height: 44px;
+        width: 44px;
+    }
+
+    .z4qc-btn svg {
+        height: 23px;
+        width: 23px;
+    }
+
+    .z4qc-btn-location svg {
+        height: 22px;
+        width: 22px;
+    }
+
+    .z4qc-popup {
+        width: min(220px, calc(100vw - 96px));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .z4qc-btn,
+    .z4qc-popup {
+        transition: none;
+    }
+}

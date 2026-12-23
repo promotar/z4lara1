@@ -94,6 +94,15 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(PluginServiceProviderLoader::class)
             ->registerActiveProviders($this->app);
 
+        try {
+            $this->app->make(\App\Platform\Core\Seo\SeoRegistry::class)->add(
+                $this->app->make(\App\Platform\Client\ClientSeoContributor::class),
+                priority: 15,
+            );
+        } catch (Throwable) {
+            // SEO plugin may be inactive.
+        }
+
         $this->app->make(ModuleTranslationLoader::class)->register();
         $this->app->make(TextTranslationLoader::class)->register();
 

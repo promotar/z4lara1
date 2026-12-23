@@ -1,0 +1,157 @@
+{
+    "name": "Quick Contact",
+    "slug": "quick-contact",
+    "identifier": "z4lava.quick-contact",
+    "version": "1.0.0",
+    "type": "feature",
+    "status": "stable",
+    "default_state": "installed_inactive",
+    "description": "Floating WhatsApp and location action buttons that appear beside the chat launcher, move automatically with it, and fall back to its place when chat is unavailable.",
+    "author": "z4lava",
+    "provider": "Modules\\QuickContact\\QuickContactServiceProvider",
+    "provider_file": "src/QuickContactServiceProvider.php",
+    "platform_version": ">=3.4.4 <4.0.0",
+    "settings": {
+        "label": "Quick Contact Settings",
+        "route": "admin.plugins.quick-contact.index"
+    },
+    "integrations": {
+        "user_deletion": {
+            "mode": "none"
+        }
+    },
+    "critical": false,
+    "can_deactivate": true,
+    "can_uninstall": true,
+    "dependencies": [],
+    "optional_dependencies": [],
+    "optional_capabilities": [],
+    "provides": [
+        "quick-contact.widget.v1"
+    ],
+    "routes": {
+        "web": {
+            "file": "routes/web.php",
+            "prefix": "quick-contact",
+            "name": "quick-contact.",
+            "middleware": [
+                "web"
+            ],
+            "methods": [
+                "GET",
+                "HEAD"
+            ],
+            "owned_paths": [
+                "/quick-contact",
+                "/quick-contact/*"
+            ]
+        },
+        "admin": {
+            "file": "routes/admin.php",
+            "prefix": "admin/plugins/quick-contact",
+            "name": "admin.plugins.quick-contact.",
+            "middleware": [
+                "web",
+                "auth",
+                "staff",
+                "permission:quick-contact.manage"
+            ],
+            "methods": [
+                "GET",
+                "HEAD",
+                "POST"
+            ],
+            "owned_paths": [
+                "/admin/plugins/quick-contact",
+                "/admin/plugins/quick-contact/*"
+            ]
+        }
+    },
+    "route_ownership": {
+        "web": [
+            "/quick-contact",
+            "/quick-contact/*"
+        ],
+        "admin": [
+            "/admin/plugins/quick-contact",
+            "/admin/plugins/quick-contact/*"
+        ]
+    },
+    "assets": {
+        "source": "resources/assets",
+        "admin": {
+            "styles": [
+                "quick-contact-admin.css"
+            ],
+            "scripts": []
+        },
+        "frontend": {
+            "styles": [
+                "quick-contact.css"
+            ],
+            "scripts": [
+                "quick-contact.js"
+            ]
+        },
+        "guest": {
+            "styles": [],
+            "scripts": []
+        }
+    },
+    "migrations": "database/migrations",
+    "permissions": [
+        {
+            "name": "quick-contact.manage",
+            "description": "Manage the floating WhatsApp and location buttons and their links."
+        }
+    ],
+    "menus": [
+        {
+            "key": "quick-contact.admin",
+            "name": "Quick Contact",
+            "location": "admin",
+            "description": "Floating WhatsApp and location buttons.",
+            "source": "plugin",
+            "sort_order": 75,
+            "items": [
+                {
+                    "title": "Quick Contact",
+                    "label": "Quick Contact",
+                    "type": "route",
+                    "route": "admin.plugins.quick-contact.index",
+                    "permission": "quick-contact.manage",
+                    "icon": "pin",
+                    "admin_group": "Content",
+                    "admin_sort_order": 15,
+                    "sort_order": 1
+                }
+            ]
+        }
+    ],
+    "functions": {
+        "quick-contact.widget": {
+            "description": "Render floating WhatsApp and location buttons beside the chat launcher."
+        },
+        "quick-contact.admin": {
+            "description": "Configure the WhatsApp and location links and popup text."
+        }
+    },
+    "uninstall": {
+        "tables": [
+            "quick_contact_settings"
+        ],
+        "settings": [],
+        "storage_paths": [],
+        "records": [],
+        "columns": [],
+        "operation_target_prefixes": [
+            "quick-contact."
+        ]
+    },
+    "data_policy": {
+        "keep_data_on_deactivate": true,
+        "keep_data_on_uninstall": false,
+        "purge_requires_explicit_request": true
+    },
+    "docs": "docs/plugin.md"
+}

@@ -6,6 +6,7 @@ use App\Platform\Core\Models\PlatformMediaMetadata;
 use App\Platform\Core\Models\PlatformSetting;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use App\Platform\Core\Media\PlatformMedia;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,8 @@ use Throwable;
 
 class SettingsRepository
 {
+    private const MEDIA_LIBRARY_CACHE_KEY = 'admin:settings:media-library:inventory:v1';
+
     /** @var array<string, array<string, mixed>>|null */
     private ?array $allMemo = null;
 
@@ -79,12 +82,13 @@ class SettingsRepository
         string $source = 'admin.settings',
     ): void {
         $changed = false;
+        $mediaInventoryChanged = false;
 
         PlatformSetting::query()
             ->orderBy('group_key')
             ->orderBy('sort_order')
             ->get()
-            ->each(function (PlatformSetting $setting) use ($input, $files, $removeFiles, $mediaSelections, $changedBy, $source, &$changed): void {
+            ->each(function (PlatformSetting $setting) use ($input, $files, $removeFiles, $mediaSelections, $changedBy, $source, &$changed, &$mediaInventoryChanged): void {
                 $group = $setting->group_key;
                 $key = $setting->setting_key;
 
@@ -94,6 +98,7 @@ class SettingsRepository
 
                     if ($remove) {
                         $this->deleteSettingFile($setting);
+                        $mediaInventoryChanged = true;
                         $changed = $this->saveSettingValue($setting, null, $changedBy, $source) || $changed;
 
                         return;
@@ -110,6 +115,7 @@ class SettingsRepository
                     if ($file instanceof UploadedFile) {
                         $this->deleteSettingFile($setting);
                         $stored = PlatformMedia::store($file, 'settings');
+                        $mediaInventoryChanged = true;
                         $changed = $this->saveSettingValue($setting, PlatformMedia::url($stored), $changedBy, $source) || $changed;
                     }
 
@@ -127,6 +133,10 @@ class SettingsRepository
 
                 $changed = $this->saveSettingValue($setting, $this->normalizeValue($setting, $raw), $changedBy, $source) || $changed;
             });
+
+        if ($mediaInventoryChanged) {
+            $this->forgetMediaLibraryCache();
+        }
 
         if ($changed) {
             $this->forgetMemoizedValues();
@@ -231,26 +241,160 @@ class SettingsRepository
         $this->importLegacyMediaMetadata();
         $metadata = $this->mediaMetadata();
 
-        return collect(PlatformMedia::files())
-            ->filter(fn (string $path): bool => preg_match('/\.(png|jpe?g|webp|ico)$/i', $path) === 1)
-            ->map(function (string $path) use ($metadata): array {
-                $url = PlatformMedia::url($path);
+        return array_map(function (array $item) use ($metadata): array {
+            $url = (string) $item['url'];
 
-                return [
-                    'url' => $url,
-                    'name' => basename($path),
-                    'modified_at' => date('Y-m-d H:i:s', Storage::disk('public')->lastModified($path)),
-                    'metadata' => $metadata[$url] ?? [
-                        'alt_text' => '',
-                        'title' => '',
-                        'caption' => '',
-                        'description' => '',
-                    ],
-                ];
-            })
-            ->sortByDesc('modified_at')
-            ->values()
-            ->all();
+            return [
+                'url' => $url,
+                'name' => (string) $item['name'],
+                'modified_at' => date('Y-m-d H:i:s', (int) $item['modified_ts']),
+                'metadata' => $metadata[$url] ?? [
+                    'alt_text' => '',
+                    'title' => '',
+                    'caption' => '',
+                    'description' => '',
+                ],
+            ];
+        }, $this->mediaLibraryInventory());
+    }
+
+    /**
+     * Paginated/searchable media library payload for the settings modal.
+     *
+     * @return array{items: array<int, array{url: string, name: string, modified_at: string, metadata: array{alt_text: string, title: string, caption: string, description: string}}>, total: int, page: int, per_page: int, has_more: bool, next_page: int|null}
+     */
+    public function mediaLibraryPage(int $page = 1, int $perPage = 60, string $search = ''): array
+    {
+        $this->importLegacyMediaMetadata();
+
+        $page = max(1, $page);
+        $perPage = max(1, min(120, $perPage));
+        $search = trim($search);
+        $inventory = $this->mediaLibraryInventory();
+
+        if ($search !== '') {
+            $needle = function_exists('mb_strtolower')
+                ? mb_strtolower($search, 'UTF-8')
+                : strtolower($search);
+
+            $inventory = array_values(array_filter($inventory, function (array $item) use ($needle): bool {
+                $haystack = $item['name'].' '.$item['url'];
+                $haystack = function_exists('mb_strtolower')
+                    ? mb_strtolower($haystack, 'UTF-8')
+                    : strtolower($haystack);
+
+                return str_contains($haystack, $needle);
+            }));
+        }
+
+        $total = count($inventory);
+        $offset = ($page - 1) * $perPage;
+        $slice = array_slice($inventory, $offset, $perPage);
+        $metadata = $this->mediaMetadataForUrls(array_column($slice, 'url'));
+
+        $items = array_map(function (array $item) use ($metadata): array {
+            $url = (string) $item['url'];
+
+            return [
+                'url' => $url,
+                'name' => (string) $item['name'],
+                'modified_at' => date('Y-m-d H:i:s', (int) $item['modified_ts']),
+                'metadata' => $metadata[$url] ?? [
+                    'alt_text' => '',
+                    'title' => '',
+                    'caption' => '',
+                    'description' => '',
+                ],
+            ];
+        }, $slice);
+
+        $hasMore = $offset + count($items) < $total;
+
+        return [
+            'items' => $items,
+            'total' => $total,
+            'page' => $page,
+            'per_page' => $perPage,
+            'has_more' => $hasMore,
+            'next_page' => $hasMore ? $page + 1 : null,
+        ];
+    }
+
+    public function forgetMediaLibraryCache(): void
+    {
+        Cache::forget(self::MEDIA_LIBRARY_CACHE_KEY);
+    }
+
+    /**
+     * Cached filesystem inventory (paths/urls and mtimes only). Building it once
+     * avoids stat-ing ~20k files on every settings page request.
+     *
+     * @return array<int, array{url: string, name: string, modified_ts: int}>
+     */
+    private function mediaLibraryInventory(): array
+    {
+        return Cache::remember(self::MEDIA_LIBRARY_CACHE_KEY, now()->addMinutes(30), function (): array {
+            $items = [];
+            $directory = PlatformMedia::directory();
+            $root = Storage::disk(PlatformMedia::DISK)->path($directory);
+            $extensions = ['png', 'jpg', 'jpeg', 'webp', 'ico'];
+
+            if (is_dir($root)) {
+                $iterator = new \RecursiveIteratorIterator(
+                    new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)
+                );
+
+                /** @var \SplFileInfo $file */
+                foreach ($iterator as $file) {
+                    if (! $file->isFile()) {
+                        continue;
+                    }
+
+                    if (! in_array(strtolower($file->getExtension()), $extensions, true)) {
+                        continue;
+                    }
+
+                    $relative = ltrim(str_replace('\\', '/', substr($file->getPathname(), strlen($root))), '/');
+                    if ($relative === '') {
+                        continue;
+                    }
+
+                    $url = PlatformMedia::url($directory.'/'.$relative);
+                    if (! is_string($url) || $url === '') {
+                        continue;
+                    }
+
+                    $items[] = [
+                        'url' => $url,
+                        'name' => $file->getFilename(),
+                        'modified_ts' => (int) $file->getMTime(),
+                    ];
+                }
+            } else {
+                foreach (PlatformMedia::files() as $path) {
+                    if (preg_match('/\.(png|jpe?g|webp|ico)$/i', $path) !== 1) {
+                        continue;
+                    }
+
+                    $url = PlatformMedia::url($path);
+                    if (! is_string($url) || $url === '') {
+                        continue;
+                    }
+
+                    $items[] = [
+                        'url' => $url,
+                        'name' => basename($path),
+                        'modified_ts' => (int) Storage::disk(PlatformMedia::DISK)->lastModified($path),
+                    ];
+                }
+            }
+
+            usort($items, function (array $left, array $right): int {
+                return [$right['modified_ts'], $right['url']] <=> [$left['modified_ts'], $left['url']];
+            });
+
+            return $items;
+        });
     }
 
     /**
@@ -287,6 +431,30 @@ class SettingsRepository
         }
 
         return PlatformMediaMetadata::query()
+            ->get(['url', 'alt_text', 'title', 'caption', 'description'])
+            ->mapWithKeys(fn (PlatformMediaMetadata $metadata): array => [
+                $metadata->url => [
+                    'alt_text' => $metadata->alt_text,
+                    'title' => $metadata->title,
+                    'caption' => $metadata->caption ?? '',
+                    'description' => $metadata->description ?? '',
+                ],
+            ])
+            ->all();
+    }
+
+    /**
+     * @param  array<int, string>  $urls
+     * @return array<string, array{alt_text: string, title: string, caption: string, description: string}>
+     */
+    private function mediaMetadataForUrls(array $urls): array
+    {
+        if ($urls === [] || ! Schema::hasTable('platform_media_metadata')) {
+            return [];
+        }
+
+        return PlatformMediaMetadata::query()
+            ->whereIn('url', array_values(array_unique($urls)))
             ->get(['url', 'alt_text', 'title', 'caption', 'description'])
             ->mapWithKeys(fn (PlatformMediaMetadata $metadata): array => [
                 $metadata->url => [

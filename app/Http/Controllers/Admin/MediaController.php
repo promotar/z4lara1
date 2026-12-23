@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Platform\Core\Media\PlatformMedia;
 use App\Platform\Core\Models\PlatformMediaMetadata;
+use App\Platform\Core\Services\SettingsRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,6 +74,7 @@ class MediaController extends Controller
         }
 
         $url = PlatformMedia::url($path);
+        app(SettingsRepository::class)->forgetMediaLibraryCache();
 
         if ($request->expectsJson()) {
             $this->saveMediaMetadata($url, [
@@ -147,6 +149,10 @@ class MediaController extends Controller
                 $this->deleteMediaMetadata((string) $url);
                 $deleted++;
             }
+        }
+
+        if ($deleted > 0) {
+            app(SettingsRepository::class)->forgetMediaLibraryCache();
         }
 
         return back()->with('status', $deleted.' media file(s) deleted successfully.');

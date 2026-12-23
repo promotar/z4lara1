@@ -316,4 +316,19 @@ return [
     'header_snippet_path_invalid' => 'أدخل مساراً صحيحاً يبدأ بـ /.',
     'header_snippet_code_required' => 'أدخل الكود المطلوب طبعه في الهيدر.',
     'header_snippet_delete_confirm' => 'حذف كود الهيدر هذا؟',
+
+    'center_title' => 'مركز SEO',
+    'center_subtitle' => 'إدارة إعدادات SEO، القوالب، السايت ماب، قوالب Schema، التحويلات، أكواد الهيدر والتدقيق من لوحة واحدة.',
+    'recent_runs_title' => 'آخر عمليات التدقيق',
+    'recent_runs_help' => 'آخر 5 عمليات تدقيق.',
+    'audit_date' => 'التاريخ',
+    'audit_records' => 'السجلات',
+    'audit_duration' => 'المدة',
+    'general_tools_title' => 'أدوات إعدادات SEO',
+    'verification_help' => 'يُضاف كـ meta tag للتحقق من ملكية الموقع في أدوات مشرفي المواقع.',
+
+    'previous' => 'السابق',
+    'next' => 'التالي',
+    'page_info' => 'الصفحة :current من :last (:total عنصر)',
+    'search_verification' => 'التحقق من محركات البحث',
 ];

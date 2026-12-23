@@ -6,6 +6,8 @@ use App\Platform\Core\Seo\DefaultSitemapProvider;
 use App\Platform\Core\Seo\SitemapChunkProvider;
 use App\Platform\Core\Seo\SitemapIndexProvider;
 use App\Platform\Core\Seo\SitemapProvider;
+use Illuminate\Support\Facades\Cache;
+use Modules\Seo\Jobs\GenerateSitemapJob;
 use Modules\Seo\Models\SeoSitemapChunk;
 use Modules\Seo\Models\SeoSitemapRun;
 use Throwable;
@@ -39,11 +41,9 @@ final class SeoSitemapProvider implements SitemapProvider, SitemapIndexProvider,
         $siteId = $this->sites->id();
         $run = $this->latestRun($siteId);
 
-        if ($run === null && (bool) config('seo.sitemap.lazy_generate', true)) {
-            $run = $this->generator->generate($siteId);
-        }
+        if ($run === null) {
+            $this->scheduleRebuild($siteId);
 
-        if ($run === null || $run->status !== SeoSitemapRun::STATUS_COMPLETED) {
             return [];
         }
 
@@ -71,11 +71,9 @@ final class SeoSitemapProvider implements SitemapProvider, SitemapIndexProvider,
         $siteId = $this->sites->id();
         $run = $this->latestRun($siteId);
 
-        if ($run === null && (bool) config('seo.sitemap.lazy_generate', true)) {
-            $run = $this->generator->generate($siteId);
-        }
+        if ($run === null) {
+            $this->scheduleRebuild($siteId);
 
-        if ($run === null || $run->status !== SeoSitemapRun::STATUS_COMPLETED) {
             return null;
         }
 
@@ -95,11 +93,9 @@ final class SeoSitemapProvider implements SitemapProvider, SitemapIndexProvider,
         $siteId = $this->sites->id();
         $run = $this->latestRun($siteId);
 
-        if ($run === null && (bool) config('seo.sitemap.lazy_generate', true)) {
-            $run = $this->generator->generate($siteId);
-        }
+        if ($run === null) {
+            $this->scheduleRebuild($siteId);
 
-        if ($run === null || $run->status !== SeoSitemapRun::STATUS_COMPLETED) {
             return [];
         }
 
@@ -132,11 +128,9 @@ final class SeoSitemapProvider implements SitemapProvider, SitemapIndexProvider,
         $siteId = $this->sites->id();
         $run = $this->latestRun($siteId);
 
-        if ($run === null && (bool) config('seo.sitemap.lazy_generate', true)) {
-            $run = $this->generator->generate($siteId);
-        }
+        if ($run === null) {
+            $this->scheduleRebuild($siteId);
 
-        if ($run === null || $run->status !== SeoSitemapRun::STATUS_COMPLETED) {
             return null;
         }
 
@@ -153,7 +147,7 @@ final class SeoSitemapProvider implements SitemapProvider, SitemapIndexProvider,
     private function latestRun(int $siteId): ?SeoSitemapRun
     {
         if ($this->invalidator->isDirty($siteId)) {
-            return null;
+            $this->scheduleRebuild($siteId);
         }
 
         return SeoSitemapRun::query()
@@ -161,6 +155,32 @@ final class SeoSitemapProvider implements SitemapProvider, SitemapIndexProvider,
             ->where('status', SeoSitemapRun::STATUS_COMPLETED)
             ->latest('id')
             ->first();
+    }
+
+    private function scheduleRebuild(int $siteId): void
+    {
+        $pendingKey = self::rebuildPendingKey($siteId);
+        if (! Cache::add($pendingKey, time(), 300)) {
+            return;
+        }
+
+        try {
+            app()->terminating(static function (): void {
+                if (ob_get_level() > 0) {
+                    @ob_flush();
+                }
+                flush();
+            });
+            GenerateSitemapJob::dispatchAfterResponse($siteId);
+        } catch (Throwable $exception) {
+            Cache::forget($pendingKey);
+            report($exception);
+        }
+    }
+
+    public static function rebuildPendingKey(int $siteId): string
+    {
+        return 'seo:sitemap:rebuild-pending:'.$siteId;
     }
 
     private function enabled(): bool

@@ -39,15 +39,64 @@ class TemplateRenderer
             $markup,
         ) ?? $markup;
 
+        // Additional latest-posts loop (single post template "read more" slider).
+        if (isset($globals['more_posts'])) {
+            $morePosts = collect($globals['more_posts'])->filter(fn ($post) => $post instanceof Post)->values();
+            $this->localizePosts($morePosts);
+            $markup = preg_replace_callback(
+                '/\{\{#more_posts\}\}([\s\S]*?)\{\{\/more_posts\}\}/i',
+                fn (array $match): string => $morePosts
+                    ->map(fn (Post $post): string => $this->renderPostMarkup($match[1], $post))
+                    ->implode(''),
+                $markup,
+            ) ?? $markup;
+            unset($globals['more_posts']);
+        }
+
+        // Sidebar categories with thumbnail + latest posts of each category.
+        if (isset($globals['sidebar_categories'])) {
+            $categories = collect($globals['sidebar_categories'])->values();
+            $markup = preg_replace_callback(
+                '/\{\{#sidebar_categories\}\}([\s\S]*?)\{\{\/sidebar_categories\}\}/i',
+                function (array $match) use ($categories): string {
+                    return $categories->map(function (array $category) use ($match): string {
+                        $block = $match[1];
+                        $catPosts = collect($category['posts'] ?? [])->filter(fn ($post) => $post instanceof Post)->values();
+                        $this->localizePosts($catPosts);
+                        $block = preg_replace_callback(
+                            '/\{\{#category_posts\}\}([\s\S]*?)\{\{\/category_posts\}\}/i',
+                            fn (array $postMatch): string => $catPosts
+                                ->map(fn (Post $post): string => $this->renderPostMarkup($postMatch[1], $post))
+                                ->implode(''),
+                            $block,
+                        ) ?? $block;
+
+                        return $this->replaceTokens($block, [
+                            'name' => e((string) ($category['name'] ?? '')),
+                            'slug' => e((string) ($category['slug'] ?? '')),
+                            'url' => e((string) ($category['url'] ?? '')),
+                            'image' => e((string) ($category['image'] ?? '')),
+                            'image_alt' => e((string) ($category['image_alt'] ?? ($category['name'] ?? ''))),
+                            'count' => (string) ((int) ($category['count'] ?? 0)),
+                            'description' => e((string) ($category['description'] ?? '')),
+                        ]);
+                    })->implode('');
+                },
+                $markup,
+            ) ?? $markup;
+            unset($globals['sidebar_categories']);
+        }
+
         if ($items->count() === 1) {
             $markup = $this->renderPostMarkup($markup, $items->first());
         }
 
+        $scalarGlobals = array_filter($globals, static fn ($value): bool => is_scalar($value) || $value === null);
         $markup = $this->replaceTokens($markup, array_merge([
             'site_name' => (string) config('app.name'),
             'archive_title' => __('blog::ui.all_posts'),
             'results_count' => (string) $items->count(),
-        ], $globals));
+        ], $scalarGlobals));
 
         $slug = e($template->slug);
         $output = '<div data-blog-template="'.$slug.'">'
@@ -121,12 +170,12 @@ class TemplateRenderer
             'excerpt' => e((string) ($post->excerpt ?: str($contentText)->limit(180))),
             'content' => (string) $post->content,
             'content_text' => e($contentText),
-            'url' => e(route('blog.show', $post->slug, false)),
+            'url' => e($this->postUrl($post)),
             'featured_image' => e((string) ($post->featuredImageUrl() ?: '')),
             'featured_image_alt' => e((string) $post->featured_image_alt),
             'category' => e((string) ($post->category?->name ?: __('blog::ui.uncategorized'))),
             'category_slug' => e((string) $post->category?->slug),
-            'category_url' => $post->category ? e(route('blog.category', $post->category->slug, false)) : '',
+            'category_url' => $post->category ? e($this->categoryUrl($post->category)) : '',
             'categories' => e($categories->pluck('name')->implode(', ')),
             'tags' => e($post->tags->pluck('name')->implode(', ')),
             'author' => e((string) ($post->author?->name ?: $post->creator?->name ?: config('app.name'))),
@@ -172,12 +221,45 @@ class TemplateRenderer
             fn (array $match): string => $categories->map(fn ($category): string => $this->replaceTokens($match[1], [
                 'name' => e((string) $category->name),
                 'slug' => e((string) $category->slug),
-                'url' => e(route('blog.category', $category->slug, false)),
+                'url' => e($this->categoryUrl($category)),
             ]))->implode(''),
             $markup,
         ) ?? $markup;
 
         return $this->replaceTokens($markup, $this->postValues($post));
+    }
+
+    private function postUrl(Post $post): string
+    {
+        try {
+            $registry = app(\App\Platform\Client\UrlRegistry::class);
+            $locale = app()->getLocale();
+            $defaultLocale = app(\App\Platform\Core\Localization\PlatformLocale::class)->defaultCode();
+            $client = $registry->urlFor('post', (int) $post->id, $locale);
+            if (! is_string($client) || $client === '') {
+                $client = $registry->urlFor('post', (int) $post->id, $defaultLocale);
+            }
+            if (is_string($client) && $client !== '') {
+                if ($locale !== '' && $locale !== $defaultLocale) {
+                    $sep = str_contains($client, '?') ? '&' : '?';
+                    return $client.$sep.'lang='.rawurlencode($locale);
+                }
+                return $client;
+            }
+        } catch (\Throwable) {
+        }
+
+        return route('blog.show', $post->slug, false);
+    }
+
+    private function categoryUrl($category): string
+    {
+        $slug = rawurlencode((string) ($category->slug ?? ''));
+        if ($slug === '') {
+            return route('blog.categories', [], false);
+        }
+
+        return '/category/'.$slug.'/';
     }
 
     /** @param array<string, scalar|null> $values */

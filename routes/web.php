@@ -206,6 +206,7 @@ Route::middleware(['auth', 'staff'])->prefix('admin')->name('admin.')->group(fun
 
     Route::middleware('permission:settings.manage')->group(function () {
         Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+        Route::get('/settings/media-library', [SettingsController::class, 'mediaLibrary'])->name('settings.media-library');
         Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::post('/settings/mail/test', [SettingsController::class, 'testMail'])->name('settings.mail.test');
         Route::patch('/settings/media', [SettingsController::class, 'updateMedia'])->name('settings.media.update');
@@ -230,3 +231,5 @@ app(PluginRouteLoader::class)->loadWebRoutes();
 app(PluginRouteLoader::class)->loadAdminRoutes();
 
 require __DIR__.'/auth.php';
+
+require __DIR__.'/client.php';

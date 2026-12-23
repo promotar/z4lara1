@@ -79,17 +79,14 @@ final class SitemapSectionsController extends Controller
 
     private function xml(string $xml): Response
     {
-        if (! str_contains($xml, 'xml-stylesheet')) {
-            $xml = (string) preg_replace(
-                '/^(<\?xml[^>]*\?>\s*)/',
-                '$1<?xml-stylesheet type="text/xsl" href="/sitemap.xsl?v=4"?>'."\n",
-                $xml,
-                1
-            );
-        }
+        // Search engines expect clean, raw XML without browser-only XSL
+        // processing instructions mixed into sitemap responses.
+        $xml = (string) preg_replace('/<\?xml-stylesheet\b[^?]*\?>\s*/i', '', $xml);
+        $xml = ltrim($xml);
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
+            'Content-Length' => (string) strlen($xml),
             'Cache-Control' => 'public, max-age='.(int) config('seo.sitemap.cache_ttl', 300),
         ]);
     }

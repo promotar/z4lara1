@@ -7,6 +7,7 @@ use App\Platform\Core\Seo\DefaultSitemapProvider;
 use App\Platform\Core\Seo\LocaleUrlStrategy;
 use App\Platform\Core\Seo\SeoRegistry;
 use App\Platform\Core\Seo\SitemapXmlRenderer;
+use Illuminate\Support\Facades\Cache;
 use Modules\Seo\Jobs\GenerateSitemapJob;
 use Modules\Seo\Models\SeoSetting;
 use Modules\Seo\Models\SeoSitemapChunk;
@@ -53,9 +54,7 @@ final class SitemapGenerator
             $types = $this->types ?? app(SeoContentTypeRegistry::class);
             $enabledTypes = (array) SeoSetting::valueFor($siteId, 'seo', 'sitemap', 'types', '', []);
             $excludeAttachments = (bool) SeoSetting::valueFor($siteId, 'seo', 'sitemap', 'exclude_attachments', '', false);
-            $includeImages = (bool) SeoSetting::valueFor($siteId, 'seo', 'sitemap', 'include_images', '', false);
-            $includeFeaturedImages = (bool) SeoSetting::valueFor($siteId, 'seo', 'sitemap', 'include_featured_images', '', true);
-            $headerBytes = strlen($this->renderer->urlset([]));
+            $headerBytes = strlen($this->renderUrlset([]));
             $current = [];
             $currentBytes = [];
             $nextIndex = [];
@@ -81,7 +80,7 @@ final class SitemapGenerator
                     return;
                 }
 
-                $xml = $this->renderer->urlset($current[$type]);
+                $xml = $this->renderUrlset($current[$type]);
                 $bytes = strlen($xml);
                 $index = $nextIndex[$type] ?? 1;
 
@@ -128,19 +127,10 @@ final class SitemapGenerator
                         continue;
                     }
 
-                    if ($includeImages && $contentType !== null) {
-                        $images = $types->imagesForUrl($loc, $includeFeaturedImages);
-
-                        if ($images !== []) {
-                            $localized['images'] = $images;
-                        }
-                    } else {
-                        unset($localized['images']);
-                    }
-
                     $seen[$loc] = true;
                     $localized['loc'] = $loc;
-                    $entryXml = $this->renderer->urlEntry($localized);
+                    unset($localized['alternates'], $localized['images']);
+                    $entryXml = $this->renderUrlEntry($localized);
 
                     $section = $contentType ?? 'other';
                     $current[$section] ??= [];
@@ -174,6 +164,7 @@ final class SitemapGenerator
             ]);
 
             $this->invalidator->clear($siteId);
+            Cache::forget(SeoSitemapProvider::rebuildPendingKey($siteId));
             $this->pruneRuns($siteId);
         } catch (Throwable $exception) {
             SeoSitemapChunk::query()->where('run_id', $run->id)->delete();
@@ -210,6 +201,47 @@ final class SitemapGenerator
 
         SeoSitemapChunk::query()->whereIn('run_id', $ids)->delete();
         SeoSitemapRun::query()->whereIn('id', $ids)->delete();
+    }
+
+    /**
+     * Render a minimal, strictly standard Google sitemap urlset.
+     *
+     * @param  array<int, array<string, mixed>>  $entries
+     */
+    private function renderUrlset(array $entries): string
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+
+        foreach ($entries as $entry) {
+            $xml .= $this->renderUrlEntry($entry);
+        }
+
+        return $xml.'</urlset>';
+    }
+
+    /** @param array<string, mixed> $entry */
+    private function renderUrlEntry(array $entry): string
+    {
+        $loc = trim((string) ($entry['loc'] ?? ''));
+        if ($loc === '') {
+            return '';
+        }
+
+        $xml = "  <url>\n";
+        $xml .= '    <loc>'.$this->xmlEscape($loc)."</loc>\n";
+
+        $lastmod = trim((string) ($entry['lastmod'] ?? ''));
+        if ($lastmod !== '') {
+            $xml .= '    <lastmod>'.$this->xmlEscape($this->renderer->normalizeLastmod($lastmod))."</lastmod>\n";
+        }
+
+        return $xml."  </url>\n";
+    }
+
+    private function xmlEscape(string $value): string
+    {
+        return htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8', false);
     }
 
     private function looksLikeAttachment(string $url): bool
@@ -263,25 +295,10 @@ final class SitemapGenerator
             }
         }
 
-        $alternates = [];
-
-        foreach (array_values(array_unique(array_merge($codes, ['x-default']))) as $code) {
-            if ($code === 'x-default') {
-                $url = $variants[$default] ?? $loc;
-            } else {
-                $source = $this->alternateSource($rawAlternates, $code, $loc);
-                $url = $this->canonicalize($this->localeUrls->withLocale($source, $code));
-            }
-
-            if ($url !== '') {
-                $alternates[$code] = $url;
-            }
-        }
-
         foreach ($variants as $url) {
             $localized = $entry;
             $localized['loc'] = $url;
-            $localized['alternates'] = $alternates;
+            unset($localized['alternates'], $localized['images']);
 
             yield $localized;
         }

@@ -29,11 +29,11 @@
                     <section class="z4sf-cart-items" aria-label="{{ __('store::ui.store_auto_ea5d589c05') }}">
                         @foreach ($cart['items'] as $item)
                             <article class="z4sf-cart-item">
-                                <a class="z4sf-cart-item__image" href="{{ route('store.products.show', $item['product_slug']) }}">
+                                <a class="z4sf-cart-item__image" href="{{ app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlBySlug((string) $item['product_slug']) }}">
                                     @if ($item['image_url'])<img src="{{ app(\Modules\Store\Application\Media\StoreMediaUrl::class)->normalize($item['image_url']) }}" alt="{{ $item['image_alt'] }}">@endif
                                 </a>
                                 <div class="z4sf-cart-item__details">
-                                    <h2><a href="{{ route('store.products.show', $item['product_slug']) }}">{{ $item['product_name'] }}</a></h2>
+                                    <h2><a href="{{ app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlBySlug((string) $item['product_slug']) }}">{{ $item['product_name'] }}</a></h2>
                                     @if($item['artist_display_name'])<p>{{ __('store::ui.store_auto_4047c5607d') }}: <strong>{{ $item['artist_display_name'] }}</strong></p>@endif
                                     @if($item['edition_type'])<p>{{ $item['edition_type'] === 'original' ? __('store::ui.store_auto_3ecb365ac8') : __(ucwords(str_replace('_', ' ', $item['edition_type']))) }}</p>@endif
                                     @if($item['frame_cost_included'] && $item['packaging_cost_included'])<small>{{ __('store::ui.store_auto_6261843409') }}</small>@endif
@@ -95,9 +95,10 @@
                             @if($cart['tax_minor'] > 0 && ! $cart['prices_include_tax'])
                                 <div><dt>{{ $cart['tax_name'] }}</dt><dd>{{ $cart['tax_formatted'] }}</dd></div>
                             @endif
-                            <div><dt>{{ __('store::ui.store_auto_065ab3a28c') }}</dt><dd>{{ $cart['shipping_formatted'] }}</dd></div>
+                            <div hidden><dt>{{ __('store::ui.store_auto_065ab3a28c') }}</dt><dd>{{ $cart['shipping_formatted'] }}</dd></div>
                             <div class="is-total"><dt>{{ __('store::ui.store_auto_96b0141273') }}</dt><dd>{{ $cart['total_formatted'] }}</dd></div>
                         </dl>
+                        <div hidden>
                         @if($cart['shipping_supported'])
                             <div class="z4sf-shipping-quote">
                                 <strong>{{ $cart['shipping_zone_name'] }}</strong>
@@ -107,7 +108,8 @@
                         @elseif($cart['shipping_resolved'])
                             <div class="z4sf-shipping-quote is-error">{{ __($cart['shipping_message']) }}</div>
                         @endif
-                        <p>{{ __('store::ui.store_auto_82cb878b43') }}</p>
+                        </div>
+                        <p>{{ str_starts_with(strtolower((string) app()->getLocale()), 'en') ? 'No payment is required now. Continue to submit a price quote request.' : 'لا يوجد دفع مطلوب الآن. تابع لإرسال طلب تسعير.' }}</p>
                         <a class="z4sf-btn z4sf-btn-dark" href="{{ route('store.checkout.index') }}">{{ __('store::ui.store_auto_7e0bf6d677') }}</a>
                     </aside>
                 </div>

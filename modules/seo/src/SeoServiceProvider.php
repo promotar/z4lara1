@@ -43,11 +43,26 @@ use Modules\Seo\Services\SeoSiteResolver;
 use Modules\Seo\Services\SeoSitemapProvider;
 use Modules\Seo\Services\SitemapInvalidator;
 use Modules\Seo\Services\UnifiedHeadManager;
+use Modules\Seo\Analytics\Console\PruneAnalyticsCommand;
+use Modules\Seo\Analytics\Http\Middleware\TrackVisit;
+use Modules\Seo\Analytics\Listeners\QueueGoogleBusinessPostPublish;
+use Modules\Seo\Analytics\Services\GbpContentBuilder;
+use Modules\Seo\Analytics\Services\GbpPublisher;
+use Modules\Seo\Analytics\Services\GeoResolver;
+use Modules\Seo\Analytics\Services\GoogleBusinessService;
+use Modules\Seo\Analytics\Services\PageClassifier;
+use Modules\Seo\Analytics\Services\SourceClassifier;
+use Modules\Seo\Analytics\Services\UserAgentParser;
+use Modules\Seo\Analytics\Services\VisitRecorder;
+use Modules\Seo\Analytics\Support\GbpSettings;
+use Modules\Seo\Analytics\Support\Settings as AnalyticsSettings;
 
 final class SeoServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->mergeConfigFrom(dirname(__DIR__).'/config/analytics.php', 'analytics');
+
         $this->app->singleton(SeoContentRegistry::class);
         $this->app->singleton(SeoContentTypeRegistry::class);
         $this->app->singleton(SeoSiteResolver::class);
@@ -69,12 +84,25 @@ final class SeoServiceProvider extends ServiceProvider
         $this->app->singleton(HeaderSnippetService::class);
         $this->app->singleton(UnifiedHeadManager::class);
         $this->app->singleton(SitemapInvalidator::class);
+        $this->app->singleton(AnalyticsSettings::class);
+        $this->app->singleton(UserAgentParser::class);
+        $this->app->singleton(SourceClassifier::class);
+        $this->app->singleton(PageClassifier::class);
+        $this->app->singleton(GeoResolver::class);
+        $this->app->singleton(VisitRecorder::class);
+        $this->app->singleton(GbpSettings::class);
+        $this->app->singleton(GoogleBusinessService::class);
+        $this->app->singleton(GbpContentBuilder::class);
+        $this->app->singleton(GbpPublisher::class);
     }
 
     public function boot(): void
     {
-        $this->loadViewsFrom(__DIR__.'/../resources/views', 'seo');
-        $this->loadTranslationsFrom(__DIR__.'/../lang', 'seo');
+        $root = dirname(__DIR__);
+        $this->loadViewsFrom($root.'/resources/views', 'seo');
+        $this->loadTranslationsFrom($root.'/lang', 'seo');
+        $this->loadViewsFrom($root.'/resources/views/analytics', 'analytics');
+        $this->loadTranslationsFrom($root.'/lang/analytics', 'analytics');
 
         if ($this->app->runningInConsole()) {
             $this->commands([
@@ -83,6 +111,7 @@ final class SeoServiceProvider extends ServiceProvider
                 GenerateSitemap::class,
                 ValidateSitemap::class,
                 RunAudit::class,
+                PruneAnalyticsCommand::class,
             ]);
 
             $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
@@ -91,6 +120,9 @@ final class SeoServiceProvider extends ServiceProvider
                     ->withoutOverlapping();
                 $schedule->command('seo:audit --limit=100')
                     ->dailyAt('03:40')
+                    ->withoutOverlapping();
+                $schedule->command('analytics:prune')
+                    ->dailyAt('03:15')
                     ->withoutOverlapping();
             });
         }
@@ -123,10 +155,15 @@ final class SeoServiceProvider extends ServiceProvider
         $this->app->make(Kernel::class)->pushMiddleware(UnifiedHeadMiddleware::class);
 
         $this->app->make(\Illuminate\Routing\Router::class)->pushMiddlewareToGroup('web', CaptureSeoRouteContext::class);
+        $this->app->make(\Illuminate\Routing\Router::class)->pushMiddlewareToGroup('web', TrackVisit::class);
 
         Event::listen('seo.content.changed', InvalidateSitemapOnContentChange::class);
         Event::listen(['eloquent.saved*', 'eloquent.deleted*'], [$this->app->make(InvalidateSitemapOnModelEvent::class), 'handle']);
         Event::listen('seo.content.saved', SaveContentMetaOnContentSaved::class);
+        Event::listen(
+            ['eloquent.created*', 'eloquent.updated*'],
+            [$this->app->make(QueueGoogleBusinessPostPublish::class), 'handle'],
+        );
 
         // Public sitemap endpoints live in routes/web.php so the platform
         // PluginRouteLoader registers them with EnsurePluginIsActive.

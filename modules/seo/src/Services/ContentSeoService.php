@@ -115,6 +115,7 @@ final class ContentSeoService
         $defaultDescription = trim((string) ($settings['default_description'] ?? ''));
         $defaultImage = trim((string) ($settings['social_image'] ?? $settings['default_og_image'] ?? ''));
         $titleTemplate = trim((string) ($settings['title_template'] ?? '{title} | {site_name}'));
+        $descriptionTemplate = trim((string) ($settings['description_template'] ?? '{excerpt}'));
 
         $effectiveTitle = $custom['title'];
         if ($effectiveTitle === '') {
@@ -122,6 +123,9 @@ final class ContentSeoService
         }
 
         $effectiveDescription = $custom['description'] ?: $contentDescription ?: $defaultDescription;
+        if ($effectiveDescription !== '' && $descriptionTemplate !== '' && str_contains($descriptionTemplate, '{excerpt}')) {
+            $effectiveDescription = trim(str_replace('{excerpt}', $effectiveDescription, $descriptionTemplate));
+        }
         $effectiveCanonical = $custom['canonical'] ?: $contentUrl;
         $effectiveImage = $custom['og_image'] ?: $contentImage ?: $defaultImage;
         $effectiveRobots = $custom['robots'] ?: (string) ($settings['robots_behavior'] ?? 'index_follow');

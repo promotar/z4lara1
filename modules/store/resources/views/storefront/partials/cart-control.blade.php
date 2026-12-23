@@ -26,7 +26,16 @@
 
     <div class="z4sf-card-stepper" data-store-cart-stepper @if($cartQuantity === 0) hidden @endif>
         <button type="button" data-store-cart-minus aria-label="{{ __('store::ui.store_auto_809115cb4b') }}">−</button>
-        <output data-store-cart-quantity aria-live="polite">{{ $cartQuantity }}</output>
+        <input
+            type="number"
+            data-store-cart-quantity
+            min="1"
+            max="{{ max(1, $maximumQuantity) }}"
+            value="{{ max(1, $cartQuantity) }}"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-label="{{ __('store::ui.store_auto_694e8d1f2e') }}"
+        >
         <button type="button" data-store-cart-plus aria-label="{{ __('store::ui.store_auto_67d4d7d41d') }}" @disabled(! $canAdd)>+</button>
     </div>
 </div>

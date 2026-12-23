@@ -1,0 +1,8 @@
+{
+  "menus": {
+    "quick-contact.admin": { "ar": "أزرار التواصل العائم" }
+  },
+  "items": {
+    "admin.plugins.quick-contact.index": { "ar": "أزرار التواصل العائم" }
+  }
+}

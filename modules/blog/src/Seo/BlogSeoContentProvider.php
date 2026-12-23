@@ -78,13 +78,14 @@ final class BlogSeoContentProvider
                 'custom_description' => ['seo_description', 'meta_description'],
                 'public_route' => 'blog.category',
                 'public_parameter' => 'slug',
-                'public_prefix' => 'blog/category',
+                'public_prefix' => 'category',
                 'admin_route' => 'admin.plugins.blog.categories.index',
-                'url_pattern' => '#^/blog/category/[^/]+$#',
+                'url_pattern' => '#^(?:/blog)?/category/[^/]+/?$#',
                 'records' => fn (): Builder => DB::table('blog_categories')
                     ->select(['id', 'name as title', 'slug', 'seo_title', 'seo_description', 'description', 'updated_at']),
                 'record_for_url' => static function (string $url, array $segments): ?int {
-                    $id = DB::table('blog_categories')->where('slug', $segments[2] ?? '')->value('id');
+                    $slug = count($segments) >= 3 ? ($segments[2] ?? '') : ($segments[1] ?? '');
+                    $id = DB::table('blog_categories')->where('slug', $slug)->value('id');
 
                     return $id ? (int) $id : null;
                 },
@@ -126,7 +127,7 @@ final class BlogSeoContentProvider
             return $id ? ['type' => 'blog_post', 'id' => (int) $id] : null;
         }
 
-        if ($route === 'blog.category' && $slug !== '') {
+        if (in_array($route, ['blog.category', 'client.blog-category'], true) && $slug !== '') {
             $id = DB::table('blog_categories')->where('slug', $slug)->value('id');
 
             return $id ? ['type' => 'blog_category', 'id' => (int) $id] : null;

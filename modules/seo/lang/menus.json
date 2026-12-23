@@ -1,34 +1,18 @@
 {
   "menus": {
     "seo.admin": {
-      "ar": "تحسين محركات البحث"
+      "ar": "SEO والتحليلات"
     }
   },
   "items": {
     "admin.plugins.seo.dashboard": {
-      "ar": "لوحة SEO"
+      "ar": "SEO"
     },
-    "admin.plugins.seo.settings.edit": {
-      "ar": "إعدادات SEO"
+    "admin.plugins.analytics.index": {
+      "ar": "التحليلات"
     },
-    "admin.plugins.seo.modules.index": {
-      "ar": "الوحدات"
-    },
-    "admin.plugins.seo.sitemap.index": {
-      "ar": "خريطة الموقع"
-    },
-    "admin.plugins.seo.redirects.index": {
-      "ar": "إعادة التوجيه"
-    },
-    "admin.plugins.seo.audit.index": {
-      "ar": "تدقيق SEO"
-    },
-    "admin.plugins.seo.schemas.index": {
-      "en": "Schema Templates",
-      "ar": "قوالب Schema"
-    },
-    "admin.plugins.seo.header-snippets.index": {
-      "ar": "أكواد الهيدر"
+    "admin.plugins.analytics.gbp.index": {
+      "ar": "جوجل بزنس"
     }
   }
 }

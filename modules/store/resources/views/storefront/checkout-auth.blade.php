@@ -4,7 +4,7 @@
 
         <div class="z4sf-container z4sf-flow-page z4sf-checkout-page" role="main">
             <nav class="z4sf-breadcrumbs" aria-label="{{ __('store::ui.store_auto_1cdb526d06') }}">
-                <a href="{{ route('store.index') }}">{{ __('store::ui.store_auto_fdb0c388de') }}</a><span>/</span><a href="{{ route('store.cart.index') }}">{{ __('store::ui.store_auto_a85eba4c6c') }}</a><span>/</span><span aria-current="page">{{ __('store::ui.store_auto_6ff063fbc8') }}</span>
+                <a href="{{ route('store.index') }}">{{ __('store::ui.store_auto_fdb0c388de') }}</a><span>/</span><span>{{ __('store::ui.store_auto_a85eba4c6c') }}</span><span>/</span><span aria-current="page">{{ __('store::ui.store_auto_6ff063fbc8') }}</span>
             </nav>
             <header class="z4sf-flow-heading">
                 <p>{{ __('store::ui.store_auto_a60f1ae8ca') }}</p>
@@ -34,16 +34,16 @@
                             <article>
                                 @if ($item['image_url'])<img src="{{ app(\Modules\Store\Application\Media\StoreMediaUrl::class)->normalize($item['image_url']) }}" alt="">@endif
                                 <div><strong>{{ $item['product_name'] }}</strong><span>{{ __('store::ui.store_auto_694e8d1f2e') }}: {{ $item['quantity'] }}</span></div>
-                                <b>{{ $item['line_total_formatted'] }}</b>
+                                <b hidden>{{ $item['line_total_formatted'] }}</b>
                             </article>
                         @endforeach
                     </div>
-                    <dl>
+                    <dl hidden>
                         <div><dt>{{ __('store::ui.store_auto_2194aaec8c') }}</dt><dd>{{ $cart['subtotal_formatted'] }}</dd></div>
                         @if($cart['discount_minor'] > 0)<div><dt>{{ __('store::ui.store_auto_43954c9da8') }}</dt><dd>− {{ $cart['discount_formatted'] }}</dd></div>@endif
                         <div class="is-total"><dt>{{ __('store::ui.store_auto_96b0141273') }}</dt><dd>{{ $cart['total_formatted'] }}</dd></div>
                     </dl>
-                    <a class="z4sf-summary-edit" href="{{ route('store.cart.index') }}">{{ __('store::ui.store_auto_0ee374d5fc') }}</a>
+                    <a class="z4sf-summary-edit" href="{{ route('store.checkout.index') }}" data-cart-drawer-open>{{ __('store::ui.store_auto_0ee374d5fc') }}</a>
                 </aside>
             </div>
         </div>

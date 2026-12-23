@@ -1,0 +1,610 @@
+/* Google Business Profile admin page — extends the isolated analytics dashboard styles. */
+.ana-admin .ana-field input[type=password] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    border: 1px solid #dfc9c5;
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: #fff;
+    color: #1f1718;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    box-shadow: none;
+}
+
+.ana-admin .ana-field input[type=password]:focus {
+    outline: 2px solid rgba(199, 71, 42, .18);
+    outline-offset: 1px;
+    border-color: #c7472a;
+}
+
+.gbp-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+
+.ana-admin .ana-btn--small {
+    padding: 6px 11px;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.ana-admin .ana-btn[disabled],
+.ana-admin .ana-btn.is-disabled,
+.ana-admin .ana-btn.is-busy {
+    opacity: .62;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.gbp-picker {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+    min-width: 0;
+}
+
+.gbp-picker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+.gbp-picker-row .ana-field {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.gbp-picker-status {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ana-muted.gbp-picker-status.is-error,
+.ana-admin .gbp-error {
+    color: #9b1c1c;
+}
+
+.ana-muted.gbp-picker-status.is-success {
+    color: #17643a;
+}
+
+.gbp-actions {
+    flex-wrap: wrap;
+}
+
+.gbp-disconnect {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1e4e0;
+}
+
+.gbp-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+}
+
+.gbp-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.gbp-tabs a {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #eddcd8;
+    border-radius: 999px;
+    padding: 5px 12px;
+    background: #fff;
+    color: #5b4346;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+.gbp-tabs a:hover {
+    border-color: #c7472a;
+    color: #a63a21;
+}
+
+.gbp-tabs a.is-active {
+    border-color: #c7472a;
+    background: #c7472a;
+    color: #fff;
+}
+
+.gbp-search-form {
+    margin: 10px 0 4px;
+    grid-template-columns: minmax(min(100%, 280px), 1fr) auto;
+    align-items: end;
+}
+
+.gbp-table--publish th:last-child,
+.gbp-table--publish td:last-child {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.gbp-table--publications {
+    min-width: 920px;
+}
+
+.gbp-table--publications td:first-child,
+.gbp-table--publications td:nth-child(2),
+.gbp-table--publications td:nth-child(5),
+.gbp-table--publications td:nth-child(6) {
+    white-space: nowrap;
+}
+
+.gbp-table--publications td:nth-child(3) {
+    min-width: 170px;
+}
+
+.gbp-table--publications td:last-child {
+    width: 22%;
+    min-width: 170px;
+    white-space: normal;
+}
+
+.gbp-table--publications td .ana-sub {
+    display: block;
+}
+
+.gbp-table td .ana-sub {
+    display: block;
+}
+
+.gbp-table td .gbp-error {
+    display: block;
+    margin-top: 3px;
+    max-width: 420px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.gbp-publish-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.gbp-status--published {
+    background: #e8f7ee;
+    color: #17643a;
+}
+
+.gbp-status--failed {
+    background: #fdeaea;
+    color: #9b1c1c;
+}
+
+.gbp-status--pending {
+    background: #fff5e8;
+    color: #8a4b12;
+}
+
+.gbp-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    min-width: 0;
+}
+
+@media (max-width: 640px) {
+    .gbp-search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .gbp-picker-row {
+        align-items: stretch;
+    }
+
+    .gbp-picker-row .ana-btn {
+        width: 100%;
+    }
+
+    .gbp-table--publish th:last-child,
+    .gbp-table--publish td:last-child {
+        width: auto;
+        white-space: normal;
+    }
+
+    .gbp-table--publications td:last-child {
+        width: auto;
+        min-width: 150px;
+    }
+}
+
+/* Google Business setup guide */
+.gbp-guide-inline {
+    color: #a63a21;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.gbp-guide-inline:hover {
+    color: #7c2d1c;
+}
+
+.gbp-guide-page {
+    gap: 14px;
+}
+
+.gbp-guide-redirect {
+    display: grid;
+    gap: 12px;
+    border-color: #e3c3bb;
+    background: #fffaf7;
+}
+
+.gbp-guide-redirect__head h2 {
+    margin-bottom: 4px;
+}
+
+.gbp-guide-redirect__head p {
+    margin: 0;
+}
+
+.gbp-copy-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+
+.gbp-copy-row input[type=text] {
+    flex: 1 1 280px;
+    min-width: 0;
+    width: auto;
+    border: 1px solid #dfc9c5;
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: #fff;
+    color: #1f1718;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.gbp-copy-row--muted {
+    display: grid;
+    gap: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed #eddcd8;
+}
+
+.gbp-copy-row--muted span {
+    color: #806e71;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.gbp-guide-toc h2 {
+    margin-bottom: 8px;
+}
+
+.gbp-guide-toc ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 6px 18px;
+    margin: 0;
+    padding-inline-start: 20px;
+    color: #5b4346;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.65;
+}
+
+.gbp-guide-toc a {
+    color: #a63a21;
+    text-decoration: none;
+}
+
+.gbp-guide-toc a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.gbp-guide-step {
+    scroll-margin-top: 16px;
+}
+
+.gbp-guide-step h2 {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #f1e4e0;
+    color: #7c2d1c;
+}
+
+.gbp-guide-list {
+    display: grid;
+    gap: 7px;
+    margin: 0 0 10px;
+    padding-inline-start: 22px;
+    color: #3f2d30;
+    font-size: 13.5px;
+    line-height: 1.8;
+}
+
+.gbp-guide-list li {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.gbp-guide-list li::marker {
+    color: #c7472a;
+    font-weight: 800;
+}
+
+.gbp-guide-note {
+    margin-top: 10px;
+}
+
+.gbp-guide-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    min-width: 0;
+}
+
+.gbp-guide-figure {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 0;
+    min-width: 0;
+}
+
+.gbp-guide-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    border: 1px solid #eddcd8;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(50, 22, 17, .06);
+}
+
+.gbp-guide-figure figcaption {
+    color: #6d5c5f;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.65;
+    text-align: center;
+}
+
+.gbp-guide-table {
+    min-width: 760px;
+}
+
+.gbp-guide-table td {
+    vertical-align: top;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.gbp-guide-table td:first-child {
+    width: 24%;
+}
+
+.gbp-guide-issue {
+    color: #9b1c1c;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.gbp-guide-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 4px 0 16px;
+}
+
+@media (max-width: 640px) {
+    .gbp-copy-row input[type=text] {
+        flex-basis: 100%;
+    }
+
+    .gbp-copy-row .ana-btn {
+        width: 100%;
+    }
+
+    .gbp-guide-links .ana-btn,
+    .gbp-guide-footer .ana-btn {
+        flex: 1 1 220px;
+        white-space: normal;
+    }
+}
+
+
+/* Google Business multi-location management */
+.gbp-admin [hidden] {
+    display: none !important;
+}
+
+.gbp-section-hint {
+    margin: 4px 0 0;
+}
+
+.gbp-picker-row--actions {
+    align-items: center;
+}
+
+.gbp-location-options {
+    display: grid;
+    gap: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid #eddcd8;
+    border-radius: 12px;
+    padding: 10px;
+    background: #fffdfc;
+}
+
+.gbp-location-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    border: 1px solid #f1e4e0;
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: #fff;
+    cursor: pointer;
+    min-width: 0;
+}
+
+.gbp-location-option:hover {
+    border-color: #c7472a;
+}
+
+.gbp-location-option input[type=checkbox] {
+    margin-top: 3px;
+    flex: 0 0 auto;
+}
+
+.gbp-location-option__content {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.gbp-location-option__content strong {
+    color: #1f1718;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+.gbp-location-option__content .ana-sub {
+    display: block;
+    color: #806e71;
+    font-size: 11.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.gbp-manual-location-form {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid #eddcd8;
+    border-radius: 14px;
+    background: #fffdfc;
+}
+
+.gbp-manual-location-form h3 {
+    margin: 0 0 10px;
+}
+
+.gbp-linked-locations {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #f1e4e0;
+}
+
+.gbp-linked-locations h3 {
+    margin: 0 0 4px;
+}
+
+.gbp-table--locations {
+    min-width: 820px;
+}
+
+.gbp-table--locations td {
+    vertical-align: middle;
+    white-space: normal;
+}
+
+.gbp-table--locations td .ana-sub {
+    display: block;
+}
+
+.ana-code {
+    display: inline-block;
+    max-width: 100%;
+    border-radius: 6px;
+    padding: 2px 6px;
+    background: #faf2ef;
+    color: #5b4346;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.gbp-location-status.is-active {
+    background: #e8f7ee;
+    color: #17643a;
+}
+
+.gbp-location-status.is-inactive {
+    background: #f4ebe8;
+    color: #6d5c5f;
+}
+
+.gbp-location-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.gbp-location-actions form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.gbp-remove-btn {
+    color: #9b1c1c;
+    border-color: #efc4c4;
+}
+
+.gbp-remove-btn:hover {
+    background: #fdeaea;
+    color: #7f1515;
+}
+
+.gbp-hidden-form {
+    display: none !important;
+}
+
+@media (max-width: 640px) {
+    .gbp-location-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .gbp-location-actions form,
+    .gbp-location-actions .ana-btn {
+        width: 100%;
+    }
+}

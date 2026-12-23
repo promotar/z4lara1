@@ -50,7 +50,7 @@
             </div>
             <div class="z4-store-heading-actions">
                 @if($product->status === 'published' && $product->visibility === 'public' && $product->slug && \Illuminate\Support\Facades\Route::has('store.products.show'))
-                    <a class="z4-store-btn z4-store-btn-ghost" href="{{ route('store.products.show', $product->slug) }}" target="_blank" rel="noopener">{{ $t('store::ui.auto_727b632b86') }}</a>
+                    <a class="z4-store-btn z4-store-btn-ghost" href="{{ app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlBySlug((string) $product->slug) }}" target="_blank" rel="noopener">{{ $t('store::ui.auto_727b632b86') }}</a>
                 @endif
                 @if($product->status === 'archived')
                     @can('store.products.archive')

@@ -60,12 +60,67 @@
     box-shadow: 0 12px 30px rgba(15, 23, 42, .12);
     display: none;
     flex-direction: column;
-    left: 0;
+    left: auto;
+    right: auto;
+    inset-inline-start: 0;
     min-width: 210px;
     padding: 6px;
     position: absolute;
     top: 100%;
     z-index: 60;
+}
+
+/* Second and third menu levels open beside their parent (desktop only). */
+[data-platform-menu-layout="horizontal"] .platform-submenu .platform-submenu {
+    top: -6px;
+    left: auto;
+    right: auto;
+    inset-inline-start: 100%;
+    min-width: 240px;
+    max-width: 320px;
+    margin: 0;
+    z-index: 61;
+}
+
+[data-platform-menu-layout="horizontal"] .platform-submenu .platform-menu-item {
+    align-items: stretch;
+    display: flex;
+    width: 100%;
+}
+
+[data-platform-menu-layout="horizontal"] .platform-submenu .platform-menu-item > a {
+    align-items: center;
+    display: flex;
+    flex: 1 1 auto;
+    justify-content: space-between;
+    line-height: 1.5;
+    text-align: start;
+    white-space: normal;
+    width: 100%;
+}
+
+[data-platform-menu-layout="horizontal"] .platform-submenu .platform-menu-item > a::after {
+    content: "›";
+    flex: 0 0 auto;
+    font-size: 17px;
+    line-height: 1;
+    margin-inline-start: 10px;
+    opacity: .55;
+}
+
+html[dir="rtl"] [data-platform-menu-layout="horizontal"] .platform-submenu .platform-menu-item > a::after {
+    content: "‹";
+}
+
+@media (max-width: 640px) {
+    [data-platform-menu-layout="horizontal"] .platform-submenu .platform-submenu {
+        inset-inline-start: auto;
+        margin-inline-start: 12px;
+        max-width: none;
+        min-width: 0;
+        position: static;
+        top: auto;
+    }
 }
 
 [data-platform-menu-key] .platform-menu-item:hover > .platform-submenu,

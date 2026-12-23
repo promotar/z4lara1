@@ -36,6 +36,12 @@ final readonly class OrderNotificationService
             '{{order_status}}' => (string) $order->status,
             '{{store_name}}' => (string) $settings['store_name'],
         ];
+        $items = DB::table('store_order_items')->where('order_id', $order->id)->orderBy('id')->get()
+            ->map(static fn (object $item): array => [
+                'product_name' => (string) $item->product_name,
+                'sku' => $item->sku,
+                'quantity' => (int) $item->quantity,
+            ])->all();
 
         return $this->deliver(
             $order,
@@ -44,6 +50,7 @@ final readonly class OrderNotificationService
                 (string) $order->status,
                 configuredSubject: strtr((string) ($template['subject'] ?? ''), $variables),
                 configuredBody: strtr((string) ($template['body'] ?? ''), $variables),
+                items: $items,
             ),
             ($resend ? 'Resent' : 'Sent')." {$order->status} notification to the customer.",
             'status',

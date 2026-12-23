@@ -357,7 +357,7 @@ final readonly class PageBuilderExtension
     private function productCardsHtml(Collection $products): string
     {
         return $products->map(function (array $product): string {
-            $url = route('store.products.show', ['slug' => $product['slug']], false);
+            $url = $product['detail_url'] ?? app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlBySlug((string) $product['slug']);
             $image = $product['image']
                 ? '<img src="'.e((string) $product['image']['url']).'" alt="'.e((string) ($product['image']['alt'] ?: $product['name'])).'" loading="lazy">'
                 : '<span class="store-product-placeholder">PRODUCT</span>';

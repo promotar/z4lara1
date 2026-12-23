@@ -79,7 +79,15 @@
             const output = control.querySelector('[data-store-cart-quantity]');
             if (form) form.hidden = quantity > 0;
             if (stepper) stepper.hidden = quantity === 0;
-            if (output) output.textContent = String(quantity);
+            if (output) {
+                if (output.tagName === 'INPUT') {
+                    output.value = String(Math.max(1, quantity));
+                    output.max = String(Math.max(1, maximum));
+                    output.disabled = busy || quantity === 0;
+                } else {
+                    output.textContent = String(quantity);
+                }
+            }
             control.querySelectorAll('button').forEach((button) => { button.disabled = busy; });
             const add = control.querySelector('[data-store-card-add-form] button');
             if (add) add.disabled = busy || !canAdd;
@@ -105,6 +113,78 @@
             });
         };
 
+        const drawer = root.querySelector('[data-store-cart-drawer]');
+        const drawerContent = drawer?.querySelector('[data-store-cart-drawer-content]');
+        let drawerCloseTimer;
+        const refreshCartDrawer = async () => {
+            if (!drawer || !drawerContent || !drawer.dataset.cartDrawerUrl) return;
+            try {
+                const response = await fetch(drawer.dataset.cartDrawerUrl, {
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (!response.ok) return;
+                const payload = await response.json();
+                if (typeof payload.html === 'string') drawerContent.innerHTML = payload.html;
+                if (typeof payload.cart_count !== 'undefined') paintCartCount(payload.cart_count);
+            } catch {}
+        };
+        const openCartDrawer = async () => {
+            if (!drawer) return;
+            window.clearTimeout(drawerCloseTimer);
+            drawer.hidden = false;
+            void drawer.offsetWidth;
+            drawer.classList.add('is-open');
+            document.body.classList.add('z4sf-drawer-open');
+            await refreshCartDrawer();
+            drawer.querySelector('.z4sf-cart-drawer__close')?.focus({ preventScroll: true });
+        };
+        const closeCartDrawer = () => {
+            if (!drawer) return;
+            drawer.classList.remove('is-open');
+            document.body.classList.remove('z4sf-drawer-open');
+            drawerCloseTimer = window.setTimeout(() => { drawer.hidden = true; }, 240);
+        };
+        const updateDrawerItem = async (item, nextQuantity) => {
+            if (!item || item.dataset.busy === '1') return;
+            const current = Math.max(1, Number(item.dataset.quantity || 1));
+            const maximum = Math.max(1, Number(item.dataset.maximum || 10000));
+            const removing = Number(nextQuantity) <= 0;
+            const quantity = removing ? 0 : Math.min(maximum, Math.max(1, Number(nextQuantity || current)));
+            const input = item.querySelector('[data-cart-drawer-count]');
+            if (input && !removing) input.value = String(quantity);
+            if (!removing && quantity === current) return;
+            item.dataset.busy = '1';
+            item.querySelectorAll('button,input').forEach((node) => { node.disabled = true; });
+            try {
+                const response = await fetch(removing ? item.dataset.removeUrl : item.dataset.updateUrl, {
+                    method: removing ? 'DELETE' : 'PATCH',
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: removing ? undefined : new URLSearchParams({ quantity: String(quantity) }),
+                });
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    announce(payload.message || 'Could not update the cart.', true);
+                    return;
+                }
+                item.dataset.quantity = String(quantity);
+                if (payload.item) paintVariant(payload.item);
+                if (typeof payload.cart_count !== 'undefined') paintCartCount(payload.cart_count);
+                await refreshCartDrawer();
+            } catch {
+                announce('Could not update the cart. Please try again.', true);
+            } finally {
+                item.dataset.busy = '0';
+                item.querySelectorAll('button,input').forEach((node) => { node.disabled = false; });
+            }
+        };
+
         const mutateCart = async (control, method, url, values = {}) => {
             if (!control || !url || control.dataset.busy === '1') return;
             control.dataset.busy = '1';
@@ -125,7 +205,8 @@
                 const payload = await response.json().catch(() => ({}));
                 if (payload.item) paintVariant(payload.item);
                 if (typeof payload.cart_count !== 'undefined') paintCartCount(payload.cart_count);
-                announce(payload.message || (response.ok ? 'Cart updated.' : 'Could not update the cart.'), !response.ok);
+                if (!response.ok) announce(payload.message || 'Could not update the cart.', true);
+                if (response.ok && drawer && !drawer.hidden) await refreshCartDrawer();
             } catch {
                 announce('Could not update the cart. Please try again.', true);
             } finally {
@@ -146,6 +227,24 @@
         });
 
         root.addEventListener('click', (event) => {
+            const drawerOpen = event.target.closest('[data-cart-drawer-open]');
+            if (drawerOpen) {
+                event.preventDefault();
+                openCartDrawer();
+                return;
+            }
+            if (event.target.closest('[data-cart-drawer-close]')) {
+                closeCartDrawer();
+                return;
+            }
+            const drawerQty = event.target.closest('[data-cart-drawer-minus],[data-cart-drawer-plus]');
+            if (drawerQty) {
+                const item = drawerQty.closest('[data-cart-drawer-item]');
+                const current = Math.max(1, Number(item?.dataset.quantity || 1));
+                if (drawerQty.matches('[data-cart-drawer-plus]')) updateDrawerItem(item, current + 1);
+                else updateDrawerItem(item, current <= 1 ? 0 : current - 1);
+                return;
+            }
             const plus = event.target.closest('[data-store-cart-plus]');
             const minus = event.target.closest('[data-store-cart-minus]');
             if (!plus && !minus) return;
@@ -162,6 +261,41 @@
                 mutateCart(control, 'DELETE', control?.dataset.removeUrl);
             } else {
                 mutateCart(control, 'PATCH', control?.dataset.updateUrl, { quantity: String(quantity - 1) });
+            }
+        });
+
+        root.addEventListener('change', (event) => {
+            const drawerInput = event.target.closest('[data-cart-drawer-count]');
+            if (drawerInput) {
+                const item = drawerInput.closest('[data-cart-drawer-item]');
+                const raw = Number.parseInt(drawerInput.value, 10);
+                const current = Math.max(1, Number(item?.dataset.quantity || 1));
+                const maximum = Math.max(1, Number(item?.dataset.maximum || 10000));
+                const next = Number.isFinite(raw) ? Math.min(maximum, Math.max(1, raw)) : current;
+                drawerInput.value = String(next);
+                if (next !== current) updateDrawerItem(item, next);
+                return;
+            }
+            const controlInput = event.target.closest('[data-store-cart-quantity]');
+            if (controlInput) {
+                const control = controlInput.closest('[data-store-cart-control]');
+                if (!control) return;
+                const current = Math.max(1, Number(control.dataset.quantity || 1));
+                const maximum = Math.max(1, Number(control.dataset.maximum || 10000));
+                const raw = Number.parseInt(controlInput.value, 10);
+                const next = Number.isFinite(raw) ? Math.min(maximum, Math.max(1, raw)) : current;
+                controlInput.value = String(next);
+                if (next !== current) mutateCart(control, 'PATCH', control.dataset.updateUrl, { quantity: String(next) });
+            }
+        });
+        root.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && drawer && !drawer.hidden) {
+                closeCartDrawer();
+                return;
+            }
+            if (event.key === 'Enter' && event.target.matches('[data-store-cart-quantity],[data-cart-drawer-count]')) {
+                event.preventDefault();
+                event.target.blur();
             }
         });
 
@@ -342,7 +476,7 @@
                 const canAdd = available && remaining > 0;
                 if (quantity) {
                     quantity.max = String(Math.max(1, remaining));
-                    quantity.value = Math.min(Number(quantity.value || 1), Number(quantity.max || 99));
+                    quantity.value = Math.min(Number(quantity.value || 1), Number(quantity.max || 10000));
                     quantity.disabled = !canAdd;
                 }
                 quantityControl?.querySelectorAll('button').forEach((button) => {
@@ -456,7 +590,7 @@
                 input.value = Math.max(Number(input.min || 1), Number(input.value || 1) - 1);
             });
             control.querySelector('[data-store-quantity-plus]')?.addEventListener('click', () => {
-                input.value = Math.min(Number(input.max || 99), Number(input.value || 1) + 1);
+                input.value = Math.min(Number(input.max || 10000), Number(input.value || 1) + 1);
             });
         });
 

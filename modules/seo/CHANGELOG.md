@@ -1,5 +1,27 @@
 # SEO Changelog
 
+## 3.0.3 - 2026-12-22
+
+- Visitor Analytics: moved the date/period filter bar to the top of the page before the chart and all readings.
+- Date filter now auto-submits when changing period/interval/page type/dates (choosing a preset clears custom dates), applies to the chart and all period-based readings, and preserves selected chart metrics.
+
+## 3.0.2 - 2026-12-22
+
+- Cleaned unnecessary explanatory copy from SEO Center (header subtitle, card descriptions, field help texts and module field help notes) while keeping all fields, actions and data unchanged.
+
+## 3.0.1 - 2026-12-22
+
+- Simplified sidebar navigation to one menu (SEO & Analytics) with three submenus: SEO, Analytics, Google Business.
+- Removed cross-page shortcut buttons from page headers, overview quick-access buttons, analytics-to-Google-Business button, and extra guide buttons; pages remain unchanged and are reached from the sidebar. SEO tabs remain as-is.
+
+## 3.0.0 - 2026-12-22
+
+- Merged SEO and Visitor Analytics into one plugin (`seo`, provider `Modules\Seo\SeoServiceProvider`) preserving `/admin/plugins/seo/*` and `/admin/plugins/analytics/*` URLs, route names, permissions, data tables and settings.
+- Rebuilt SEO admin as a single tabbed **SEO Center** panel (Overview, General, Modules, Sitemap, Schemas, Redirects, Header Snippets, Audit); old index URLs redirect to the matching tab.
+- Fixed Schema Template edit route to accept PATCH (HTTP 405 before), wired JSON settings export/import, exposed Google/Bing verification meta fields and applied `description_template` to effective meta descriptions and previews.
+- Added multi-location Google Business publishing: linked locations table, picker/link/manual add, active/inactive/remove controls, per-location publication log, partial-failure handling and auto-publish to all active linked locations.
+- Updated Google Business setup guide text and demo screenshots for multi-location flow.
+
 ## 2.5.0 - 2026-12-22
 
 - Added Header Snippets management under SEO with multiple snippets, enable/disable, ordering, raw `<head>` output and dynamic page targeting (all pages, content records, named routes/page types and URL paths).

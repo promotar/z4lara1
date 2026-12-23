@@ -12,8 +12,29 @@ use Modules\Store\Application\Media\StoreMediaUrl;
 use Modules\Store\Application\Settings\StoreMoneyFormatter;
 use Modules\Store\Application\Settings\StoreSettingsService;
 
-final readonly class StorefrontCatalogService
+final class StorefrontCatalogService
 {
+    /** @var array<string, array{id:int,parent_id:?int,slug:string}>|null */
+    private ?array $categoryTreeCache = null;
+
+    /** @var array<string, string> */
+    private array $categoryPathCache = [];
+
+    /** @var array<int, int>|null */
+    private ?array $brandCountCache = null;
+
+    /** @var array<string, array<string, mixed>|null> */
+    private array $productCache = [];
+
+    /** @var array<int, string|null> */
+    private array $productPathCache = [];
+
+    private ?bool $catalogReadyCache = null;
+
+    private ?bool $artworkCatalogReadyCache = null;
+
+    private ?bool $clientProductBrandsReadyCache = null;
+
     public function __construct(
         private ConnectionInterface $database,
         private StoreMediaUrl $mediaUrls,
@@ -53,6 +74,27 @@ final readonly class StorefrontCatalogService
         $exhibitionsAvailable = Route::has('exhibitions.artworks.show');
         $perPage = max(1, min(48, (int) ($filters['per_page'] ?? config('store.storefront.products_per_page', 12))));
         $page = max(1, (int) ($filters['page'] ?? request()->integer('page', 1)));
+        $withoutCount = (bool) ($filters['without_count'] ?? false);
+        $restrictedProductIds = null;
+        if (! empty($filters['slugs']) && is_array($filters['slugs'])) {
+            $slugList = array_values(array_filter(
+                array_map(static fn (mixed $slug): string => trim((string) $slug), $filters['slugs']),
+                static fn (string $slug): bool => $slug !== '',
+            ));
+            $restrictedProductIds = $slugList === []
+                ? [-1]
+                : $this->database->table('store_product_translations')
+                    ->where('locale', $locale)
+                    ->whereIn('slug', $slugList)
+                    ->pluck('product_id')
+                    ->map(static fn (mixed $id): int => (int) $id)
+                    ->unique()
+                    ->values()
+                    ->all();
+            if ($restrictedProductIds === []) {
+                $restrictedProductIds = [-1];
+            }
+        }
 
         $priceRows = $this->database->table('store_prices as price')
             ->selectRaw('price.variant_id')
@@ -66,9 +108,19 @@ final readonly class StorefrontCatalogService
                 $query->whereNull('price.ends_at')->orWhere('price.ends_at', '>', $now);
             })
             ->groupBy('price.variant_id');
+        if ($restrictedProductIds !== null) {
+            $priceRows->whereIn('price.variant_id', function ($variants) use ($restrictedProductIds): void {
+                $variants->select('id')
+                    ->from('store_product_variants')
+                    ->whereIn('product_id', $restrictedProductIds);
+            });
+        }
 
-        $query = $this->database->table('store_products as product')
-            ->joinSub($this->productTranslationIds($locale), 'product_translation_choice', fn ($join) => $join->on('product_translation_choice.product_id', '=', 'product.id'))
+        $query = $this->database->table('store_products as product');
+        // Keep catalog listing scans on the catalog index so the optimizer does
+        // not start from the variants table and filesort the full catalog.
+        $query->fromRaw('`store_products` as `product` USE INDEX (`store_products_catalog_idx`)');
+        $query->joinSub($this->productTranslationIds($locale), 'product_translation_choice', fn ($join) => $join->on('product_translation_choice.product_id', '=', 'product.id'))
             ->join('store_product_translations as translation', 'translation.id', '=', 'product_translation_choice.translation_id')
             ->join('store_product_variants as variant', function ($join): void {
                 $join->on('variant.product_id', '=', 'product.id')
@@ -81,6 +133,7 @@ final readonly class StorefrontCatalogService
             ->leftJoin('store_inventory_items as inventory', 'inventory.variant_id', '=', 'variant.id')
             ->leftJoin('store_brands as brand', 'brand.id', '=', 'product.brand_id')
             ->leftJoin('store_external_sellables as external', 'external.product_id', '=', 'product.id')
+            ->when($restrictedProductIds !== null, fn ($restricted) => $restricted->whereIn('product.id', $restrictedProductIds))
             ->where('product.status', 'published')
             ->where('product.visibility', 'public')
             ->where(function ($ownership) use ($exhibitionsAvailable): void {
@@ -217,7 +270,21 @@ final readonly class StorefrontCatalogService
         }
 
         if ($brandSlug !== null || ! empty($filters['brand'])) {
-            $query->where('brand.slug', $brandSlug ?? (string) $filters['brand']);
+            $filterBrandSlug = $this->resolveBrandSlug((string) ($brandSlug ?? $filters['brand']));
+            $query->where(function ($brandQuery) use ($filterBrandSlug): void {
+                $brandQuery->where('brand.slug', $filterBrandSlug);
+
+                if ($this->clientProductBrandsReady()) {
+                    $brandQuery->orWhereExists(function ($pivot) use ($filterBrandSlug): void {
+                        $pivot->selectRaw('1')
+                            ->from('client_product_brands as product_brand')
+                            ->join('store_brands as pivot_brand', 'pivot_brand.id', '=', 'product_brand.brand_id')
+                            ->whereColumn('product_brand.product_id', 'product.id')
+                            ->where('pivot_brand.slug', $filterBrandSlug)
+                            ->where('pivot_brand.status', 'active');
+                    });
+                }
+            });
         }
 
         if (! empty($filters['tag'])) {
@@ -273,9 +340,9 @@ final readonly class StorefrontCatalogService
             default => $query->orderByDesc('product.published_at')->orderByDesc('product.id'),
         };
 
-        $total = (clone $query)->count();
         $rows = $query->forPage($page, $perPage)->get();
         $items = $this->hydrateCards($rows, (bool) $runtime['show_stock_status']);
+        $total = $withoutCount ? $items->count() : (clone $query)->count();
         $products = new LengthAwarePaginator(
             $items,
             $total,
@@ -348,6 +415,17 @@ final readonly class StorefrontCatalogService
 
     /** @return array<string, mixed>|null */
     public function product(string $slug): ?array
+    {
+        $cacheKey = $this->locale().':'.$slug;
+        if (array_key_exists($cacheKey, $this->productCache)) {
+            return $this->productCache[$cacheKey];
+        }
+
+        return $this->productCache[$cacheKey] = $this->loadProduct($slug);
+    }
+
+    /** @return array<string, mixed>|null */
+    private function loadProduct(string $slug): ?array
     {
         if (! $this->catalogReady()) {
             return null;
@@ -558,7 +636,7 @@ final readonly class StorefrontCatalogService
             'artwork' => $artwork,
             'source_owner' => $product->source_owner,
             'source_external_id' => $product->source_external_id,
-            'detail_url' => $this->detailUrl($product->source_owner, $product->source_external_id, (string) $product->slug),
+            'detail_url' => $this->detailUrl($product->source_owner, $product->source_external_id, (string) $product->slug, (int) $product->id),
         ];
     }
 
@@ -611,10 +689,10 @@ final readonly class StorefrontCatalogService
 
         return $variants->map(function (array $variant) use ($quantities, $rows, $media): array {
             $row = $rows->firstWhere('public_id', $variant['public_id']);
-            $quantity = max(1, min(99, (int) ($quantities[$variant['public_id']] ?? 1)));
+            $quantity = max(1, min(10000, (int) ($quantities[$variant['public_id']] ?? 1)));
             $maximum = $variant['available_quantity'] === null || $variant['allow_backorder']
-                ? 99
-                : max(0, min(99, $variant['available_quantity']));
+                ? 10000
+                : max(0, min(10000, $variant['available_quantity']));
             $quantity = min($quantity, max(1, $maximum));
             $image = $media->get((int) $row->product_id, collect())->first();
             $externalMetadata = $row->external_metadata === null
@@ -675,6 +753,15 @@ final readonly class StorefrontCatalogService
         }
 
         $productIds = $rows->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $urlProductIds = [];
+        foreach ($rows as $row) {
+            $sourceOwner = ($row->source_owner ?? null) === null ? null : (string) $row->source_owner;
+            if ($sourceOwner === 'exhibitions' && ($row->source_external_id ?? null) !== null) {
+                continue;
+            }
+            $urlProductIds[] = (int) $row->id;
+        }
+        $this->preloadProductPaths($urlProductIds);
         $media = $this->productMedia($productIds);
         $categories = $this->productCategories($productIds);
         $artworkDetails = $this->artworkCatalogReady()
@@ -734,7 +821,7 @@ final readonly class StorefrontCatalogService
                 'source_owner' => $sourceOwner,
                 'source_external_id' => $row->source_external_id ?? null,
                 'artist_name' => $sourceMetadata['artist_display_name'] ?? $row->artist_name ?? null,
-                'detail_url' => $this->detailUrl($sourceOwner, $row->source_external_id ?? null, (string) $row->slug),
+                'detail_url' => $this->detailUrl($sourceOwner, $row->source_external_id ?? null, (string) $row->slug, (int) $row->id),
             ];
         });
     }
@@ -775,13 +862,199 @@ final readonly class StorefrontCatalogService
         return $this->translations->products($locale);
     }
 
-    private function detailUrl(?string $owner, string|int|null $externalId, string $storeSlug): string
+    private function detailUrl(?string $owner, string|int|null $externalId, string $storeSlug, ?int $productId = null): string
     {
         if ($owner === 'exhibitions' && $externalId !== null && Route::has('exhibitions.artworks.show')) {
             return route('exhibitions.artworks.show', ['artwork' => (string) $externalId]);
         }
 
-        return route('store.products.show', ['slug' => $storeSlug]);
+        if ($productId !== null) {
+            return $this->productUrl($productId, $storeSlug);
+        }
+
+        return $this->productUrlBySlug($storeSlug);
+    }
+
+    /**
+     * Public product URL. Imported products are registered in client_urls and
+     * keep their original /shop/.../ path; internal Store routes stay valid
+     * aliases with a canonical pointing to the original URL.
+     */
+    public function productUrl(int $productId, string $slug, ?string $locale = null): string
+    {
+        if (! array_key_exists($productId, $this->productPathCache)) {
+            $path = $this->database->table('client_urls')
+                ->where('entity_type', 'product')
+                ->where('entity_id', $productId)
+                ->where('is_active', 1)
+                ->orderBy('id')
+                ->value('path');
+            $this->productPathCache[$productId] = is_string($path) && trim($path) !== '' ? $path : null;
+        }
+
+        $path = $this->productPathCache[$productId];
+        if (is_string($path) && trim($path) !== '') {
+            $url = $this->absolutePublicPath($path);
+        } else {
+            $url = rtrim(url('/'), '/').'/shop/products/'.rawurlencode($slug).'/';
+        }
+
+        return $this->localizeUrl($url, $locale);
+    }
+
+    /** @param list<int> $productIds */
+    private function preloadProductPaths(array $productIds): void
+    {
+        $missing = array_values(array_unique(array_filter(
+            $productIds,
+            fn (int $productId): bool => $productId > 0 && ! array_key_exists($productId, $this->productPathCache),
+        )));
+        if ($missing === []) {
+            return;
+        }
+
+        $paths = [];
+        $rows = $this->database->table('client_urls')
+            ->where('entity_type', 'product')
+            ->whereIn('entity_id', $missing)
+            ->where('is_active', 1)
+            ->orderBy('id')
+            ->get(['entity_id', 'path']);
+        foreach ($rows as $row) {
+            $productId = (int) $row->entity_id;
+            if (! isset($paths[$productId]) && is_string($row->path) && trim($row->path) !== '') {
+                $paths[$productId] = $row->path;
+            }
+        }
+        foreach ($missing as $productId) {
+            $this->productPathCache[$productId] = $paths[$productId] ?? null;
+        }
+    }
+
+    public function productQuickViewUrl(string $slug, ?string $locale = null): string
+    {
+        return $this->localizeUrl(rtrim(url('/'), '/').'/shop/products/'.rawurlencode($slug).'/quick-view', $locale);
+    }
+
+    /**
+     * Resolve the public product URL by translation slug. Imported products
+     * always resolve to their original /shop/.../ path from the URL registry.
+     */
+    public function productUrlBySlug(string $slug, ?string $locale = null): string
+    {
+        $slug = trim($slug);
+        $productId = $slug !== '' ? $this->database->table('store_product_translations')->where('slug', $slug)->value('product_id') : null;
+        if ($productId) {
+            return $this->productUrl((int) $productId, $slug, $locale);
+        }
+
+        return $this->localizeUrl(rtrim(url('/'), '/').'/shop/products/'.rawurlencode($slug).'/', $locale);
+    }
+
+    public function productUrlById(int $productId, ?string $locale = null): ?string
+    {
+        $slug = $this->database->table('store_product_translations')
+            ->where('product_id', $productId)
+            ->orderByRaw("CASE WHEN locale = ? THEN 0 ELSE 1 END", [$locale ?: $this->locale()])
+            ->value('slug');
+
+        return is_string($slug) && $slug !== ''
+            ? $this->productUrl($productId, $slug, $locale)
+            : null;
+    }
+
+    /**
+     * Absolute URL for a registered legacy path, preserving the trailing slash
+     * used by imported URLs. Laravel's url() helper trims it.
+     */
+    public function absolutePublicPath(string $path): string
+    {
+        return rtrim(url('/'), '/').$this->encodedPublicPath($path);
+    }
+
+    public function encodedPublicPath(string $path): string
+    {
+        $path = rawurldecode(trim($path));
+        $segments = array_values(array_filter(explode('/', trim($path, '/')), static fn (string $segment): bool => $segment !== ''));
+
+        if ($segments === []) {
+            return '/';
+        }
+
+        $encoded = implode('/', array_map(
+            static fn (string $segment): string => preg_replace_callback(
+                '/%[0-9A-F]{2}/',
+                static fn (array $matches): string => strtolower($matches[0]),
+                rawurlencode($segment),
+            ) ?? rawurlencode($segment),
+            $segments,
+        ));
+
+        return '/'.$encoded.'/';
+    }
+
+    public function categoryUrl(int $categoryId, ?string $slug = null, ?string $locale = null): string
+    {
+        $encodedPath = $this->encodedPublicPath($this->categoryPath($categoryId, $locale ?: $this->locale()));
+
+        if ($encodedPath === '/') {
+            return route('store.index');
+        }
+
+        return $this->localizeUrl(rtrim(url('/'), '/').'/product-category'.rtrim($encodedPath, '/').'/', $locale);
+    }
+
+    public function brandUrl(string $slug, ?string $locale = null): string
+    {
+        $slug = $this->resolveBrandSlug($slug);
+
+        return $this->localizeUrl(rtrim(url('/'), '/').'/brand/'.rawurlencode($slug).'/', $locale);
+    }
+
+    /**
+     * Prefilled WhatsApp quote request URL for zero-priced / quote-only products.
+     * Uses the phone number configured in Store Settings (store_phone).
+     */
+    public function quoteUrl(string $name, ?string $sku = null, ?string $url = null, ?string $locale = null): string
+    {
+        $phone = '';
+        try {
+            $phone = trim((string) ($this->settings->current()['store_phone'] ?? ''));
+        } catch (\Throwable) {
+        }
+        $digits = preg_replace('/\D+/', '', $phone);
+        if (! is_string($digits) || $digits === '') {
+            return '';
+        }
+
+        $isEnglish = str_starts_with(strtolower((string) ($locale ?: $this->locale())), 'en');
+        $name = trim(strip_tags($name));
+        $lines = $isEnglish
+            ? ['Hello, I would like to request a quote for this product:', $name]
+            : ['مرحباً، أرغب بطلب تسعير للمنتج التالي:', $name];
+
+        if (is_string($sku) && trim($sku) !== '') {
+            $lines[] = ($isEnglish ? 'SKU: ' : 'رمز المنتج: ').trim($sku);
+        }
+        if (is_string($url) && trim($url) !== '') {
+            $lines[] = trim($url);
+        }
+
+        return 'https://wa.me/'.$digits.'?text='.rawurlencode(implode("\n", $lines));
+    }
+
+    private function localizeUrl(string $url, ?string $locale = null): string
+    {
+        $locale = $locale ?: $this->locale();
+        try {
+            $strategy = app(\App\Platform\Core\Seo\LocaleUrlStrategy::class);
+            if ($locale !== $strategy->defaultLocale()) {
+                return $strategy->withLocale($url, $locale);
+            }
+        } catch (\Throwable) {
+        }
+
+        return $url;
     }
 
     /** @param Collection<int, object> $rows @return Collection<int, array<string, mixed>> */
@@ -968,6 +1241,7 @@ final readonly class StorefrontCatalogService
                 'public_id' => (string) $category->public_id,
                 'name' => (string) $category->name,
                 'slug' => (string) $category->slug,
+                'url' => $this->categoryUrl((int) $category->id, (string) $category->slug),
             ])
             ->groupBy('product_id');
     }
@@ -978,18 +1252,10 @@ final readonly class StorefrontCatalogService
         $locale = $this->locale();
         $clothingCategoryIds = $this->clothingCategoryIds();
 
-        return $this->database->table('store_categories as category')
+        $rows = $this->database->table('store_categories as category')
             ->joinSub($this->categoryTranslationIds($locale), 'selected_translation', fn ($join) => $join->on('selected_translation.category_id', '=', 'category.id'))
             ->join('store_category_translations as translation', 'translation.id', '=', 'selected_translation.translation_id')
-            ->leftJoin('store_product_categories as link', 'link.category_id', '=', 'category.id')
-            ->leftJoin('store_products as product', function ($join): void {
-                $join->on('product.id', '=', 'link.product_id')
-                    ->where('product.status', '=', 'published')
-                    ->where('product.visibility', '=', 'public');
-            })
-            ->leftJoin('store_external_sellables as external', 'external.product_id', '=', 'product.id')
             ->where('category.status', 'active')
-            ->groupBy('category.id', 'category.public_id', 'category.parent_id', 'category.image_path', 'category.is_featured', 'category.position', 'translation.name', 'translation.slug', 'translation.description')
             ->orderByDesc('category.is_featured')
             ->orderBy('category.position')
             ->orderBy('translation.name')
@@ -1002,64 +1268,176 @@ final readonly class StorefrontCatalogService
                 'translation.name',
                 'translation.slug',
                 'translation.description',
-                $this->database->raw("COUNT(DISTINCT CASE WHEN external.id IS NULL AND product.type_code <> 'artwork' THEN product.id END) as products_count"),
-            ])
-            ->map(fn (object $category): array => [
-                'id' => (int) $category->id,
-                'public_id' => (string) $category->public_id,
-                'parent_id' => $category->parent_id === null ? null : (int) $category->parent_id,
-                'name' => (string) $category->name,
-                'slug' => (string) $category->slug,
-                'description' => $category->description,
-                'image_url' => $category->image_path ? $this->fileUrl('public', (string) $category->image_path) : null,
-                'is_featured' => (bool) $category->is_featured,
-                'products_count' => (int) $category->products_count,
-                'catalog_section' => in_array((int) $category->id, $clothingCategoryIds, true) ? 'clothing' : 'standard',
             ]);
+
+        $counts = [];
+        $countRows = $this->database->table('store_product_categories as link')
+            ->join('store_products as product', function ($join): void {
+                $join->on('product.id', '=', 'link.product_id')
+                    ->where('product.status', '=', 'published')
+                    ->where('product.visibility', '=', 'public')
+                    ->where('product.type_code', '!=', 'artwork');
+            })
+            ->whereNotExists(function ($external): void {
+                $external->selectRaw('1')
+                    ->from('store_external_sellables')
+                    ->whereColumn('store_external_sellables.product_id', 'product.id');
+            })
+            ->groupBy('link.category_id')
+            ->get(['link.category_id', $this->database->raw('COUNT(DISTINCT product.id) as products_count')]);
+        foreach ($countRows as $countRow) {
+            $counts[(int) $countRow->category_id] = (int) $countRow->products_count;
+        }
+
+        return $rows->map(fn (object $category): array => [
+            'id' => (int) $category->id,
+            'public_id' => (string) $category->public_id,
+            'parent_id' => $category->parent_id === null ? null : (int) $category->parent_id,
+            'name' => (string) $category->name,
+            'slug' => (string) $category->slug,
+            'description' => $category->description,
+            'image_url' => $category->image_path ? $this->fileUrl('public', (string) $category->image_path) : null,
+            'url' => $this->categoryUrl((int) $category->id, (string) $category->slug),
+            'is_featured' => (bool) $category->is_featured,
+            'products_count' => $counts[(int) $category->id] ?? 0,
+            'catalog_section' => in_array((int) $category->id, $clothingCategoryIds, true) ? 'clothing' : 'standard',
+        ]);
     }
 
     /** @return Collection<int, array<string, mixed>> */
-    private function brands(string $catalogSection = ''): Collection
+    public function allBrands(): Collection
     {
-        $query = $this->database->table('store_brands as brand')
-            ->leftJoin('store_products as product', function ($join): void {
-                $join->on('product.brand_id', '=', 'brand.id')
-                    ->where('product.status', '=', 'published')
-                    ->where('product.visibility', '=', 'public');
-            })
-            ->leftJoin('store_external_sellables as external', 'external.product_id', '=', 'product.id')
-            ->where('brand.status', 'active')
-            ->whereNull('external.id')
-            ->where('product.type_code', '!=', 'artwork');
-        $clothingCategoryIds = $this->clothingCategoryIds();
-        if ($catalogSection === 'clothing') {
-            if ($clothingCategoryIds === []) {
-                return collect();
-            }
-            $query->whereExists(function ($category) use ($clothingCategoryIds): void {
-                $category->selectRaw('1')->from('store_product_categories as clothing_link')
-                    ->whereColumn('clothing_link.product_id', 'product.id')
-                    ->whereIn('clothing_link.category_id', $clothingCategoryIds);
-            });
-        } elseif ($catalogSection === 'products' && $clothingCategoryIds !== []) {
-            $query->whereNotExists(function ($category) use ($clothingCategoryIds): void {
-                $category->selectRaw('1')->from('store_product_categories as clothing_link')
-                    ->whereColumn('clothing_link.product_id', 'product.id')
-                    ->whereIn('clothing_link.category_id', $clothingCategoryIds);
-            });
+        return $this->brands('');
+    }
+
+    private function clientProductBrandsReady(): bool
+    {
+        if ($this->clientProductBrandsReadyCache !== null) {
+            return $this->clientProductBrandsReadyCache;
         }
 
+        try {
+            return $this->clientProductBrandsReadyCache = Schema::hasTable('client_product_brands');
+        } catch (\Throwable) {
+            return $this->clientProductBrandsReadyCache = false;
+        }
+    }
+
+    /** @return array<int, int> */
+    private function brandProductCounts(): array
+    {
+        if ($this->brandCountCache !== null) {
+            return $this->brandCountCache;
+        }
+
+        $counts = [];
+        $base = $this->database->table('store_products as product')
+            ->where('product.status', 'published')
+            ->where('product.visibility', 'public')
+            ->where('product.type_code', '!=', 'artwork')
+            ->whereNotExists(function ($external): void {
+                $external->selectRaw('1')
+                    ->from('store_external_sellables')
+                    ->whereColumn('store_external_sellables.product_id', 'product.id');
+            });
+
+        foreach ((clone $base)->whereNotNull('product.brand_id')->get(['product.id', 'product.brand_id']) as $row) {
+            $counts[(int) $row->brand_id][(int) $row->id] = true;
+        }
+
+        if ($this->clientProductBrandsReady()) {
+            $pivotRows = (clone $base)
+                ->join('client_product_brands as link', 'link.product_id', '=', 'product.id')
+                ->get(['link.brand_id', 'product.id']);
+            foreach ($pivotRows as $row) {
+                $counts[(int) $row->brand_id][(int) $row->id] = true;
+            }
+        }
+
+        return $this->brandCountCache = array_map('count', $counts);
+    }
+
+    public function resolveBrandSlug(string $slug): string
+    {
+        $slug = strtolower(trim($slug));
+
+        return match ($slug) {
+            'kubert' => 'kuberit',
+            default => $slug,
+        };
+    }
+
+    public function categoryPath(int $categoryId, ?string $locale = null): string
+    {
+        $locale = $locale ?: app()->getLocale();
+        $cacheKey = $locale.':'.$categoryId;
+        if (isset($this->categoryPathCache[$cacheKey])) {
+            return $this->categoryPathCache[$cacheKey];
+        }
+
+        if ($this->categoryTreeCache === null) {
+            $rows = $this->database->table('store_categories')
+                ->orderBy('id')
+                ->get(['id', 'parent_id']);
+
+            $translations = $this->database->table('store_category_translations')
+                ->get(['category_id', 'locale', 'slug']);
+
+            $slugMap = [];
+            foreach ($translations as $translation) {
+                $slugMap[(int) $translation->category_id][(string) $translation->locale] = (string) $translation->slug;
+                if (! isset($slugMap[(int) $translation->category_id]['*'])) {
+                    $slugMap[(int) $translation->category_id]['*'] = (string) $translation->slug;
+                }
+            }
+
+            $tree = [];
+            foreach ($rows as $row) {
+                $slug = $slugMap[(int) $row->id][$locale] ?? $slugMap[(int) $row->id]['*'] ?? '';
+                $tree[(int) $row->id] = [
+                    'id' => (int) $row->id,
+                    'parent_id' => $row->parent_id === null ? null : (int) $row->parent_id,
+                    'slug' => (string) $slug,
+                ];
+            }
+            $this->categoryTreeCache = $tree;
+        }
+
+        $segments = [];
+        $seen = [];
+        $currentId = $categoryId;
+
+        while ($currentId > 0 && ! in_array($currentId, $seen, true)) {
+            $seen[] = $currentId;
+            $category = $this->categoryTreeCache[$currentId] ?? null;
+            if ($category === null) {
+                break;
+            }
+            if ($category['slug'] !== '') {
+                $segments[] = $category['slug'];
+            }
+            $currentId = $category['parent_id'] ?: 0;
+        }
+
+        return $this->categoryPathCache[$cacheKey] = implode('/', array_reverse($segments));
+    }
+
+    private function brands(string $catalogSection = ''): Collection
+    {
+        $brandCounts = $this->brandProductCounts();
+        $query = $this->database->table('store_brands as brand')
+            ->where('brand.status', 'active');
+
         return $query
-            ->groupBy('brand.id', 'brand.public_id', 'brand.name', 'brand.slug', 'brand.description', 'brand.logo_path', 'brand.position')
             ->orderBy('brand.position')
             ->orderBy('brand.name')
             ->get([
+                'brand.id',
                 'brand.public_id',
                 'brand.name',
                 'brand.slug',
                 'brand.description',
                 'brand.logo_path',
-                $this->database->raw("COUNT(DISTINCT CASE WHEN external.id IS NULL AND product.type_code <> 'artwork' THEN product.id END) as products_count"),
             ])
             ->map(fn (object $brand): array => [
                 'public_id' => (string) $brand->public_id,
@@ -1067,7 +1445,8 @@ final readonly class StorefrontCatalogService
                 'slug' => (string) $brand->slug,
                 'description' => $brand->description,
                 'logo_url' => $brand->logo_path ? $this->fileUrl('public', (string) $brand->logo_path) : null,
-                'products_count' => (int) $brand->products_count,
+                'url' => $this->brandUrl((string) $brand->slug),
+                'products_count' => $brandCounts[(int) $brand->id] ?? 0,
             ]);
     }
 
@@ -1180,7 +1559,13 @@ final readonly class StorefrontCatalogService
         }
 
         $items = collect();
-        $page = $this->browse(['q' => '', 'per_page' => 48, 'type_code' => $typeCode]);
+        $page = $this->browse([
+            'q' => '',
+            'per_page' => max(1, $slugs->count()),
+            'type_code' => $typeCode,
+            'slugs' => $slugs->all(),
+            'without_count' => true,
+        ], includeFacets: false);
         foreach ($slugs as $slug) {
             $match = $page['products']->getCollection()->firstWhere('slug', $slug);
             if ($match !== null) {
@@ -1235,6 +1620,10 @@ final readonly class StorefrontCatalogService
 
     private function catalogReady(): bool
     {
+        if ($this->catalogReadyCache !== null) {
+            return $this->catalogReadyCache;
+        }
+
         foreach ([
             'store_products',
             'store_product_translations',
@@ -1256,11 +1645,11 @@ final readonly class StorefrontCatalogService
             'store_attribute_option_translations',
         ] as $table) {
             if (! Schema::hasTable($table)) {
-                return false;
+                return $this->catalogReadyCache = false;
             }
         }
 
-        return true;
+        return $this->catalogReadyCache = true;
     }
 
     /** @return array<string, mixed>|null */
@@ -1318,6 +1707,10 @@ final readonly class StorefrontCatalogService
 
     private function artworkCatalogReady(): bool
     {
-        return Schema::hasTable('store_artwork_details') && Schema::hasTable('store_artwork_authenticity');
+        if ($this->artworkCatalogReadyCache !== null) {
+            return $this->artworkCatalogReadyCache;
+        }
+
+        return $this->artworkCatalogReadyCache = Schema::hasTable('store_artwork_details') && Schema::hasTable('store_artwork_authenticity');
     }
 }

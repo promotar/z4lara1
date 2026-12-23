@@ -461,62 +461,61 @@
                         </div>
 
                         <div data-media-panel="library" hidden>
-                            @if (! empty($mediaLibrary))
-                                <div class="media-library-layout">
-                                    <div class="media-library-grid">
-                                        @foreach ($mediaLibrary as $media)
-                                            <button
-                                                type="button"
-                                                class="media-library-item"
-                                                data-preview-media="{{ $media['url'] }}"
-                                                data-media-alt="{{ $media['metadata']['alt_text'] ?? '' }}"
-                                                data-media-title="{{ $media['metadata']['title'] ?? '' }}"
-                                                data-media-caption="{{ $media['metadata']['caption'] ?? '' }}"
-                                                data-media-description="{{ $media['metadata']['description'] ?? '' }}"
-                                            >
-                                                <img src="{{ $media['url'] }}" alt="{{ $media['metadata']['alt_text'] ?: 'Media image' }}">
-                                            </button>
-                                        @endforeach
+                            <div style="margin-bottom: 1rem;">
+                                <input
+                                    type="search"
+                                    data-media-search
+                                    autocomplete="off"
+                                    placeholder="{{ $translate('Search media') }}"
+                                    style="width: 100%; border: 1px solid #d1d5db; border-radius: 0.375rem; padding: 0.5rem 0.75rem;"
+                                >
+                            </div>
+
+                            <p class="text-sm text-gray-600" data-media-loading hidden>{{ $translate('Loading...') }}</p>
+                            <p class="text-sm text-gray-600" data-media-empty hidden>{{ $translate('No images are available in the media library yet.') }}</p>
+
+                            <div class="media-library-layout" data-media-library-layout>
+                                <div class="media-library-grid" data-media-library-grid></div>
+
+                                <form method="POST" action="{{ route('admin.settings.media.update') }}" class="media-details" data-media-details hidden>
+                                    @csrf
+                                    @method('PATCH')
+
+                                    <input type="hidden" name="media_url" value="" data-media-url-input>
+
+                                    <div class="media-details-preview">
+                                        <img src="" alt="" data-media-details-image>
                                     </div>
 
-                                    <form method="POST" action="{{ route('admin.settings.media.update') }}" class="media-details" data-media-details hidden>
-                                        @csrf
-                                        @method('PATCH')
+                                    <label class="media-details-field">
+                                        <span>{{ $translate('Alternative Text') }}</span>
+                                        <textarea name="alt_text" rows="2" data-media-alt-input></textarea>
+                                    </label>
 
-                                        <input type="hidden" name="media_url" value="" data-media-url-input>
+                                    <label class="media-details-field">
+                                        <span>{{ $translate('Title') }}</span>
+                                        <input type="text" name="title" data-media-title-input>
+                                    </label>
 
-                                        <div class="media-details-preview">
-                                            <img src="" alt="" data-media-details-image>
-                                        </div>
+                                    <label class="media-details-field">
+                                        <span>{{ $translate('Caption') }}</span>
+                                        <textarea name="caption" rows="2" data-media-caption-input></textarea>
+                                    </label>
 
-                                        <label class="media-details-field">
-                                            <span>{{ $translate('Alternative Text') }}</span>
-                                            <textarea name="alt_text" rows="2" data-media-alt-input></textarea>
-                                        </label>
+                                    <label class="media-details-field">
+                                        <span>{{ $translate('Description') }}</span>
+                                        <textarea name="description" rows="3" data-media-description-input></textarea>
+                                    </label>
 
-                                        <label class="media-details-field">
-                                            <span>{{ $translate('Title') }}</span>
-                                            <input type="text" name="title" data-media-title-input>
-                                        </label>
+                                    <div class="media-details-actions">
+                                        <x-primary-button>{{ $translate('Save SEO') }}</x-primary-button>
+                                    </div>
+                                </form>
+                            </div>
 
-                                        <label class="media-details-field">
-                                            <span>{{ $translate('Caption') }}</span>
-                                            <textarea name="caption" rows="2" data-media-caption-input></textarea>
-                                        </label>
-
-                                        <label class="media-details-field">
-                                            <span>{{ $translate('Description') }}</span>
-                                            <textarea name="description" rows="3" data-media-description-input></textarea>
-                                        </label>
-
-                                        <div class="media-details-actions">
-                                            <x-primary-button>{{ $translate('Save SEO') }}</x-primary-button>
-                                        </div>
-                                    </form>
-                                </div>
-                            @else
-                                <p class="text-sm text-gray-600">{{ $translate('No images are available in the media library yet.') }}</p>
-                            @endif
+                            <div style="margin-top: 1rem; text-align: center;" data-media-more-wrap hidden>
+                                <button type="button" class="media-button" data-media-load-more>{{ $translate('Load more') }}</button>
+                            </div>
                         </div>
                     </div>
 
@@ -546,12 +545,27 @@
             const mediaDescriptionInput = document.querySelector('[data-media-description-input]');
             const mediaTabs = Array.from(document.querySelectorAll('[data-media-tab]'));
             const mediaPanels = Array.from(document.querySelectorAll('[data-media-panel]'));
+            const mediaGrid = document.querySelector('[data-media-library-grid]');
+            const mediaSearch = document.querySelector('[data-media-search]');
+            const mediaLoading = document.querySelector('[data-media-loading]');
+            const mediaEmpty = document.querySelector('[data-media-empty]');
+            const mediaMoreWrap = document.querySelector('[data-media-more-wrap]');
+            const mediaLoadMore = document.querySelector('[data-media-load-more]');
+            const mediaLibraryUrl = @json(route('admin.settings.media-library'));
             const mediaCopy = {
                 choosePrefix: @json($translate('Choose a')),
                 setAsPrefix: @json($translate('Set as')),
+                loadError: @json($translate('Failed to load media.')),
+                empty: @json($translate('No images are available in the media library yet.')),
             };
             let activeMediaKey = null;
             let selectedMediaUrl = null;
+            let mediaNextPage = 1;
+            let mediaLoaded = false;
+            let mediaLoadingNow = false;
+            let mediaQuery = '';
+            let mediaSearchTimer = null;
+            let mediaAbortController = null;
 
             const activateTab = (activeKey) => {
                 tabs.forEach((tab) => {
@@ -688,23 +702,111 @@
                 });
             }
 
-            const openMediaModal = (mediaKey, label) => {
-                activeMediaKey = mediaKey;
-                selectedMediaUrl = null;
-                mediaModalTitle.textContent = `${mediaCopy.choosePrefix} ${label}`;
-                mediaSetButton.textContent = `${mediaCopy.setAsPrefix} ${label}`;
-                mediaSetButton.disabled = true;
-                mediaDetails.hidden = true;
-                document.querySelectorAll('[data-preview-media]').forEach((button) => button.classList.remove('is-selected'));
-                document.body.style.overflow = 'hidden';
-                mediaModal.hidden = false;
+            const renderMediaItems = (items) => {
+                items.forEach((media) => {
+                    const metadata = media.metadata || {};
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'media-library-item';
+                    button.dataset.previewMedia = media.url || '';
+                    button.dataset.mediaAlt = metadata.alt_text || '';
+                    button.dataset.mediaTitle = metadata.title || '';
+                    button.dataset.mediaCaption = metadata.caption || '';
+                    button.dataset.mediaDescription = metadata.description || '';
+
+                    const image = document.createElement('img');
+                    image.src = media.url || '';
+                    image.alt = button.dataset.mediaAlt || 'Media image';
+                    image.loading = 'lazy';
+                    image.decoding = 'async';
+                    button.appendChild(image);
+                    mediaGrid.appendChild(button);
+                });
             };
 
-            const closeMediaModal = () => {
-                mediaModal.hidden = true;
-                activeMediaKey = null;
-                selectedMediaUrl = null;
-                document.body.style.overflow = '';
+            const loadMediaLibrary = async (reset = false) => {
+                if (reset) {
+                    mediaNextPage = 1;
+                    mediaLoaded = false;
+                    mediaGrid.innerHTML = '';
+                    mediaDetails.hidden = true;
+                    selectedMediaUrl = null;
+                    mediaSetButton.disabled = true;
+                    mediaEmpty.hidden = true;
+                    mediaMoreWrap.hidden = true;
+                } else if (mediaLoadingNow || !mediaNextPage) {
+                    return;
+                }
+
+                if (mediaAbortController) {
+                    mediaAbortController.abort();
+                }
+
+                const controller = new AbortController();
+                mediaAbortController = controller;
+                mediaLoadingNow = true;
+                mediaLoading.hidden = false;
+                mediaEmpty.hidden = true;
+                mediaMoreWrap.hidden = true;
+
+                const requestedPage = mediaNextPage;
+                const url = new URL(mediaLibraryUrl, window.location.origin);
+                url.searchParams.set('page', String(requestedPage));
+                url.searchParams.set('per_page', '60');
+
+                if (mediaQuery !== '') {
+                    url.searchParams.set('search', mediaQuery);
+                }
+
+                try {
+                    const response = await fetch(url.toString(), {
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        credentials: 'same-origin',
+                        signal: controller.signal,
+                    });
+
+                    if (! response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    renderMediaItems(Array.isArray(data.items) ? data.items : []);
+                    mediaLoaded = true;
+                    mediaNextPage = data.next_page || null;
+                    mediaEmpty.hidden = mediaGrid.querySelector('.media-library-item') !== null;
+                    mediaMoreWrap.hidden = ! mediaNextPage;
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        mediaEmpty.textContent = mediaCopy.loadError;
+                        mediaEmpty.hidden = false;
+                    }
+                } finally {
+                    if (mediaAbortController === controller) {
+                        mediaAbortController = null;
+                        mediaLoadingNow = false;
+                        mediaLoading.hidden = true;
+                    }
+                }
+            };
+
+            const selectMediaButton = (button) => {
+                selectedMediaUrl = button.dataset.previewMedia;
+
+                mediaGrid.querySelectorAll('.media-library-item').forEach((item) => item.classList.remove('is-selected'));
+                button.classList.add('is-selected');
+
+                mediaUrlInput.value = selectedMediaUrl;
+                mediaDetailsImage.src = selectedMediaUrl;
+                mediaDetailsImage.alt = button.dataset.mediaAlt || '';
+                mediaAltInput.value = button.dataset.mediaAlt || '';
+                mediaTitleInput.value = button.dataset.mediaTitle || '';
+                mediaCaptionInput.value = button.dataset.mediaCaption || '';
+                mediaDescriptionInput.value = button.dataset.mediaDescription || '';
+                mediaSetButton.disabled = false;
+                mediaDetails.hidden = false;
             };
 
             const activateMediaTab = (activeKey) => {
@@ -715,6 +817,44 @@
                 mediaPanels.forEach((panel) => {
                     panel.hidden = panel.dataset.mediaPanel !== activeKey;
                 });
+
+                if (activeKey === 'library' && ! mediaLoaded && ! mediaLoadingNow) {
+                    loadMediaLibrary(true);
+                }
+            };
+
+            const openMediaModal = (mediaKey, label) => {
+                activeMediaKey = mediaKey;
+                selectedMediaUrl = null;
+                mediaModalTitle.textContent = `${mediaCopy.choosePrefix} ${label}`;
+                mediaSetButton.textContent = `${mediaCopy.setAsPrefix} ${label}`;
+                mediaSetButton.disabled = true;
+                mediaDetails.hidden = true;
+                mediaGrid.innerHTML = '';
+                mediaEmpty.hidden = true;
+                mediaMoreWrap.hidden = true;
+                mediaSearch.value = '';
+                mediaQuery = '';
+                mediaNextPage = 1;
+                mediaLoaded = false;
+
+                if (mediaAbortController) {
+                    mediaAbortController.abort();
+                    mediaAbortController = null;
+                }
+
+                mediaLoadingNow = false;
+                mediaLoading.hidden = true;
+                activateMediaTab('upload');
+                document.body.style.overflow = 'hidden';
+                mediaModal.hidden = false;
+            };
+
+            const closeMediaModal = () => {
+                mediaModal.hidden = true;
+                activeMediaKey = null;
+                selectedMediaUrl = null;
+                document.body.style.overflow = '';
             };
 
             document.querySelectorAll('[data-open-media]').forEach((button) => {
@@ -733,6 +873,28 @@
 
             mediaTabs.forEach((tab) => {
                 tab.addEventListener('click', () => activateMediaTab(tab.dataset.mediaTab));
+            });
+
+            if (mediaSearch) {
+                mediaSearch.addEventListener('input', () => {
+                    clearTimeout(mediaSearchTimer);
+                    mediaSearchTimer = setTimeout(() => {
+                        mediaQuery = mediaSearch.value.trim();
+                        loadMediaLibrary(true);
+                    }, 300);
+                });
+            }
+
+            if (mediaLoadMore) {
+                mediaLoadMore.addEventListener('click', () => loadMediaLibrary(false));
+            }
+
+            mediaGrid.addEventListener('click', (event) => {
+                const button = event.target.closest('.media-library-item');
+
+                if (button && mediaGrid.contains(button)) {
+                    selectMediaButton(button);
+                }
             });
 
             document.querySelectorAll('[data-remove-media]').forEach((button) => {
@@ -760,25 +922,6 @@
                 if (fileInput) {
                     fileInput.click();
                 }
-            });
-
-            document.querySelectorAll('[data-preview-media]').forEach((button) => {
-                button.addEventListener('click', () => {
-                    selectedMediaUrl = button.dataset.previewMedia;
-
-                    document.querySelectorAll('[data-preview-media]').forEach((item) => item.classList.remove('is-selected'));
-                    button.classList.add('is-selected');
-
-                    mediaUrlInput.value = selectedMediaUrl;
-                    mediaDetailsImage.src = selectedMediaUrl;
-                    mediaDetailsImage.alt = button.dataset.mediaAlt || '';
-                    mediaAltInput.value = button.dataset.mediaAlt || '';
-                    mediaTitleInput.value = button.dataset.mediaTitle || '';
-                    mediaCaptionInput.value = button.dataset.mediaCaption || '';
-                    mediaDescriptionInput.value = button.dataset.mediaDescription || '';
-                    mediaSetButton.disabled = false;
-                    mediaDetails.hidden = false;
-                });
             });
 
             mediaSetButton.addEventListener('click', () => {

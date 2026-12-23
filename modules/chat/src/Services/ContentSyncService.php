@@ -423,12 +423,16 @@ final class ContentSyncService
     private function productUrl(string $slug, string $locale, string $defaultLocale): string
     {
         try {
-            $url = route('store.products.show', $slug);
+            $catalog = app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class);
+            $url = $catalog->productUrlBySlug($slug, $locale);
         } catch (Throwable) {
-            $url = url('/store/products/'.$slug);
+            $url = rtrim((string) url('/'), '/').'/shop/products/'.rawurlencode($slug).'/';
+            if ($locale !== $defaultLocale) {
+                $url .= '?lang='.$locale;
+            }
         }
 
-        return $locale !== $defaultLocale ? $url.'?lang='.$locale : $url;
+        return $url;
     }
 
     private function artworkUrl(string $permalink, string $defaultLocale): string

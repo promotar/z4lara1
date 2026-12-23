@@ -1,12 +1,12 @@
 {
-    "name": "SEO",
+    "name": "SEO & Visitor Analytics",
     "slug": "seo",
     "identifier": "z4lava.seo",
-    "version": "2.5.0",
+    "version": "3.0.3",
     "type": "feature",
     "status": "stable",
     "default_state": "installed_inactive",
-    "description": "Essential SEO management: dashboard, settings, sitemap, redirects, content audit and header snippets (verification/tracking code per page or site-wide).",
+    "description": "Unified SEO and visitor analytics suite: SEO control center (settings, per-module templates, sitemap, schema templates, redirects, content audit, header snippets), first-party visitor analytics with an interactive curved traffic chart, and Google Business Profile publishing with OAuth, multi-location publishing, automatic post publishing and a bilingual setup guide.",
     "author": "z4lava",
     "provider": "Modules\\Seo\\SeoServiceProvider",
     "provider_file": "src/SeoServiceProvider.php",
@@ -24,13 +24,12 @@
     "routes": {
         "admin": {
             "file": "routes/admin.php",
-            "prefix": "admin/plugins/seo",
-            "name": "admin.plugins.seo.",
+            "prefix": "admin/plugins",
+            "name": "admin.plugins.",
             "middleware": [
                 "web",
                 "auth",
-                "staff",
-                "permission:seo.view"
+                "staff"
             ],
             "methods": [
                 "GET",
@@ -39,6 +38,12 @@
                 "PATCH",
                 "PUT",
                 "DELETE"
+            ],
+            "owned_paths": [
+                "/admin/plugins/seo",
+                "/admin/plugins/seo/*",
+                "/admin/plugins/analytics",
+                "/admin/plugins/analytics/*"
             ]
         },
         "web": {
@@ -70,111 +75,76 @@
         {
             "name": "seo.audit",
             "description": "Run and review the content SEO audit."
-        }
+        },
+        {
+            "name": "analytics.manage",
+            "description": "View visitor analytics, configure Google Business publishing, update tracking settings and export visit reports."
+        },
+        "route.admin.plugins.analytics.index",
+        "route.admin.plugins.analytics.settings.update",
+        "route.admin.plugins.analytics.export",
+        "route.admin.plugins.analytics.gbp.index",
+        "route.admin.plugins.analytics.gbp.settings.update",
+        "route.admin.plugins.analytics.gbp.connect",
+        "route.admin.plugins.analytics.gbp.callback",
+        "route.admin.plugins.analytics.gbp.disconnect",
+        "route.admin.plugins.analytics.gbp.accounts",
+        "route.admin.plugins.analytics.gbp.locations",
+        "route.admin.plugins.analytics.gbp.publish",
+        "route.admin.plugins.analytics.gbp.guide",
+        "route.admin.plugins.analytics.gbp.guide.image",
+        "route.admin.plugins.analytics.gbp.locations.store",
+        "route.admin.plugins.analytics.gbp.locations.toggle",
+        "route.admin.plugins.analytics.gbp.locations.destroy"
     ],
     "menus": [
         {
             "key": "seo.admin",
-            "name": "SEO",
+            "name": "SEO & Analytics",
             "location": "admin",
-            "description": "Central SEO management.",
+            "description": "SEO, visitor analytics and Google Business publishing.",
             "source": "plugin",
             "sort_order": 90,
             "items": [
                 {
-                    "title": "SEO Dashboard",
-                    "label": "SEO Dashboard",
+                    "title": "SEO",
+                    "label": "SEO",
                     "type": "route",
                     "route": "admin.plugins.seo.dashboard",
-                    "icon": "S",
                     "permission": "seo.view",
-                    "admin_group": "SEO",
+                    "icon": "S",
+                    "admin_group": "SEO & Analytics",
                     "admin_sort_order": 10,
                     "sort_order": 1
                 },
                 {
-                    "title": "SEO Settings",
-                    "label": "SEO Settings",
+                    "title": "Analytics",
+                    "label": "Analytics",
                     "type": "route",
-                    "route": "admin.plugins.seo.settings.edit",
-                    "icon": "G",
-                    "permission": "seo.settings",
-                    "admin_group": "SEO",
+                    "route": "admin.plugins.analytics.index",
+                    "permission": "analytics.manage",
+                    "icon": "A",
+                    "admin_group": "SEO & Analytics",
                     "admin_sort_order": 20,
                     "sort_order": 2
                 },
                 {
-                    "title": "Modules",
-                    "label": "Modules",
+                    "title": "Google Business",
+                    "label": "Google Business",
                     "type": "route",
-                    "route": "admin.plugins.seo.modules.index",
-                    "icon": "M",
-                    "permission": "seo.settings",
-                    "admin_group": "SEO",
-                    "admin_sort_order": 25,
-                    "sort_order": 3
-                },
-                {
-                    "title": "Schema Templates",
-                    "label": "Schema Templates",
-                    "type": "route",
-                    "route": "admin.plugins.seo.schemas.index",
-                    "icon": "J",
-                    "permission": "seo.settings",
-                    "admin_group": "SEO",
-                    "admin_sort_order": 28,
-                    "sort_order": 4
-                },
-                {
-                    "title": "Sitemap",
-                    "label": "Sitemap",
-                    "type": "route",
-                    "route": "admin.plugins.seo.sitemap.index",
-                    "icon": "P",
-                    "permission": "seo.sitemap",
-                    "admin_group": "SEO",
+                    "route": "admin.plugins.analytics.gbp.index",
+                    "permission": "analytics.manage",
+                    "icon": "G",
+                    "admin_group": "SEO & Analytics",
                     "admin_sort_order": 30,
-                    "sort_order": 5
-                },
-                {
-                    "title": "Redirects",
-                    "label": "Redirects",
-                    "type": "route",
-                    "route": "admin.plugins.seo.redirects.index",
-                    "icon": "R",
-                    "permission": "seo.redirects",
-                    "admin_group": "SEO",
-                    "admin_sort_order": 40,
-                    "sort_order": 6
-                },
-                {
-                    "title": "SEO Audit",
-                    "label": "SEO Audit",
-                    "type": "route",
-                    "route": "admin.plugins.seo.audit.index",
-                    "icon": "A",
-                    "permission": "seo.audit",
-                    "admin_group": "SEO",
-                    "admin_sort_order": 50,
-                    "sort_order": 7
-                },
-                {
-                    "title": "Header Snippets",
-                    "label": "Header Snippets",
-                    "type": "route",
-                    "route": "admin.plugins.seo.header-snippets.index",
-                    "icon": "H",
-                    "permission": "seo.settings",
-                    "admin_group": "SEO",
-                    "admin_sort_order": 35,
-                    "sort_order": 8
+                    "sort_order": 3
                 }
             ]
         }
     ],
     "settings": {
-        "label": "SEO Settings",
-        "route": "admin.plugins.seo.settings.edit"
+        "label": "SEO & Visitor Analytics Settings",
+        "route": "admin.plugins.seo.dashboard"
     },
     "seo": {
         "enabled": true,
@@ -216,10 +186,6 @@
         }
     },
     "migrations": "database/migrations",
-    "migration_ownership": {
-        "table_prefix": "seo_",
-        "core_tables_modified": false
-    },
     "lifecycle": {
         "file": "src/SeoLifecycle.php",
         "install": "Modules\\Seo\\SeoLifecycle@install",
@@ -230,6 +196,13 @@
     },
     "uninstall": {
         "tables": [
+            "analytics_gbp_locations",
+            "analytics_gbp_publications",
+            "analytics_gbp_settings",
+            "analytics_geo_cache",
+            "analytics_pageviews",
+            "analytics_settings",
+            "analytics_visitors",
             "seo_audit_issues",
             "seo_audit_runs",
             "seo_header_snippets",
@@ -248,7 +221,8 @@
         "records": [],
         "columns": [],
         "operation_target_prefixes": [
-            "seo."
+            "seo.",
+            "analytics."
         ]
     },
     "docs": "docs/plugin.md",
@@ -256,10 +230,15 @@
         "source": "resources/assets",
         "admin": {
             "styles": [
-                "header-snippets.css"
+                "header-snippets.css",
+                "admin.css",
+                "gbp.css",
+                "seo-center.css"
             ],
             "scripts": [
-                "header-snippets.js"
+                "header-snippets.js",
+                "admin.js",
+                "gbp.js"
             ]
         },
         "frontend": {
@@ -270,5 +249,29 @@
             "styles": [],
             "scripts": []
         }
+    },
+    "route_ownership": {
+        "admin": [
+            "/admin/plugins/seo",
+            "/admin/plugins/seo/*",
+            "/admin/plugins/analytics",
+            "/admin/plugins/analytics/*"
+        ]
+    },
+    "functions": {
+        "analytics.track": {
+            "description": "Record a first-party page view for a public HTML request."
+        }
+    },
+    "hooks": {
+        "analytics.recorded": {
+            "type": "action",
+            "description": "Fires after a visit record is stored, with the analytics pageview row."
+        }
+    },
+    "data_policy": {
+        "keep_data_on_deactivate": true,
+        "keep_data_on_uninstall": false,
+        "purge_requires_explicit_request": true
     }
 }

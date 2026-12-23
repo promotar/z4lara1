@@ -3,6 +3,7 @@
 namespace Modules\PageBuilder\Seo;
 
 use App\Platform\Core\Seo\SitemapContributor;
+use App\Platform\Core\Services\SettingsRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -21,6 +22,13 @@ final class PageSitemapContributor implements SitemapContributor
             $columns[] = 'published_at';
         }
 
+        $frontSetting = '';
+        try {
+            $frontSetting = (string) (app(SettingsRepository::class)->values()['front_page.front_page'] ?? '');
+        } catch (\Throwable) {
+        }
+        $frontSlug = str_starts_with($frontSetting, 'platform-page:') ? substr($frontSetting, strlen('platform-page:')) : '';
+
         $pages = DB::table('platform_pages')
             ->where('content_type', 'page')
             ->where('status', 'published')
@@ -30,17 +38,28 @@ final class PageSitemapContributor implements SitemapContributor
         foreach ($pages as $page) {
             $slug = trim((string) ($page->slug ?? ''));
 
-            if ($slug === '') {
+            if ($slug === '' || $slug === $frontSlug || $slug === 'store' || $slug === 'home') {
                 continue;
             }
 
-            $url = route('pages.show', ['slug' => $slug], false);
+            $loc = rtrim(route('pages.show', ['slug' => $slug]), '/').'/';
+            try {
+                $registryRows = app(\App\Platform\Client\UrlRegistry::class)->activeFor('page', (int) $page->id);
+                if ($registryRows !== []) {
+                    $registered = app(\App\Platform\Client\UrlRegistry::class)->normalize((string) $registryRows[0]->path);
+                    if ($registered !== '/'.$slug) {
+                        $public = app(\App\Platform\Client\UrlRegistry::class)->publicPath($registered);
+                        $loc = rtrim(url($public), '/').'/';
+                    }
+                }
+            } catch (\Throwable) {
+            }
 
             yield [
-                'loc' => route('pages.show', ['slug' => $slug]),
+                'loc' => $loc,
                 'lastmod' => ($page->updated_at ?? $page->published_at ?? null) ? (string) ($page->updated_at ?? $page->published_at) : null,
                 'changefreq' => 'weekly',
-                'priority' => $slug === 'home' ? '1.0' : '0.7',
+                'priority' => '0.7',
             ];
         }
     }

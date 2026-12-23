@@ -202,13 +202,13 @@
                             <dl class="z4-account-totals">
                                 <div><dt>{{ __('store::ui.subtotal') }}</dt><dd>{{ $money($order->subtotal_minor) }}</dd></div>
                                 <div><dt>{{ $order->coupon_code ? __('store::ui.store_auto_0b7b834704', ['code' => $order->coupon_code]) : __('store::ui.store_auto_104d9898c0') }}</dt><dd>{{ $money($order->discount_minor) }}</dd></div>
-                                <div><dt>{{ __('store::ui.delivery') }}</dt><dd>{{ $money($order->shipping_minor) }}</dd></div>
+                                <div hidden><dt>{{ __('store::ui.delivery') }}</dt><dd>{{ $money($order->shipping_minor) }}</dd></div>
                                 <div class="is-total"><dt>{{ __('store::ui.total') }}</dt><dd>{{ $money($order->total_minor) }}</dd></div>
                             </dl>
                         </section>
 
                         <aside class="z4-account-detail-aside">
-                            <section class="z4-account-section"><h2>{{ __('store::ui.delivery-address') }}</h2><address>{{ $deliveryAddress->implode(', ') }}</address><p>{{ $order->customer_phone }}</p>@if($order->shipping_zone_name)<p>Delivery zone: {{ $order->shipping_zone_name }}</p>@endif</section>
+                            <section class="z4-account-section"><h2>{{ str_starts_with(strtolower((string) app()->getLocale()), 'en') ? 'Address' : 'العنوان' }}</h2><address>{{ $deliveryAddress->implode(', ') }}</address><p>{{ $order->customer_phone }}</p></section>
                             @if($shipmentDetails->isNotEmpty())
                                 <section class="z4-account-section z4-account-shipment-information">
                                     <h2>{{ __('store::ui.shipping-information') }}</h2>
@@ -237,7 +237,7 @@
                                     <p>{{ __('store::ui.shipment-details-will-appear-here-once-they-are-provided-by-') }}</p>
                                 </section>
                             @endif
-                            <section class="z4-account-section"><h2>{{ __('store::ui.payment') }}</h2><p><strong>{{ __('store::ui.cash-on-delivery') }}</strong></p><p>{{ $paymentStatus }}</p></section>
+                            <section class="z4-account-section" hidden><h2>{{ __('store::ui.payment') }}</h2><p><strong>{{ __('store::ui.cash-on-delivery') }}</strong></p><p>{{ $paymentStatus }}</p></section>
                             <section class="z4-account-section z4-account-actions">
                                 <form method="post" action="{{ route('store.account.orders.reorder', $order->public_id) }}">@csrf<button class="z4-account-primary-button">{{ __('store::ui.reorder-with-current-prices') }}</button></form>
                                 @if($invoice_available)<a class="z4-account-secondary-button" href="{{ route('store.account.orders.invoice', $order->public_id) }}">{{ __('store::ui.download-invoice') }}</a>@else<p>{{ __('store::ui.invoice-is-not-available-for-this-order') }}</p>@endif

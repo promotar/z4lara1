@@ -2,20 +2,22 @@
     $variantId = (string) $product['variant_public_id'];
     $capacity = $cartCapacities[$variantId] ?? [
         'cart_quantity' => 0,
-        'maximum_quantity' => $product['available_quantity'] ?? 99,
-        'remaining_quantity' => $product['available_quantity'] ?? 99,
+        'maximum_quantity' => $product['available_quantity'] ?? 10000,
+        'remaining_quantity' => $product['available_quantity'] ?? 10000,
         'at_limit' => false,
         'can_add' => $product['available'],
     ];
-    $detailUrl = $product['detail_url'] ?? route('store.products.show', $product['slug']);
+    $detailUrl = $product['detail_url'] ?? app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlBySlug((string) $product['slug']);
     $isExhibitionArtwork = ($product['source_owner'] ?? null) === 'exhibitions';
+    $isEnglish = str_starts_with(strtolower((string) app()->getLocale()), 'en');
+    $isQuotePrice = ((int) ($product['price_minor'] ?? 0)) <= 0;
 @endphp
 
 <article class="z4sf-product-card" data-store-catalog-product="{{ $product['public_id'] }}">
     <a
         class="z4sf-product-card__media"
         href="{{ $detailUrl }}"
-        @unless($isExhibitionArtwork)data-store-quick-view="{{ route('store.products.quick-view', $product['slug']) }}"@endunless
+        @unless($isExhibitionArtwork)data-store-quick-view="{{ app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productQuickViewUrl((string) $product['slug']) }}"@endunless
         aria-label="{{ $isExhibitionArtwork ? __('store::ui.store_auto_17ec860418', ['product' => $product['name']]) : __('store::ui.store_auto_e87559b203', ['product' => $product['name']]) }}"
     >
         @if ($product['image'])
@@ -34,9 +36,9 @@
     <div class="z4sf-product-card__body">
         <div class="z4sf-product-card__meta">
             @if ($product['brand_name'])
-                <a href="{{ route('store.brands.show', $product['brand_slug']) }}">{{ $product['brand_name'] }}</a>
+                <a href="{{ app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->brandUrl($product['brand_slug']) }}">{{ $product['brand_name'] }}</a>
             @elseif ($product['categories']->isNotEmpty())
-                <a href="{{ route('store.categories.show', $product['categories']->first()['slug']) }}">{{ $product['categories']->first()['name'] }}</a>
+                <a href="{{ $product['categories']->first()['url'] ?? route('store.categories.show', $product['categories']->first()['slug']) }}">{{ $product['categories']->first()['name'] }}</a>
             @else
                 <span>{{ __('store::ui.store_auto_fdb0c388de') }}</span>
             @endif
@@ -51,13 +53,15 @@
 
         <div class="z4sf-product-card__footer">
             <div class="z4sf-price">
-                <strong>{{ $product['price_formatted'] }}</strong>
-                @if ($product['on_sale'] && $product['regular_price_formatted'])
-                    <del>{{ $product['regular_price_formatted'] }}</del>
-                @endif
-                @if($product['prices_include_tax'] ?? false)
-                    <small class="z4sf-tax-included">{{ __('store::ui.store_auto_f4a0d7cb0c') }}</small>
-                @endif
+                <strong>{{ $isQuotePrice ? ($isEnglish ? 'Price on request' : 'السعر عند الطلب') : $product['price_formatted'] }}</strong>
+                @unless ($isQuotePrice)
+                    @if ($product['on_sale'] && $product['regular_price_formatted'])
+                        <del>{{ $product['regular_price_formatted'] }}</del>
+                    @endif
+                    @if($product['prices_include_tax'] ?? false)
+                        <small class="z4sf-tax-included">{{ __('store::ui.store_auto_f4a0d7cb0c') }}</small>
+                    @endif
+                @endunless
             </div>
         </div>
 

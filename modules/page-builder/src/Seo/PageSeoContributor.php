@@ -41,6 +41,14 @@ final class PageSeoContributor implements SeoContributor
                 ? url('/')
                 : route('pages.show', ['slug' => (string) $page->slug]);
 
+            try {
+                $localeUrls = app(\App\Platform\Core\Seo\LocaleUrlStrategy::class);
+                if (app()->getLocale() !== $localeUrls->defaultLocale()) {
+                    $canonical = $localeUrls->withLocale($canonical, app()->getLocale());
+                }
+            } catch (\Throwable) {
+            }
+
             $seo->title = $title !== '' ? $title : null;
             $seo->description = $description !== '' ? $description : null;
             $seo->canonical = $canonical;

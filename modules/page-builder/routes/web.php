@@ -28,6 +28,5 @@ Route::get('/page-builder-assets/{path}', [VvvebAssetController::class, 'show'])
     ->where('path', '.*')
     ->name('page-builder.assets');
 
-Route::get('/pages/{slug}', [PublicPageController::class, 'show'])->name('pages.show');
-Route::get('/page/{slug}', fn (string $slug) => redirect()->route('pages.show', $slug, 301))
-    ->name('pages.legacy-show');
+// Public Page Builder routes are registered by the legacy URL layer at root paths
+// (no /pages prefix, no redirects).

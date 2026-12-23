@@ -199,7 +199,10 @@
                 });
             })();
         </script>
-        <script src="{{ url('/page-builder-assets/v5/integration/js/hero-slider.js') }}" defer></script>
+        @php
+            $heroSliderScriptVersion = @filemtime(base_path('modules/page-builder/resources/vvvebjs/integration/js/hero-slider.js')) ?: '2';
+        @endphp
+        <script src="{{ url('/page-builder-assets/v5/integration/js/hero-slider.js?v='.$heroSliderScriptVersion) }}" defer></script>
         @include('platform.plugin-assets', ['scope' => 'frontend', 'kind' => 'scripts'])
     </body>
 </html>

@@ -31,29 +31,61 @@ final class StoreSitemapContributor implements SitemapContributor
 
         $defaultLocale = (string) app(\App\Platform\Core\Localization\PlatformLocale::class)->defaultCode();
 
-        $categories = DB::table('store_categories as category')
+        $catalog = app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class);
+        $productPaths = DB::table('client_urls')
+            ->where('entity_type', 'product')
+            ->where('is_active', 1)
+            ->orderBy('id')
+            ->get(['entity_id', 'path'])
+            ->groupBy('entity_id')
+            ->map(static fn ($rows): string => (string) $rows->first()->path);
+
+        $categoryRows = DB::table('store_categories as category')
             ->join('store_category_translations as translation', function ($join) use ($defaultLocale): void {
                 $join->on('translation.category_id', '=', 'category.id')
                     ->where('translation.locale', $defaultLocale);
             })
             ->where('category.status', 'active')
             ->orderBy('category.id')
-            ->cursor(['category.id', 'category.updated_at', 'translation.slug']);
-
-        foreach ($categories as $category) {
-            $slug = trim((string) ($category->slug ?? ''));
-
-            if ($slug === '') {
+            ->get(['category.id', 'category.parent_id', 'category.updated_at', 'translation.slug']);
+        $categoryMap = [];
+        foreach ($categoryRows as $row) {
+            $categoryMap[(int) $row->id] = $row;
+        }
+        foreach ($categoryRows as $category) {
+            $segments = [];
+            $current = $category;
+            $seen = [];
+            while ($current !== null && ! in_array((int) $current->id, $seen, true)) {
+                $seen[] = (int) $current->id;
+                $slug = trim((string) ($current->slug ?? ''));
+                if ($slug !== '') {
+                    array_unshift($segments, $slug);
+                }
+                $parentId = $current->parent_id ? (int) $current->parent_id : 0;
+                $current = $parentId > 0 ? ($categoryMap[$parentId] ?? null) : null;
+            }
+            if ($segments === []) {
                 continue;
             }
+            $encoded = implode('/', array_map(
+                static fn (string $segment): string => preg_replace_callback('/%[0-9A-F]{2}/', static fn (array $m): string => strtolower($m[0]), rawurlencode($segment)) ?? rawurlencode($segment),
+                $segments
+            ));
 
             yield [
-                'loc' => route('store.categories.show', ['slug' => $slug]),
+                'loc' => rtrim(url('/product-category/'.$encoded), '/').'/',
                 'lastmod' => $category->updated_at ? (string) $category->updated_at : null,
                 'changefreq' => 'weekly',
                 'priority' => 0.5,
             ];
         }
+
+        yield [
+            'loc' => rtrim(url('/brands'), '/').'/',
+            'changefreq' => 'weekly',
+            'priority' => 0.5,
+        ];
 
         foreach (DB::table('store_brands')->where('status', 'active')->orderBy('id')->cursor(['id', 'slug', 'updated_at']) as $brand) {
             $slug = trim((string) ($brand->slug ?? ''));
@@ -63,7 +95,7 @@ final class StoreSitemapContributor implements SitemapContributor
             }
 
             yield [
-                'loc' => route('store.brands.show', ['slug' => $slug]),
+                'loc' => rtrim(url('/brand/'.rawurlencode($slug)), '/').'/',
                 'lastmod' => $brand->updated_at ? (string) $brand->updated_at : null,
                 'changefreq' => 'weekly',
                 'priority' => 0.4,
@@ -82,24 +114,36 @@ final class StoreSitemapContributor implements SitemapContributor
                 continue;
             }
 
+            $registeredPath = $productPaths->get((int) $product->id);
+            $defaultUrl = is_string($registeredPath) && trim($registeredPath) !== ''
+                ? $catalog->absolutePublicPath($registeredPath)
+                : $catalog->productUrlBySlug((string) $default->slug, $defaultLocale);
+
             $alternates = [];
-            foreach ($translations as $translation) {
-                if (trim((string) $translation->slug) === '') {
-                    continue;
-                }
-
-                $alternates[(string) $translation->locale] = route(
-                    'store.products.show',
-                    ['slug' => $translation->slug],
-                    false,
-                ).'?lang='.urlencode((string) $translation->locale);
+            $availableLocales = [];
+            try {
+                $availableLocales = array_keys(app(\App\Platform\Core\Localization\PlatformLocale::class)->languages());
+            } catch (\Throwable) {
+                $availableLocales = ['ar', 'en'];
             }
-
-            $defaultUrl = route('store.products.show', ['slug' => $default->slug], false);
+            try {
+                $strategy = app(\App\Platform\Core\Seo\LocaleUrlStrategy::class);
+                foreach ($availableLocales as $code) {
+                    $code = (string) $code;
+                    $alternates[$code] = $code === $defaultLocale
+                        ? $defaultUrl
+                        : $strategy->withLocale($defaultUrl, $code);
+                }
+            } catch (\Throwable) {
+                foreach ($availableLocales as $code) {
+                    $code = (string) $code;
+                    $alternates[$code] = $code === $defaultLocale ? $defaultUrl : $defaultUrl.'?lang='.urlencode($code);
+                }
+            }
             $alternates['x-default'] = $defaultUrl;
 
             yield [
-                'loc' => route('store.products.show', ['slug' => $default->slug]),
+                'loc' => $defaultUrl,
                 'lastmod' => $product->updated_at ? (string) $product->updated_at : null,
                 'changefreq' => 'weekly',
                 'priority' => 0.7,

@@ -37,6 +37,16 @@ final class StorefrontController extends Controller
         return $this->render($request, 'brand', null, $slug);
     }
 
+    public function brandsIndex(Request $request): View
+    {
+        $this->locale->apply();
+
+        return view('store::storefront.brands', [
+            'brands' => $this->catalog->allBrands(),
+            'cartCount' => $this->cart->count($request->session()),
+        ]);
+    }
+
     private function render(
         Request $request,
         string $mode,
@@ -44,6 +54,9 @@ final class StorefrontController extends Controller
         ?string $brandSlug = null,
     ): View {
         $this->locale->apply();
+        if ($brandSlug !== null) {
+            $brandSlug = $this->catalog->resolveBrandSlug($brandSlug);
+        }
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:120'],
             'category' => ['nullable', 'string', 'max:255'],
@@ -90,6 +103,7 @@ final class StorefrontController extends Controller
                 'per_page' => (int) config('store.storefront.featured_limit', 8),
                 'page' => 1,
                 'catalog_section' => $filters['catalog_section'],
+                'without_count' => true,
             ], includeFacets: false)['products']->getCollection()
             : collect();
         $variantPublicIds = $result['products']->getCollection()

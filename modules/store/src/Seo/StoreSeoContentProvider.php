@@ -24,6 +24,13 @@ final class StoreSeoContentProvider
                 'extra_key' => 'store_product_id',
                 'custom_title' => ['meta_title'],
                 'custom_description' => ['meta_description'],
+                'public_url' => static function (object $record): ?string {
+                    try {
+                        return app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlById((int) $record->id);
+                    } catch (\Throwable) {
+                        return null;
+                    }
+                },
                 'public_route' => 'store.products.show',
                 'public_parameter' => 'slug',
                 'public_prefix' => 'store/products',
@@ -94,9 +101,9 @@ final class StoreSeoContentProvider
                 'label_key' => 'seo::ui.content_type_store_category',
                 'table' => 'store_categories',
                 'public_route' => 'store.categories.show',
-                'public_prefix' => 'store/categories',
+                'public_prefix' => 'product-category',
                 'admin_route' => 'admin.plugins.store.categories.index',
-                'url_pattern' => '#^/store/categories/[^/]+$#',
+                'url_pattern' => '#^(?:/product-category/.+|/store/categories/[^/]+)$#',
             ],
             'store_brand' => [
                 'type' => 'store_brand',
@@ -106,9 +113,9 @@ final class StoreSeoContentProvider
                 'label_key' => 'seo::ui.content_type_store_brand',
                 'table' => 'store_brands',
                 'public_route' => 'store.brands.show',
-                'public_prefix' => 'store/brands',
+                'public_prefix' => 'brand',
                 'admin_route' => 'admin.plugins.store.brands.index',
-                'url_pattern' => '#^/store/brands/[^/]+$#',
+                'url_pattern' => '#^(?:/store)?/brand/[^/]+/?$#',
             ],
         ];
     }
@@ -131,13 +138,17 @@ final class StoreSeoContentProvider
             return $id ? ['type' => 'store_product', 'id' => (int) $id] : null;
         }
 
-        if ($routeName === 'store.categories.show') {
+        if (in_array($routeName, ['store.categories.show', 'client.product-category'], true)) {
+            if ($routeName === 'client.product-category' && is_string($request->route('path'))) {
+                $slug = rawurldecode(basename(rtrim((string) $request->route('path'), '/')));
+            }
             $id = DB::table('store_category_translations')->where('slug', $slug)->value('category_id');
 
             return $id ? ['type' => 'store_category', 'id' => (int) $id] : null;
         }
 
-        if ($routeName === 'store.brands.show') {
+        if (in_array($routeName, ['store.brands.show', 'client.brand'], true)) {
+            $slug = app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->resolveBrandSlug($slug);
             $id = DB::table('store_brands')->where('slug', $slug)->value('id');
 
             return $id ? ['type' => 'store_brand', 'id' => (int) $id] : null;

@@ -530,6 +530,32 @@ CSS;
         ) ?? $html;
     }
 
+    private function postUrl(object $post): string
+    {
+        $id = (int) ($post->id ?? 0);
+        if ($id > 0) {
+            try {
+                $registry = app(\App\Platform\Client\UrlRegistry::class);
+                $locale = app()->getLocale();
+                $defaultLocale = app(\App\Platform\Core\Localization\PlatformLocale::class)->defaultCode();
+                $client = $registry->urlFor('post', $id, $locale);
+                if (! is_string($client) || $client === '') {
+                    $client = $registry->urlFor('post', $id, $defaultLocale);
+                }
+                if (is_string($client) && $client !== '') {
+                    if ($locale !== '' && $locale !== $defaultLocale) {
+                        $sep = str_contains($client, '?') ? '&' : '?';
+                        return $client.$sep.'lang='.rawurlencode($locale);
+                    }
+                    return $client;
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return Route::has('blog.show') ? route('blog.show', $post->slug) : url('/blog/'.($post->slug ?? ''));
+    }
+
     private function renderNewsTickerPlaceholders(string $html): string
     {
         return preg_replace_callback(
@@ -553,7 +579,7 @@ CSS;
 
                 $links = $posts
                     ->map(function (object $post, int $index) use ($linkTemplates): string {
-                        $href = Route::has('blog.show') ? route('blog.show', $post->slug) : url('/blog/'.$post->slug);
+                        $href = $this->postUrl($post);
                         $linkAttributes = $this->linkAttributesForIndex($linkTemplates, $index);
 
                         return '<a href="'.e($href).'"'.$linkAttributes.'>'.e((string) $post->title).'</a>';
@@ -590,7 +616,7 @@ CSS;
 
                 $cards = $posts
                     ->map(function (object $post): string {
-                        $href = Route::has('blog.show') ? route('blog.show', $post->slug) : url('/blog/'.$post->slug);
+                        $href = $this->postUrl($post);
                         $image = $this->safeFrontendUrl((string) ($post->featured_image ?? '')) ?: $this->siteIcon();
                         $alt = (string) ($post->featured_image_alt ?? $post->title);
                         $imageHtml = $image
@@ -905,6 +931,26 @@ CSS;
             // when the editor did not type route parameters by hand.
             if ($routeName === 'locale.switch' && ! isset($params['locale'])) {
                 $params['locale'] = $this->localeParamFor($item);
+            }
+
+            if ($routeName === 'locale.switch' && isset($params['locale'])) {
+                try {
+                    if (app()->bound('request')) {
+                        $request = request();
+                        $query = $request->query();
+                        $query['lang'] = (string) $params['locale'];
+                        $base = $request->url();
+                        if ($request->path() === '/' || $request->path() === '') {
+                            $base = rtrim($base, '/').'/';
+                        }
+                        $localeUrl = $base.'?'.http_build_query($query);
+                        if (trim($localeUrl) !== '') {
+                            return $localeUrl;
+                        }
+                    }
+                } catch (\Throwable) {
+                    // Fall back to the core switch route below.
+                }
             }
 
             try {

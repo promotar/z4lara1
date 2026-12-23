@@ -296,6 +296,7 @@ final readonly class OrderPlacementService
             'status' => (string) $order->status,
             'payment_method' => (string) $order->payment_method,
             'customer_name' => (string) $order->customer_name,
+            'customer_email' => (string) ($order->customer_email ?? ''),
             'customer_phone' => (string) $order->customer_phone,
             'city' => (string) $order->city,
             'address' => implode('، ', array_filter([$order->area, $order->address_line_1, $order->address_line_2])),

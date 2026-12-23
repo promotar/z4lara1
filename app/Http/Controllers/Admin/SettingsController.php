@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Platform\Core\Services\PlatformMailConfigurator;
 use App\Platform\Core\Services\SettingsRepository;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -19,9 +20,17 @@ class SettingsController extends Controller
             'isSuperAdmin' => (bool) request()->user()?->hasRole('super-admin'),
             'groups' => $settings->all(),
             'settingsPath' => $settings->path(),
-            'mediaLibrary' => $settings->mediaLibrary(),
             'coreUpdates' => app(\App\Platform\Core\Updates\CoreUpdateService::class)->state(),
         ]);
+    }
+
+    public function mediaLibrary(Request $request, SettingsRepository $settings): JsonResponse
+    {
+        $page = max(1, (int) $request->integer('page', 1));
+        $perPage = (int) $request->integer('per_page', 60);
+        $search = $request->string('search')->toString();
+
+        return response()->json($settings->mediaLibraryPage($page, $perPage, $search));
     }
 
     public function update(Request $request, SettingsRepository $settings, PlatformMailConfigurator $mail): RedirectResponse

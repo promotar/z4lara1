@@ -29,7 +29,7 @@ final class PageSeoContentProvider
                 'public_parameter' => 'slug',
                 'public_prefix' => 'pages',
                 'admin_route' => 'admin.pages.index',
-                'url_pattern' => '#^/pages/[^/]+$#',
+                'url_pattern' => '#^/(?!(?:pages|blog|store|admin|api|account|login|register|logout|dashboard|install|up|locale|storage|build|page-builder-assets|sitemap|robots|feed|llms)(?:/|$))[^/]+$#',
                 'records' => fn (): Builder => DB::table('platform_pages')
                     ->select([
                         'id',

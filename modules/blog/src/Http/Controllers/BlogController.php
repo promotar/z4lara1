@@ -173,13 +173,22 @@ class BlogController extends Controller
             ->where('post_id', $post->id)
             ->pluck('slug', 'locale');
 
-        $seoAlternates[BlogLocale::default()] = route('blog.show', $baseSlug, false);
+        $legacyPostUrl = null;
+        try {
+            $legacyPostUrl = app(\App\Platform\Client\UrlRegistry::class)->urlFor('post', (int) $post->id, BlogLocale::default());
+            if (! is_string($legacyPostUrl) || $legacyPostUrl === '') {
+                $legacyPostUrl = null;
+            }
+        } catch (\Throwable) {
+            $legacyPostUrl = null;
+        }
+        $seoAlternates[BlogLocale::default()] = $legacyPostUrl ?: route('blog.show', $baseSlug, false);
         foreach ($translationSlugs as $code => $translationSlug) {
-            $seoAlternates[$code] = route('blog.show', $translationSlug, false).'?lang='.urlencode($code);
+            $seoAlternates[$code] = ($legacyPostUrl ?: route('blog.show', $translationSlug, false)).'?lang='.urlencode($code);
         }
 
         $canonicalOverride = ! BlogLocale::isDefault($locale) && $translation
-            ? route('blog.show', $translation->slug).'?lang='.urlencode($locale)
+            ? ($legacyPostUrl ?: route('blog.show', $translation->slug)).'?lang='.urlencode($locale)
             : null;
 
         $categoryIds = collect([$post->category_id])
@@ -205,11 +214,61 @@ class BlogController extends Controller
             ->limit(3)
             ->get();
 
+        $morePosts = Post::query()
+            ->visibleToPublic()
+            ->with(['category', 'tags', 'author', 'featuredImage'])
+            ->whereKeyNot($post->id)
+            ->latest('published_at')
+            ->latest('id')
+            ->limit(8)
+            ->get();
+
+        $categoriesForSidebar = Category::query()
+            ->withCount(['posts as published_posts_count' => fn ($query) => $query->visibleToPublic()])
+            ->whereHas('posts', fn ($query) => $query->visibleToPublic())
+            ->orderByDesc('published_posts_count')
+            ->orderBy('name')
+            ->get();
+
+        $this->localizeCategories($categoriesForSidebar);
+
+        $sidebarCategories = $categoriesForSidebar->map(function (Category $category) use ($post): array {
+            $categoryPosts = Post::query()
+                ->visibleToPublic()
+                ->with(['category', 'tags', 'author', 'featuredImage'])
+                ->where(function ($query) use ($category): void {
+                    $query->where('category_id', $category->id)
+                        ->orWhereHas('categories', fn ($categories) => $categories->where('blog_categories.id', $category->id));
+                })
+                ->latest('published_at')
+                ->latest('id')
+                ->limit(2)
+                ->get();
+
+            $this->localizeCollection($categoryPosts);
+            $thumb = (string) ($category->image ?: optional($categoryPosts->first())->featuredImageUrl() ?: $post->featuredImageUrl() ?: '');
+
+            return [
+                'id' => (int) $category->id,
+                'name' => (string) $category->name,
+                'slug' => (string) $category->slug,
+                'url' => '/category/'.rawurlencode((string) $category->slug).'/',
+                'image' => $thumb,
+                'image_alt' => (string) ($category->image_alt ?: $category->name),
+                'count' => (int) ($category->published_posts_count ?? 0),
+                'description' => (string) ($category->description ?? ''),
+                'posts' => $categoryPosts,
+            ];
+        })->all();
+
         return view('blog::frontend.show', [
             'post' => $post,
             'preview' => false,
             'relatedPosts' => $relatedPosts,
-            'renderedTemplate' => $this->renderTemplate('single', [$post], $post->title),
+            'renderedTemplate' => $this->renderTemplate('single', [$post], $post->title, [
+                'sidebar_categories' => $sidebarCategories,
+                'more_posts' => $morePosts,
+            ]),
             'seoAlternates' => $seoAlternates,
             'canonicalOverride' => $canonicalOverride,
         ]);
@@ -309,7 +368,7 @@ class BlogController extends Controller
         return view('blog::frontend.search', compact('posts', 'term', 'archiveTitle', 'renderedTemplate'));
     }
 
-    private function renderTemplate(string $context, iterable $posts, string $archiveTitle): ?string
+    private function renderTemplate(string $context, iterable $posts, string $archiveTitle, array $globals = []): ?string
     {
         $items = $posts instanceof \Illuminate\Support\Enumerable ? $posts : collect($posts);
 
@@ -326,7 +385,7 @@ class BlogController extends Controller
         }
 
         return \Modules\Blog\Support\ContentEmbeds::render(
-            $this->templateRenderer->render($template, $items, ['archive_title' => $archiveTitle]),
+            $this->templateRenderer->render($template, $items, array_merge(['archive_title' => $archiveTitle], $globals)),
         );
     }
 }

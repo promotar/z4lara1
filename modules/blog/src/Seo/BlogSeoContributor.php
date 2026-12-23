@@ -37,6 +37,7 @@ final class BlogSeoContributor implements SeoContributor
             'blog.show',
             'blog.categories',
             'blog.category',
+            'client.blog-category',
             'blog.tag',
             'blog.search',
         ], true);
@@ -49,7 +50,7 @@ final class BlogSeoContributor implements SeoContributor
                 'blog.show' => $this->post($seo, $request),
                 'blog.index' => $this->archive($seo, __('blog::ui.news-and-articles'), __('blog::ui.index-description')),
                 'blog.categories' => $this->archive($seo, __('blog::ui.categories-title'), __('blog::ui.categories-description')),
-                'blog.category' => $this->category($seo, $request),
+                'blog.category', 'client.blog-category' => $this->category($seo, $request),
                 'blog.tag' => $this->tag($seo, $request),
                 'blog.search' => $this->search($seo, $request),
                 default => null,
@@ -97,10 +98,14 @@ final class BlogSeoContributor implements SeoContributor
         $translation?->applyTo($post);
 
         $localeUrls = app(LocaleUrlStrategy::class);
+        $legacyBase = $this->clientPostUrl((int) $post->id, app(PlatformLocale::class)->defaultCode());
         $canonical = $post->canonical_url
-            ?: $localeUrls->withLocale(route('blog.show', $baseSlug, false), $locale);
+            ?: ($legacyBase !== null
+                ? $localeUrls->withLocale($legacyBase, $locale)
+                : $localeUrls->withLocale(route('blog.show', $baseSlug, false), $locale));
         if ($translation !== null) {
-            $canonical = $localeUrls->withLocale(route('blog.show', $translation->slug, false), $locale);
+            $baseForTranslation = $legacyBase ?: route('blog.show', $translation->slug, false);
+            $canonical = $post->canonical_url ?: $localeUrls->withLocale($baseForTranslation, $locale);
         }
 
         $seo->title = trim((string) ($post->seo_title ?: $post->meta_title ?: $post->title)) ?: null;
@@ -182,6 +187,12 @@ final class BlogSeoContributor implements SeoContributor
         );
 
         $this->archive($seo, $title, $description);
+        $localeUrls = app(LocaleUrlStrategy::class);
+        $canonical = rtrim(url('/category/'.rawurlencode((string) $category->slug)), '/').'/';
+        if (! BlogLocale::isDefault($locale)) {
+            $canonical = $localeUrls->withLocale($canonical, $locale);
+        }
+        $seo->canonical = $this->absolute($canonical);
         $seo->schema[] = $this->breadcrumbSchemaFor(
             [
                 ['name' => 'Home', 'item' => url('/')],
@@ -235,14 +246,15 @@ final class BlogSeoContributor implements SeoContributor
     {
         $localeUrls = app(LocaleUrlStrategy::class);
         $defaultLocale = app(PlatformLocale::class)->defaultCode();
-        $baseUrl = route('blog.show', $baseSlug, false);
+        $legacyBase = $this->clientPostUrl((int) $post->id, $defaultLocale);
+        $baseUrl = $legacyBase ?: route('blog.show', $baseSlug, false);
         $alternates = [
             $defaultLocale => $localeUrls->withLocale($baseUrl, $defaultLocale),
         ];
 
         foreach (PostTranslation::query()->where('post_id', $post->id)->pluck('slug', 'locale') as $locale => $slug) {
             $alternates[(string) $locale] = $localeUrls->withLocale(
-                route('blog.show', $slug, false),
+                $legacyBase ?: route('blog.show', $slug, false),
                 (string) $locale,
             );
         }
@@ -258,6 +270,16 @@ final class BlogSeoContributor implements SeoContributor
         }
 
         return $alternates;
+    }
+
+    private function clientPostUrl(int $postId, string $locale): ?string
+    {
+        try {
+            $url = app(\App\Platform\Client\UrlRegistry::class)->urlFor('post', $postId, $locale);
+            return is_string($url) && $url !== '' ? $url : null;
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     /**

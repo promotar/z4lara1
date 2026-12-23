@@ -5,31 +5,26 @@
         data-store-cart-state-url="{{ route('store.cart.state') }}"
         dir="{{ $platformDirection ?? app(\App\Platform\Core\Localization\PlatformLocale::class)->direction() }}"
     >
-        @include('store::storefront.partials.nav')
+        @include('store::storefront.partials.nav', ['showStoreHeader' => false])
 
         @php
+            $isStoreEnglish = str_starts_with(strtolower((string) app()->getLocale()), 'en');
             $catalogSection = (string) ($filters['section'] ?? '');
+            $decorHeading = $isStoreEnglish ? 'Store' : 'المتجر';
+            $decorSubheading = $isStoreEnglish
+                ? 'Browse the products available in our online store.'
+                : 'تصفّح المنتجات المتوفرة في متجرنا الإلكتروني.';
             $heading = match ($mode) {
                 'category' => $currentCategory['name'],
                 'brand' => $currentBrand['name'],
                 'search' => __('store::ui.store_auto_eb6b06cab0'),
-                default => match ($catalogSection) {
-                    'products' => __('store::ui.store_auto_068f80c751'),
-                    'clothing' => __('store::ui.store_auto_bda3ad876a'),
-                    'artworks' => __('store::ui.store_auto_44eac6ddda'),
-                    default => __('store::ui.store_auto_b0ed17de79'),
-                },
+                default => $decorHeading,
             };
             $subheading = match ($mode) {
                 'category' => $currentCategory['description'] ?: __('store::ui.store_auto_cc60629ac7'),
                 'brand' => $currentBrand['description'] ?: __('store::ui.store_auto_6f058da0b8'),
                 'search' => request('q') ? __('store::ui.store_auto_ff968babcd', ['query' => request('q')]) : __('store::ui.store_auto_f74b881521'),
-                default => match ($catalogSection) {
-                    'products' => __('store::ui.store_auto_281a1fc075'),
-                    'clothing' => __('store::ui.store_auto_ec2d3a0a61'),
-                    'artworks' => __('store::ui.store_auto_fafa176d4f'),
-                    default => __('store::ui.store_auto_f3d1a5a51f'),
-                },
+                default => $decorSubheading,
             };
             $columns = (int) ($filters['columns'] ?? 4);
             $perPage = (int) ($filters['per_page'] ?? 24);
@@ -60,53 +55,26 @@
         <header class="z4sf-market-hero">
             <div class="z4sf-container z4sf-market-hero__inner">
                 <div>
-                    <nav class="z4sf-breadcrumbs" aria-label="{{ __('store::ui.store_auto_1cdb526d06') }}">
-                        <a href="{{ route('front.home') }}">{{ __('store::ui.store_auto_8cf04a9734') }}</a>
-                        @if ($mode !== 'shop')<span>/</span><a href="{{ route('store.index') }}">{{ __('store::ui.store_auto_fdb0c388de') }}</a>@endif
-                    </nav>
-                    <p>{{ __('store::ui.store_auto_dc2c9012f8') }}</p>
+                    <p>{{ $isStoreEnglish ? 'Online Store' : 'المتجر الإلكتروني' }}</p>
                     <h1 dir="auto">{{ $heading }}</h1>
                     <div dir="auto">{{ $subheading }}</div>
                 </div>
-                <a class="z4sf-market-hero__cart" href="{{ route('store.cart.index') }}">
-                    <span>{{ __('store::ui.store_auto_9254cd9a15') }}</span>
+                <a class="z4sf-market-hero__cart" href="{{ route('store.checkout.index') }}" data-cart-drawer-open aria-label="{{ __('store::ui.store_auto_a85eba4c6c') }}" title="{{ __('store::ui.store_auto_a85eba4c6c') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
                     <strong data-store-cart-count>{{ $cartCount }}</strong>
                 </a>
             </div>
         </header>
 
-        @if ($mode === 'shop')
-            <nav class="z4sf-category-rail z4sf-container" aria-label="{{ __('store::ui.store_auto_0683fccca4') }}">
-                @foreach (array_filter([
-                    '' => __('store::ui.store_auto_40dec54641'),
-                    'products' => __('store::ui.store_auto_068f80c751'),
-                    'clothing' => __('store::ui.store_auto_bda3ad876a'),
-                    'artworks' => \Illuminate\Support\Facades\Route::has('exhibitions.artworks.index') ? __('store::ui.store_auto_44eac6ddda') : null,
-                ]) as $sectionValue => $sectionLabel)
-                    <a href="{{ route('store.index', $sectionValue === '' ? [] : ['section' => $sectionValue]) }}" @class(['is-active' => $catalogSection === $sectionValue])>
-                        <span>{{ $sectionLabel }}</span>
-                    </a>
-                @endforeach
-            </nav>
-        @endif
-
-        @if ($categories->isNotEmpty())
-            <nav class="z4sf-category-rail z4sf-container" aria-label="{{ __('store::ui.store_auto_408b5bf303') }}">
-                <a href="{{ route('store.index') }}" @class(['is-active' => $mode === 'shop' && empty($filters['category'])])>{{ __('store::ui.store_auto_b1c94ca2fb') }}</a>
-                @foreach ($categories->filter(fn (array $category) => $category['products_count'] > 0)->take(12) as $category)
-                    <a href="{{ route('store.categories.show', $category['slug']) }}" @class(['is-active' => ($currentCategory['slug'] ?? null) === $category['slug']])>
-                        @if ($category['image_url'])<img src="{{ $category['image_url'] }}" alt="" loading="lazy">@endif
-                        <span>{{ $category['name'] }}</span>
-                        <small>{{ $category['products_count'] }}</small>
-                    </a>
-                @endforeach
-            </nav>
-        @endif
 
         @if ($mode === 'category' && $subcategories->isNotEmpty())
             <nav class="z4sf-subcategory-rail z4sf-container" aria-label="{{ __('store::ui.store_auto_f73cc399b5') }}">
                 @foreach ($subcategories as $subcategory)
-                    <a href="{{ route('store.categories.show', $subcategory['slug']) }}">{{ $subcategory['name'] }} <small>{{ $subcategory['products_count'] }}</small></a>
+                    <a href="{{ $subcategory['url'] ?? route('store.categories.show', $subcategory['slug']) }}">{{ $subcategory['name'] }} <small>{{ $subcategory['products_count'] }}</small></a>
                 @endforeach
             </nav>
         @endif
@@ -127,12 +95,6 @@
 
         <main class="z4sf-market z4sf-container" id="store-catalog">
             <header class="z4sf-market-toolbar">
-                <div class="z4sf-market-toolbar__title">
-                    <p>{{ __('store::ui.store_auto_7585404487') }}</p>
-                    <h2>{{ $mode === 'shop' ? __('store::ui.store_auto_40dec54641') : $heading }}</h2>
-                    <span>{{ __('store::ui.store_auto_bf64687ac0', ['count' => $products->total()]) }}</span>
-                </div>
-
                 <div class="z4sf-market-toolbar__actions">
                     <button class="z4sf-filter-toggle" type="button" data-store-filter-toggle aria-expanded="false" aria-controls="store-filters">
                         <span aria-hidden="true">☷</span> {{ __('store::ui.store_auto_f3f43e30c8') }}

@@ -100,7 +100,7 @@
                                     <summary aria-label="{{ __('store::ui.auto_9953b339fe') }}">•••</summary>
                                     <div role="menu">
                                         @if($product->status === 'published' && $product->visibility === 'public' && $product->slug)
-                                            <a href="{{ route('store.products.show', $product->slug) }}" target="_blank" rel="noopener" role="menuitem">{{ __('store::ui.auto_4351cfebe4') }}</a>
+                                            <a href="{{ app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlBySlug((string) $product->slug) }}" target="_blank" rel="noopener" role="menuitem">{{ __('store::ui.auto_4351cfebe4') }}</a>
                                         @else
                                             <span class="z4-store-actions-note" role="note">{{ __('store::ui.auto_3aadc2a770') }}</span>
                                         @endif

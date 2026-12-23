@@ -1,7 +1,7 @@
 {
   "name": "Page Builder",
   "slug": "page-builder",
-  "version": "3.4.6",
+  "version": "3.4.7",
   "type": "feature",
   "core": true,
   "platform_version": ">=3.4.4 <4.0.0",
@@ -39,7 +39,7 @@
   "runtime_assets": {
     "frontend": {
       "styles": {
-        "frontend-menu": "page-builder-assets/v5/integration/css/frontend-menu.css?v=5.3"
+        "frontend-menu": "page-builder-assets/v5/integration/css/frontend-menu.css?v=5.4"
       }
     }
   },

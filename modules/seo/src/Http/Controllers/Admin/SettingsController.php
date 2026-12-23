@@ -48,6 +48,8 @@ final class SettingsController extends Controller
             'organization_url' => ['nullable', 'url', 'max:2048'],
             'organization_email' => ['nullable', 'email', 'max:255'],
             'organization_phone' => ['nullable', 'string', 'max:80'],
+            'google_verification' => ['nullable', 'string', 'max:500'],
+            'bing_verification' => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
@@ -99,6 +101,8 @@ final class SettingsController extends Controller
             SeoSetting::putValue($siteId, 'seo', 'organization', 'email', (string) ($data['organization_email'] ?? ''), 'string');
             SeoSetting::putValue($siteId, 'seo', 'organization', 'phone', (string) ($data['organization_phone'] ?? ''), 'string');
             $this->saveImage($request, $siteId, 'organization', 'logo', 'organization_logo_file', (string) ($data['organization_logo'] ?? ''));
+            SeoSetting::putValue($siteId, 'seo', 'verification', 'google', trim((string) ($data['google_verification'] ?? '')), 'string');
+            SeoSetting::putValue($siteId, 'seo', 'verification', 'bing', trim((string) ($data['bing_verification'] ?? '')), 'string');
         } catch (Throwable $exception) {
             report($exception);
 

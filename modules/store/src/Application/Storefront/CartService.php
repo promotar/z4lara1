@@ -11,6 +11,8 @@ use RuntimeException;
 
 final readonly class CartService
 {
+    private const MAX_QUANTITY = 10000;
+
     private const SESSION_KEY = 'store.cart.items';
 
     private const COUPON_KEY = 'store.cart.coupon_code';
@@ -28,7 +30,7 @@ final readonly class CartService
     {
         $items = $this->raw($session);
         $cartQuantity = $items[$variantPublicId] ?? 0;
-        $targetQuantity = min(99, max(1, $cartQuantity + $quantity));
+        $targetQuantity = min(self::MAX_QUANTITY, max(1, $cartQuantity + $quantity));
         $this->assertAvailable($variantPublicId, $targetQuantity, $cartQuantity);
         $items[$variantPublicId] = $targetQuantity;
         $this->persist($session, $items);
@@ -40,7 +42,7 @@ final readonly class CartService
         if (! array_key_exists($variantPublicId, $items)) {
             throw new RuntimeException('Cart item not found.');
         }
-        $targetQuantity = min(99, max(1, $quantity));
+        $targetQuantity = min(self::MAX_QUANTITY, max(1, $quantity));
         $this->assertAvailable($variantPublicId, $targetQuantity, $items[$variantPublicId]);
         $items[$variantPublicId] = $targetQuantity;
         $this->persist($session, $items);
@@ -219,7 +221,7 @@ final readonly class CartService
         $normalized = [];
         foreach ($items as $variant => $quantity) {
             if (is_string($variant) && strlen($variant) === 26 && is_numeric($quantity) && (int) $quantity > 0) {
-                $normalized[$variant] = min(99, (int) $quantity);
+                $normalized[$variant] = min(self::MAX_QUANTITY, (int) $quantity);
             }
         }
 

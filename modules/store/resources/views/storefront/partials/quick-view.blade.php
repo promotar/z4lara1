@@ -2,12 +2,14 @@
     $defaultVariant = $product['default_variant'];
     $defaultCapacity = $cartCapacities[$defaultVariant['public_id']] ?? [
         'cart_quantity' => 0,
-        'maximum_quantity' => $defaultVariant['available_quantity'] ?? 99,
-        'remaining_quantity' => $defaultVariant['available_quantity'] ?? 99,
+        'maximum_quantity' => $defaultVariant['available_quantity'] ?? 10000,
+        'remaining_quantity' => $defaultVariant['available_quantity'] ?? 10000,
         'at_limit' => false,
         'can_add' => $defaultVariant['available'],
     ];
     $primaryImage = $defaultVariant['image_url'] ?: ($product['media']->first()['url'] ?? null);
+    $isEnglish = str_starts_with(strtolower((string) app()->getLocale()), 'en');
+    $isQuotePrice = ((int) ($product['price']['minor'] ?? 0)) <= 0;
 @endphp
 
 <article class="z4sf-quick-product" data-store-quick-product>
@@ -29,10 +31,12 @@
         @if ($product['short_description'])<p class="z4sf-quick-product__summary" dir="auto">{{ $product['short_description'] }}</p>@endif
 
         <div class="z4sf-quick-product__price" data-store-quick-price>
-            <strong>{{ $product['price']['formatted'] }}</strong>
-            @if ($product['price']['on_sale'] && $product['price']['regular_formatted'])
-                <del>{{ $product['price']['regular_formatted'] }}</del>
-            @endif
+            <strong>{{ $isQuotePrice ? ($isEnglish ? 'Price on request' : 'السعر عند الطلب') : $product['price']['formatted'] }}</strong>
+            @unless ($isQuotePrice)
+                @if ($product['price']['on_sale'] && $product['price']['regular_formatted'])
+                    <del>{{ $product['price']['regular_formatted'] }}</del>
+                @endif
+            @endunless
         </div>
 
         @if ($product['variants']->count() > 1)
@@ -40,7 +44,7 @@
                 <span>{{ __('store::ui.store_auto_e26eee82f3') }}</span>
                 <select data-store-quick-variant>
                     @foreach ($product['variants'] as $variant)
-                        @php($variantCapacity = $cartCapacities[$variant['public_id']] ?? ['cart_quantity' => 0, 'maximum_quantity' => $variant['available_quantity'] ?? 99, 'can_add' => $variant['available']])
+                        @php($variantCapacity = $cartCapacities[$variant['public_id']] ?? ['cart_quantity' => 0, 'maximum_quantity' => $variant['available_quantity'] ?? 10000, 'can_add' => $variant['available']])
                         <option
                             value="{{ $variant['public_id'] }}"
                             data-price="{{ $variant['price_formatted'] }}"
@@ -72,7 +76,7 @@
             </div>
         @endif
 
-        <a class="z4sf-quick-product__details" href="{{ route('store.products.show', $product['slug']) }}">
+        <a class="z4sf-quick-product__details" href="{{ $product['detail_url'] ?? app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->productUrlBySlug((string) $product['slug']) }}">
             {{ __('store::ui.store_auto_0435a3431b') }}
             <span aria-hidden="true">→</span>
         </a>

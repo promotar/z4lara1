@@ -19,13 +19,27 @@ final class CartController extends Controller
         private readonly StorefrontLocale $locale,
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $this->locale->apply();
+        if ($this->cart->count($request->session()) > 0) {
+            return redirect()->route('store.checkout.index');
+        }
 
         return view('store::storefront.cart', [
             'cart' => $this->cart->snapshot($request->session(), $request->user()?->id),
             'cartCount' => $this->cart->count($request->session()),
+        ]);
+    }
+
+    public function drawer(Request $request): JsonResponse
+    {
+        $this->locale->apply();
+        $cart = $this->cart->snapshot($request->session(), $request->user()?->id);
+
+        return response()->json([
+            'cart_count' => (int) $cart['count'],
+            'html' => view('store::storefront.partials.cart-drawer-content', ['cart' => $cart])->render(),
         ]);
     }
 
@@ -42,7 +56,7 @@ final class CartController extends Controller
         $this->locale->apply();
         $data = $request->validate([
             'variant_public_id' => ['required', 'string', 'size:26'],
-            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:10000'],
         ]);
 
         try {
@@ -77,7 +91,7 @@ final class CartController extends Controller
     public function update(Request $request, string $variant): RedirectResponse|JsonResponse
     {
         $this->locale->apply();
-        $data = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:99']]);
+        $data = $request->validate(['quantity' => ['required', 'integer', 'min:1', 'max:10000']]);
 
         try {
             $this->cart->update($request->session(), $variant, (int) $data['quantity']);

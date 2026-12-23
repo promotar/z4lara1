@@ -1,0 +1,115 @@
+<?php
+
+return [
+    'version' => '3.0.3',
+
+    'settings' => [
+        'tracking_enabled' => true,
+        'track_authenticated' => true,
+        'exclude_bots' => true,
+        'respect_dnt' => false,
+        'geo_enabled' => true,
+        'edge_headers_enabled' => true,
+        'geo_endpoint' => null,
+        'geo_timeout_ms' => 1200,
+        'geo_mmdb_path' => null,
+        'retention_days' => 0,
+        'dashboard_days' => 30,
+    ],
+
+    'cookie' => [
+        'name' => 'z4_analytics_vid',
+        'minutes' => 1051200, // 2 years
+    ],
+
+    // Search engines used only to classify organic search referrals by hostname.
+    // No site URL, IP address, port or customer domain is hard-coded anywhere.
+    'search_engines' => [
+        'Google' => '/(^|\.)google\.[a-z.]+$/i',
+        'Bing' => '/(^|\.)bing\.com$/i',
+        'Yahoo' => '/(^|\.)yahoo\.[a-z.]+$/i',
+        'DuckDuckGo' => '/(^|\.)duckduckgo\.com$/i',
+        'Yandex' => '/(^|\.)yandex\.[a-z.]+$/i',
+        'Baidu' => '/(^|\.)baidu\.com$/i',
+        'Ecosia' => '/(^|\.)ecosia\.org$/i',
+        'Brave' => '/(^|\.)search\.brave\.com$/i',
+        'Startpage' => '/(^|\.)startpage\.com$/i',
+        'Qwant' => '/(^|\.)qwant\.com$/i',
+        'Ask' => '/(^|\.)ask\.com$/i',
+        'AOL' => '/(^|\.)search\.aol\.com$/i',
+        'Naver' => '/(^|\.)search\.naver\.com$/i',
+        'Seznam' => '/(^|\.)seznam\.cz$/i',
+        'Mojeek' => '/(^|\.)mojeek\.com$/i',
+    ],
+
+    'geo' => [
+        'cache_days' => 30,
+        'failure_cache_hours' => 24,
+    ],
+
+    'gbp' => [
+        'auth_url' => 'https://accounts.google.com/o/oauth2/v2/auth',
+        'token_url' => 'https://oauth2.googleapis.com/token',
+        'accounts_url' => 'https://mybusinessaccountmanagement.googleapis.com/v1/accounts',
+        'locations_url' => 'https://mybusinessbusinessinformation.googleapis.com/v1/{account}/locations',
+        'local_posts_url' => 'https://mybusiness.googleapis.com/v4/{location}/localPosts',
+        'scope' => 'https://www.googleapis.com/auth/business.manage',
+    ],
+
+    'bots' => '/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|discordbot|semrush|ahrefs|mj12|dotbot|petalbot|yandexbot|baiduspider|duckduckbot|googlebot|bingbot|applebot|curl|wget|python-requests|python-urllib|go-http-client|okhttp|headless|phantomjs|puppeteer|playwright|scrapy|uptime|monitor/i',
+
+    // Public HTML pages are tracked automatically. These non-page surfaces are
+    // intentionally excluded (admin, accounts, APIs, assets, auth, checkout,
+    // feeds and member dashboards). Future public pages are tracked without edits.
+    'exclude_paths' => [
+        'admin',
+        'admin/*',
+        'api/*',
+        'account',
+        'account/*',
+        'profile',
+        'profile/*',
+        'dashboard',
+        'login',
+        'logout',
+        'register',
+        'forgot-password',
+        'reset-password/*',
+        'confirm-password',
+        'verify-email*',
+        'password/*',
+        'install',
+        'install/*',
+        'up',
+        'storage/*',
+        'platform/*',
+        '_ignition/*',
+        'livewire/*',
+        'sitemap*',
+        'robots.txt',
+        'llms.txt',
+        'feed*',
+        'locale/*',
+        'blog/writer*',
+        'store/seller*',
+        'store/cart*',
+        'store/checkout*',
+        'store/orders/*/confirmation',
+        '*quick-view*',
+        '*/assets/*',
+        'blog/assets/*',
+        'store/assets/*',
+        'page-builder-assets/*',
+        '*.css',
+        '*.js',
+        '*.png',
+        '*.jpg',
+        '*.jpeg',
+        '*.webp',
+        '*.gif',
+        '*.svg',
+        '*.ico',
+        '*.pdf',
+        '*.xml',
+    ],
+];

@@ -158,10 +158,10 @@ final readonly class DatabaseExternalSellableGateway implements ExternalSellable
 
         $available = $row->tracking_mode === 'tracked'
             ? max(0, (int) $row->on_hand - (int) $row->reserved - (int) $row->safety_stock)
-            : 99;
+            : 10000;
         $metadata = json_decode((string) ($row->metadata ?? '{}'), true) ?: [];
         $isOriginal = ($metadata['edition_type'] ?? null) === 'original';
-        $maximum = $isOriginal ? min(1, $available) : min(99, $available);
+        $maximum = $isOriginal ? min(1, $available) : min(10000, $available);
         $inventoryAllowsPurchase = $row->tracking_mode !== 'tracked'
             || ($isOriginal ? $available === 1 : ($available > 0 || (bool) $row->allow_backorder));
         $purchasable = in_array((string) $row->sellable_state, ['published', 'available'], true)

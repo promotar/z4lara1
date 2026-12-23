@@ -22,8 +22,8 @@
         $defaultVariantPublicId = $product['default_variant']['public_id'];
         $defaultCapacity = $cartCapacities[$defaultVariantPublicId] ?? [
             'cart_quantity' => 0,
-            'maximum_quantity' => $product['default_variant']['available_quantity'] ?? 99,
-            'remaining_quantity' => $product['default_variant']['available_quantity'] ?? 99,
+            'maximum_quantity' => $product['default_variant']['available_quantity'] ?? 10000,
+            'remaining_quantity' => $product['default_variant']['available_quantity'] ?? 10000,
             'at_limit' => false,
             'can_add' => $product['available'],
         ];
@@ -31,6 +31,8 @@
         $defaultRemainingQuantity = max(0, (int) $defaultCapacity['remaining_quantity']);
         $defaultAtLimit = (bool) $defaultCapacity['at_limit'];
         $defaultCanAdd = (bool) $defaultCapacity['can_add'];
+        $isEnglish = str_starts_with(strtolower((string) app()->getLocale()), 'en');
+        $isQuotePrice = ((int) ($product['price']['minor'] ?? 0)) <= 0;
     @endphp
     <div class="z4sf" data-z4-store dir="{{ $platformDirection ?? app(\App\Platform\Core\Localization\PlatformLocale::class)->direction() }}">
         @include('store::storefront.partials.nav')
@@ -40,7 +42,7 @@
                 <a href="{{ route('store.index') }}">{{ __('store::ui.store_auto_fdb0c388de') }}</a>
                 @if ($product['categories']->isNotEmpty())
                     <span aria-hidden="true">/</span>
-                    <a href="{{ route('store.categories.show', $product['categories']->first()['slug']) }}">{{ $product['categories']->first()['name'] }}</a>
+                    <a href="{{ $product['categories']->first()['url'] ?? route('store.categories.show', $product['categories']->first()['slug']) }}">{{ $product['categories']->first()['name'] }}</a>
                 @endif
                 <span aria-hidden="true">/</span>
                 <span aria-current="page" dir="auto">{{ $product['name'] }}</span>
@@ -98,9 +100,9 @@
                     <div class="z4sf-pdp-purchase__eyebrow">
                         @if ($product['is_featured'])<span>{{ __('store::ui.store_auto_3b591c0e26') }}</span>@endif
                         @if ($product['brand_name'])
-                            <a href="{{ route('store.brands.show', $product['brand_slug']) }}">{{ $product['brand_name'] }}</a>
+                            <a href="{{ app(\Modules\Store\Application\Storefront\StorefrontCatalogService::class)->brandUrl($product['brand_slug']) }}">{{ $product['brand_name'] }}</a>
                         @elseif ($product['categories']->isNotEmpty())
-                            <a href="{{ route('store.categories.show', $product['categories']->first()['slug']) }}">{{ $product['categories']->first()['name'] }}</a>
+                            <a href="{{ $product['categories']->first()['url'] ?? route('store.categories.show', $product['categories']->first()['slug']) }}">{{ $product['categories']->first()['name'] }}</a>
                         @endif
                     </div>
 
@@ -119,13 +121,15 @@
 
                     <div class="z4sf-pdp-purchase__commercial">
                         <div class="z4sf-product__price" data-store-product-price>
-                            <strong>{{ $product['price']['formatted'] }}</strong>
-                            @if ($product['price']['on_sale'] && $product['price']['regular_formatted'])
-                                <del>{{ $product['price']['regular_formatted'] }}</del>
-                            @endif
-                            @if($product['prices_include_tax'] ?? false)
-                                <small class="z4sf-tax-included">{{ __('store::ui.store_auto_f4a0d7cb0c') }}</small>
-                            @endif
+                            <strong>{{ $isQuotePrice ? ($isEnglish ? 'Price on request' : 'السعر عند الطلب') : $product['price']['formatted'] }}</strong>
+                            @unless ($isQuotePrice)
+                                @if ($product['price']['on_sale'] && $product['price']['regular_formatted'])
+                                    <del>{{ $product['price']['regular_formatted'] }}</del>
+                                @endif
+                                @if($product['prices_include_tax'] ?? false)
+                                    <small class="z4sf-tax-included">{{ __('store::ui.store_auto_f4a0d7cb0c') }}</small>
+                                @endif
+                            @endunless
                         </div>
                         <p class="z4sf-pdp-sale-period" data-store-sale-period @if ($defaultSalePeriod === '') hidden @endif>
                             <span>{{ __('store::ui.store_auto_1067f7e113') }}</span>
@@ -153,141 +157,22 @@
                     </div>
 
                     @php
-                        $variantAxes = collect();
-                        foreach ($product['variants'] as $variant) {
-                            foreach ($variant['option_values'] ?? [] as $optionValue) {
-                                $axis = $variantAxes->get($optionValue['attribute_code'], [
-                                    'code' => $optionValue['attribute_code'],
-                                    'name' => $optionValue['attribute_name'],
-                                    'values' => collect(),
-                                ]);
-                                $axis['values']->put($optionValue['option_code'], [
-                                    'code' => $optionValue['option_code'],
-                                    'name' => $optionValue['option_name'],
-                                ]);
-                                $variantAxes->put($optionValue['attribute_code'], $axis);
-                            }
-                        }
-                        $defaultOptionMap = collect($product['default_variant']['option_values'] ?? [])
-                            ->mapWithKeys(fn (array $option): array => [$option['attribute_code'] => $option['option_code']]);
-                        $showsVariantOptions = $variantAxes->isNotEmpty();
+                        $pdpVariantId = (string) ($product['default_variant']['public_id'] ?? '');
+                        $pdpCapacity = $cartCapacities[$pdpVariantId] ?? [
+                            'cart_quantity' => 0,
+                            'maximum_quantity' => $product['default_variant']['available_quantity'] ?? 10000,
+                            'remaining_quantity' => $product['default_variant']['available_quantity'] ?? 10000,
+                            'at_limit' => false,
+                            'can_add' => $product['available'],
+                        ];
                     @endphp
-                    <form class="z4sf-pdp-form" method="post" action="{{ route('store.cart.items.store') }}" data-store-add-form>
-                        @csrf
-
-                        @if ($showsVariantOptions)
-                            <section class="z4sf-pdp-options" aria-label="{{ __('store::ui.store_auto_e26eee82f3') }}" data-store-option-picker>
-                                <div class="z4sf-pdp-options__heading">
-                                    <span>{{ __('store::ui.store_auto_e26eee82f3') }}</span>
-                                    <small>{{ __('store::ui.store_auto_fe10818551') }}</small>
-                                </div>
-                                <div class="z4sf-pdp-options__axes">
-                                    @foreach ($variantAxes as $axis)
-                                        <fieldset
-                                            class="z4sf-pdp-option-axis"
-                                            data-store-option-axis
-                                            data-attribute-code="{{ $axis['code'] }}"
-                                        >
-                                            <legend dir="auto">{{ $axis['name'] }}</legend>
-                                            <div class="z4sf-pdp-option-axis__values">
-                                                @foreach ($axis['values'] as $optionValue)
-                                                    @php
-                                                        $optionAvailable = $product['variants']->contains(function (array $variant) use ($axis, $optionValue): bool {
-                                                            return $variant['available'] && collect($variant['option_values'] ?? [])->contains(
-                                                                fn (array $candidate): bool => $candidate['attribute_code'] === $axis['code']
-                                                                    && $candidate['option_code'] === $optionValue['code']
-                                                            );
-                                                        });
-                                                    @endphp
-                                                    <label @class(['is-unavailable' => ! $optionAvailable])>
-                                                        <input
-                                                            type="radio"
-                                                            name="product_options[{{ $axis['code'] }}]"
-                                                            value="{{ $optionValue['code'] }}"
-                                                            data-store-option
-                                                            data-attribute-code="{{ $axis['code'] }}"
-                                                            @checked($defaultOptionMap->get($axis['code']) === $optionValue['code'])
-                                                            @disabled(! $optionAvailable)
-                                                        >
-                                                        <span dir="auto">{{ $optionValue['name'] }}</span>
-                                                    </label>
-                                                @endforeach
-                                            </div>
-                                        </fieldset>
-                                    @endforeach
-                                </div>
-
-                                <div hidden data-store-variant-definitions>
-                                    @foreach ($product['variants'] as $variant)
-                                        @php
-                                            $variantSalePeriod = $variant['on_sale'] ? $formatSalePeriod($variant['sale_starts_at'], $variant['sale_ends_at']) : '';
-                                            $variantOptions = collect($variant['option_values'] ?? [])
-                                                ->mapWithKeys(fn (array $option): array => [$option['attribute_code'] => $option['option_code']])
-                                                ->all();
-                                            $variantCapacity = $cartCapacities[$variant['public_id']] ?? [
-                                                'cart_quantity' => 0,
-                                                'remaining_quantity' => $variant['available_quantity'] ?? 99,
-                                            ];
-                                        @endphp
-                                        <span
-                                            data-store-variant
-                                            data-variant-id="{{ $variant['public_id'] }}"
-                                            data-options="{{ json_encode($variantOptions, JSON_THROW_ON_ERROR) }}"
-                                            data-price="{{ $variant['price_formatted'] }}"
-                                            data-regular-price="{{ $variant['on_sale'] ? $variant['regular_price_formatted'] : '' }}"
-                                            data-available="{{ $variant['available'] ? '1' : '0' }}"
-                                            data-maximum="{{ $variant['available_quantity'] ?? 99 }}"
-                                            data-cart-quantity="{{ $variantCapacity['cart_quantity'] }}"
-                                            data-remaining="{{ $variantCapacity['remaining_quantity'] }}"
-                                            data-tracking-mode="{{ $variant['tracking_mode'] }}"
-                                            data-sale-period="{{ $variantSalePeriod }}"
-                                            data-sku="{{ $variant['sku'] }}"
-                                            data-image="{{ $variant['image_url'] ?? '' }}"
-                                            data-image-alt="{{ $variant['image_alt'] ?: $product['name'] }}"
-                                        ></span>
-                                    @endforeach
-                                </div>
-                            </section>
-                        @endif
-
-                        <input type="hidden" name="variant_public_id" value="{{ $product['default_variant']['public_id'] }}" data-store-variant-value>
-
-                        <div class="z4sf-pdp-form__label">{{ __('store::ui.store_auto_694e8d1f2e') }}</div>
-                        <div class="z4sf-pdp-form__actions">
-                            <div class="z4sf-quantity" data-store-quantity>
-                                <button type="button" data-store-quantity-minus aria-label="{{ __('store::ui.store_auto_ae5ff2e566') }}" @disabled(! $defaultCanAdd)>−</button>
-                                <input type="number" name="quantity" min="1" max="{{ max(1, $defaultRemainingQuantity) }}" value="1" aria-label="{{ __('store::ui.store_auto_694e8d1f2e') }}" @disabled(! $defaultCanAdd)>
-                                <button type="button" data-store-quantity-plus aria-label="{{ __('store::ui.store_auto_20979edc44') }}" @disabled(! $defaultCanAdd)>+</button>
-                            </div>
-                            <button
-                                class="z4sf-btn z4sf-btn-dark z4sf-add-button"
-                                type="submit"
-                                data-store-add-button
-                                data-add-label="{{ __('store::ui.store_auto_2d0f6b8300') }}"
-                                data-limit-label="{{ __('store::ui.store_auto_2c04f1ad76') }}"
-                                data-adding-label="{{ __('store::ui.store_auto_c303d2fa01') }}"
-                                data-unavailable-label="{{ __('store::ui.store_auto_b55197a49e') }}"
-                                data-select-label="{{ __('store::ui.store_auto_e26eee82f3') }}"
-                                @disabled(! $defaultCanAdd)
-                            >
-                                {{ $defaultAtLimit ? __('store::ui.store_auto_2c04f1ad76') : ($product['available'] ? __('store::ui.store_auto_2d0f6b8300') : __('store::ui.store_auto_b55197a49e')) }}
-                            </button>
-                        </div>
-                        <p
-                            class="z4sf-pdp-form__label"
-                            data-store-cart-capacity
-                            data-remaining-template="{{ __('store::ui.store_auto_37bc0cfcbd', ['quantity' => '{quantity}', 'remaining' => '{remaining}']) }}"
-                            data-limit-template="{{ __('store::ui.store_auto_65540e6fd2', ['quantity' => '{quantity}']) }}"
-                            @if($defaultCartQuantity === 0) hidden @endif
-                        >
-                            <span data-store-cart-capacity-message>
-                                {{ $defaultAtLimit
-                                    ? __('store::ui.store_auto_65540e6fd2', ['quantity' => $defaultCartQuantity])
-                                    : __('store::ui.store_auto_37bc0cfcbd', ['quantity' => $defaultCartQuantity, 'remaining' => $defaultRemainingQuantity]) }}
-                            </span>
-                            <a href="{{ route('store.cart.index') }}" data-store-view-cart @if(! $defaultAtLimit) hidden @endif>{{ __('store::ui.store_auto_57c1fee9db') }}</a>
-                        </p>
-                    </form>
+                    <div class="z4sf-pdp-cart-control">
+                        @include('store::storefront.partials.cart-control', [
+                            'variantId' => $pdpVariantId,
+                            'capacity' => $pdpCapacity,
+                            'available' => $product['available'],
+                        ])
+                    </div>
 
                 </aside>
             </section>
@@ -310,7 +195,7 @@
                         <span>{{ __('store::ui.store_auto_268a90936f') }}</span>
                         <h2 dir="auto">{{ $product['name'] }}</h2>
                         @if ($product['description'])
-                            <div class="z4sf-rich-text" dir="auto">{!! nl2br(e($product['description'])) !!}</div>
+                            <div class="z4sf-rich-text" dir="auto">{!! str_contains((string) $product['description'], '<') ? $product['description'] : nl2br(e($product['description'])) !!}</div>
                         @else
                             <p>{{ __('store::ui.store_auto_3a625527c0') }}</p>
                         @endif
