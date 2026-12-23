@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Content API",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "description": "Secure token-authenticated REST API for z4lava Blog posts, Store products, Store categories and Store brands. Enable it and create scoped tokens in Admin -> System -> Content API. Base URL: /api/v1/content."
   },
   "servers": [

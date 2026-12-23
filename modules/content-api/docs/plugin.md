@@ -1,6 +1,6 @@
 # Content API plugin
 
-Version: 1.1.1
+Version: 1.1.2
 
 Content API is a standalone z4lava plugin that exposes a secure, token-authenticated REST API for the Blog and Store modules without changing core files, pages or existing module code.
 
@@ -14,7 +14,7 @@ Content API is a standalone z4lava plugin that exposes a secure, token-authentic
 ## Installation and activation
 
 1. The plugin lives in `modules/content-api` (only this folder is required).
-2. It depends on the active `blog` and `store` plugins.
+2. It has no required plugin dependencies: `blog` and `store` are optional integrations. The plugin installs and activates standalone, and registers blog/store resources automatically when those plugins are active.
 3. Install and activate it from the z4lava plugin manager (or the platform's plugin lifecycle tools).
 4. Open **Admin → System → Content API** (`/admin/plugins/content-api`) to configure and enable the API.
 5. The API is **disabled by default**. Enable it, then create a scoped token. The token is shown once.

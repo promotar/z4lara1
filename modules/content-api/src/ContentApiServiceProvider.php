@@ -37,10 +37,19 @@ final class ContentApiServiceProvider extends ServiceProvider
         $this->app->singleton(AuditLogger::class);
         $this->app->singleton(ResourceRegistry::class, function ($app): ResourceRegistry {
             $registry = new ResourceRegistry();
-            $registry->register($app->make(PostsResource::class));
-            $registry->register($app->make(ProductsResource::class));
-            $registry->register($app->make(CategoriesResource::class));
-            $registry->register($app->make(BrandsResource::class));
+            $gate = $app->make(PluginRuntimeGate::class);
+
+            // Blog and Store are optional integrations. Only register resources
+            // whose owning plugin is currently installed, active and runnable.
+            if ($gate->allows('blog')) {
+                $registry->register($app->make(PostsResource::class));
+            }
+
+            if ($gate->allows('store')) {
+                $registry->register($app->make(ProductsResource::class));
+                $registry->register($app->make(CategoriesResource::class));
+                $registry->register($app->make(BrandsResource::class));
+            }
 
             return $registry;
         });

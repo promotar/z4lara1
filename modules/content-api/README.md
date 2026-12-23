@@ -27,7 +27,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 ## Requirements
 
 - z4lava platform `>=3.4.4 <4.0.0`
-- Active `blog` and `store` plugins
+- Optional integrations: `blog` and `store` plugins. The Content API installs and activates standalone; blog and store resources are exposed automatically when their plugins are active.
 
 ## Security highlights
 

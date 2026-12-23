@@ -2,19 +2,21 @@
     "name": "Content API",
     "slug": "content-api",
     "identifier": "z4lava.content-api",
-    "version": "1.1.1",
+    "version": "1.1.2",
     "type": "feature",
     "status": "stable",
     "default_state": "installed_inactive",
     "platform_version": ">=3.4.4 <4.0.0",
-    "description": "Secure token-authenticated REST API for publishing, updating, deleting, exporting and managing media for Blog posts and Store products, plus creating/editing Store categories and brands. Includes configurable access tokens, scopes, rate limits, audit logging, upload guards and an extensible resource registry.",
+    "description": "Secure token-authenticated REST API for publishing, updating, deleting, exporting and managing media for Blog posts and Store products, plus creating/editing Store categories and brands when those plugins are active. Can be installed and activated standalone; includes configurable access tokens, scopes, rate limits, audit logging, upload guards and an extensible resource registry.",
     "author": "z4lava",
     "provider": "Modules\\ContentApi\\ContentApiServiceProvider",
     "provider_file": "src/ContentApiServiceProvider.php",
-    "dependencies": [
+    "dependencies": [],
+    "optional_dependencies": [
         "blog",
         "store"
     ],
+    "optional_capabilities": [],
     "integrations": {
         "user_deletion": {
             "mode": "none"

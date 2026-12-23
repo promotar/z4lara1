@@ -61,22 +61,26 @@
                     <div>
                         <h3>{{ __('content-api::admin.resources') }}</h3>
                         <p>{{ __('content-api::admin.resource_toggle_hint') }}</p>
-                        <div class="capi-grid">
-                            @foreach ($resources as $key => $resource)
-                                <label class="capi-check">
-                                    <input type="checkbox" name="resources[{{ $key }}]" value="1" @checked(! empty($resource['enabled']))>
-                                    <span>
-                                        {{ $key === 'posts' ? __('content-api::admin.resource_posts') : ($key === 'products' ? __('content-api::admin.resource_products') : ($key === 'categories' ? __('content-api::admin.resource_categories') : ($key === 'brands' ? __('content-api::admin.resource_brands') : $resource['label']))) }}
-                                        <small>{{ match ($key) { 'posts' => __('content-api::admin.resource_posts_desc'), 'products' => __('content-api::admin.resource_products_desc'), 'categories' => __('content-api::admin.resource_categories_desc'), 'brands' => __('content-api::admin.resource_brands_desc'), default => $resource['description'] } }}</small>
-                                        <small>
-                                            @foreach ($resource['scopes'] as $scope)
-                                                <span class="capi-chip">{{ $scope }}</span>
-                                            @endforeach
-                                        </small>
-                                    </span>
-                                </label>
-                            @endforeach
-                        </div>
+                        @if ($resources === [])
+                            <p class="capi-muted">{{ __('content-api::admin.no_resources') }}</p>
+                        @else
+                            <div class="capi-grid">
+                                @foreach ($resources as $key => $resource)
+                                    <label class="capi-check">
+                                        <input type="checkbox" name="resources[{{ $key }}]" value="1" @checked(! empty($resource['enabled']))>
+                                        <span>
+                                            {{ $key === 'posts' ? __('content-api::admin.resource_posts') : ($key === 'products' ? __('content-api::admin.resource_products') : ($key === 'categories' ? __('content-api::admin.resource_categories') : ($key === 'brands' ? __('content-api::admin.resource_brands') : $resource['label']))) }}
+                                            <small>{{ match ($key) { 'posts' => __('content-api::admin.resource_posts_desc'), 'products' => __('content-api::admin.resource_products_desc'), 'categories' => __('content-api::admin.resource_categories_desc'), 'brands' => __('content-api::admin.resource_brands_desc'), default => $resource['description'] } }}</small>
+                                            <small>
+                                                @foreach ($resource['scopes'] as $scope)
+                                                    <span class="capi-chip">{{ $scope }}</span>
+                                                @endforeach
+                                            </small>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
 
                     <div class="capi-actions">

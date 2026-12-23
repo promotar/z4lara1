@@ -17,6 +17,7 @@ return [
     'rate_limit_hint' => 'Each token has its own rate limit window.',
     'resources' => 'Resources',
     'resource_toggle_hint' => 'Disable a resource to hide it from the API without disabling the whole API.',
+    'no_resources' => 'No content resources are available yet. Install and activate the Blog or Store plugin to expose their API resources automatically.',
     'save_settings' => 'Save settings',
     'api_access' => 'API access',
     'base_url' => 'Base URL',
