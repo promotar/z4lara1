@@ -257,13 +257,19 @@ html[dir="rtl"] [data-platform-menu-layout="horizontal"] .platform-submenu .plat
 
 [data-platform-menu-layout="offcanvas"] .platform-menu-close {
     align-items: center;
+    appearance: none;
+    background: transparent;
+    border: 0;
     border-radius: 6px;
     color: var(--platform-menu-color);
     cursor: pointer;
     display: inline-flex;
+    font-family: inherit;
     font-size: 28px;
     height: 36px;
     justify-content: center;
+    line-height: inherit;
+    padding: 0;
     position: absolute;
     right: 14px;
     top: 12px;

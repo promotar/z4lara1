@@ -22,6 +22,8 @@ class PlatformContentRenderer
 
     private bool $menuStylesRendered = false;
 
+    private bool $menuScriptRendered = false;
+
     public function __construct(
         private readonly MenuManager $menus,
         private readonly SettingsRepository $settings,
@@ -715,14 +717,20 @@ CSS;
         $toggleId = 'platform-menu-toggle-'.$instance.'-'.substr(sha1($key), 0, 8);
         $itemsHtml = '<div class="platform-menu-items">'.$links.'</div>';
 
+        $menuScript = '';
         if ($layout === 'offcanvas') {
+            $surfaceId = $toggleId.'-surface';
             $body = '<input class="platform-menu-toggle-control" type="checkbox" id="'.e($toggleId).'">'
-                .'<label class="platform-menu-toggle" for="'.e($toggleId).'" aria-label="'.e(__('core.menus.open_menu')).'">'.$this->menuToggleIcon($icon).'</label>'
-                .'<label class="platform-menu-overlay" for="'.e($toggleId).'" aria-label="'.e(__('core.menus.close_menu')).'"></label>'
-                .'<div class="platform-menu-surface">'
-                .'<label class="platform-menu-close" for="'.e($toggleId).'" aria-label="'.e(__('core.menus.close_menu')).'">&times;</label>'
+                .'<button type="button" class="platform-menu-toggle" aria-label="'.e(__('core.menus.open_menu')).'" aria-expanded="false" aria-controls="'.e($surfaceId).'">'.$this->menuToggleIcon($icon).'</button>'
+                .'<label class="platform-menu-overlay" for="'.e($toggleId).'" aria-hidden="true"></label>'
+                .'<div class="platform-menu-surface" id="'.e($surfaceId).'">'
+                .'<button type="button" class="platform-menu-close" aria-label="'.e(__('core.menus.close_menu')).'">&times;</button>'
                 .$itemsHtml
                 .'</div>';
+            if (! $this->menuScriptRendered) {
+                $menuScript = $this->menuAccessibilityScript();
+                $this->menuScriptRendered = true;
+            }
         } else {
             $body = '<div class="platform-menu-surface">'.$itemsHtml.'</div>';
         }
@@ -754,11 +762,72 @@ CSS;
             .$this->menuPresentationAttributes($sourceAttributes)
             .$preservedAttributes
             .$this->optionalAttribute('style', $style)
-            .'>'.$body.'</nav>';
+            .'>'.$body.'</nav>'.$menuScript;
         $filtered = ($this->hooks ?? app(HookManager::class))
             ->applyFilters('frontend.menu.html', $html, $key, $items);
 
         return is_string($filtered) ? $filtered : $html;
+    }
+
+    /**
+     * Keep the accessible state of the CSS-driven offcanvas menu button in sync.
+     */
+    private function menuAccessibilityScript(): string
+    {
+        return <<<'HTML'
+<script data-platform-menu-script="1">
+(function () {
+    if (window.__platformMenuAccessibilityReady) {
+        return;
+    }
+    window.__platformMenuAccessibilityReady = true;
+    var sync = function (nav) {
+        var control = nav.querySelector('.platform-menu-toggle-control');
+        var toggle = nav.querySelector('.platform-menu-toggle');
+        if (!control || !toggle) {
+            return;
+        }
+        toggle.setAttribute('aria-expanded', control.checked ? 'true' : 'false');
+    };
+    document.addEventListener('change', function (event) {
+        var control = event.target && event.target.closest ? event.target.closest('.platform-menu-toggle-control') : null;
+        if (!control) {
+            return;
+        }
+        var nav = control.closest('[data-platform-menu-key]');
+        if (nav) {
+            sync(nav);
+        }
+    });
+    document.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!target || !target.closest) {
+            return;
+        }
+        var toggle = target.closest('.platform-menu-toggle');
+        if (toggle) {
+            var toggleNav = toggle.closest('[data-platform-menu-key]');
+            var toggleControl = toggleNav ? toggleNav.querySelector('.platform-menu-toggle-control') : null;
+            if (toggleControl) {
+                toggleControl.checked = !toggleControl.checked;
+                toggleControl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            return;
+        }
+        var close = target.closest('.platform-menu-close');
+        if (close) {
+            var closeNav = close.closest('[data-platform-menu-key]');
+            var closeControl = closeNav ? closeNav.querySelector('.platform-menu-toggle-control') : null;
+            if (closeControl) {
+                closeControl.checked = false;
+                closeControl.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+    });
+    document.querySelectorAll('[data-platform-menu-key]').forEach(sync);
+})();
+</script>
+HTML;
     }
 
     private function menuChoice(string $attributes, string $name, array $allowed, string $fallback): string
